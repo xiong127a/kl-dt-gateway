@@ -1,5 +1,6 @@
 package com.zb.kl.controller;
 
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Const;
 import com.zb.kl.service.RoundRobinService;
 import com.zb.kl.util.OkHttpCli;
@@ -26,7 +27,7 @@ public class GatewayController {
     @Resource
     private RoundRobinService roundRobinService;
 
-    @ApiOperation(value = "网关接口",notes = "POST请求测试")
+    @ApiOperation(value = "网关接口调用",notes = "POST请求测试")
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "flowId", value = "流程id", required = true, paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "twinId", value = "孪生体id", required = true, paramType = "query", dataType = "String"),
@@ -34,26 +35,29 @@ public class GatewayController {
             @ApiImplicitParam(name = "requestType", value = "调用方式,POST、GET", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "params", value = "入参,json字符串", paramType = "query", dataType = "String"),
     })
-    @PostMapping("/postTest")
-    public String postTest(@RequestParam("flowId") String flowId,
-                           @RequestParam("twinId") String twinId,
-                           @RequestParam("url") String url,
-                           @RequestParam("requestType") String requestType,
-                           @RequestParam(value = "params", required = false) String params) {
-        //轮询获取服务器IP
-        String serverIP = roundRobinService.getServerIP(flowId+twinId);
+    @PostMapping("/invoke")
+    public APIResponse invoke(@RequestParam("flowId") String flowId,
+                              @RequestParam("twinId") String twinId,
+                              @RequestParam("url") String url,
+                              @RequestParam("requestType") String requestType,
+                              @RequestParam(value = "params", required = false) String params) {
+        try {
+            //轮询获取服务器IP
+            String serverIP = roundRobinService.getServerIP(flowId+twinId);
+            String result = null;
+            //判断是POST还是GET请求
+            if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(requestType)) {
+                result = okHttpCli.doPostJson(serverIP, params);
+            }else{
+                result = okHttpCli.doGet(serverIP);
+            }
+            //result = "POST请求,twinId="+twinId+"，入参params="+params+"，调用的服务器IP="+serverIP;
+            return APIResponse.success(result);
 
-        String result;
-        //判断是POST还是GET请求
-        if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(requestType)) {
-            result = okHttpCli.doPostJson(serverIP, params);
-        }else{
-            result = okHttpCli.doGet(serverIP);
+        } catch (Exception e) {
+            log.error("invoke->接口调用异常,e={}", e);
+            return APIResponse.failure(1, "接口调用异常", e);
         }
-
-        //result = "POST请求,twinId="+twinId+"，入参params="+params+"，调用的服务器IP="+serverIP;
-
-        return result;
     }
 
 }
