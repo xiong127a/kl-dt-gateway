@@ -23,12 +23,13 @@ public class RoundRobinService {
      * 轮询法获取服务器IP
      * @return
      */
-    public String getServerIP(String twinId) {
+    public String getServerIP(String key) {
         //最终调用的服务器IP
         String serverIP = null;
         try {
             Map<String, Integer> serverMap = new HashMap<String, Integer>();
-            serverMap.putAll(IpMap.serverWeightMap);
+            //通过孪生体id获取服务器列表
+            serverMap.putAll(IpMap.twinServerMap.get(key));
 
             //获取Ip地址List
             Set<String> keySet = serverMap.keySet();

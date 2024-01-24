@@ -38,8 +38,6 @@ spring:
         # test-while-idle: true
         test-on-borrow: false
         test-on-return: false
-      ## 必须设置默认的库,默认master(如下可配置 master，slave,mysql,postgresql,oracle,DM8)
-      primary: master
   messages:
     encoding: UTF-8
   mvc:

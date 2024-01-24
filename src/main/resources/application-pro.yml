@@ -3,16 +3,6 @@ spring:
     name: gateway-service #服务名
     profiles:
       active: dev #环境设置
-    cloud:
-      gateway:
-        routes:
-          # 透传服务
-          - id: gateway-client #路由id
-            uri: lb://gateway-client  #路由的url
-            predicates:
-              - Path=/gateway/** #路径匹配规则
-            filters:
-              - StripPrefix=1
   datasource:
     dynamic: # 多数据源配置
       datasource:
