@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: kl-dt-gateway #服务名
+  cloud:
+    gateway:
+      routes:
+        - id: client1 #路由id
+          uri: https://www.baidu.com #路由的url
+          predicates:
+            - Path=/gateway/** #路径匹配规则
+          filters:
+            - StripPrefix=1
+  datasource:
+    master:
+      url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      username: root
+      password: Jd2019
+    slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+      url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      username: root
+      password: Jd2019
+  redis:
+    cluster:
+      nodes: 10.10.97.66:6379,10.10.97.66:6380,10.10.97.66:6381
+    jedis:
+      pool:
+        enabled: true
+        max-active: 100
+        max-idle: 20
+        min-idle: 5
+    password: Gh@5792022
+    timeout: 1000
+
+#swagger 开关（生产系统请关闭）
+swagger-show: true
