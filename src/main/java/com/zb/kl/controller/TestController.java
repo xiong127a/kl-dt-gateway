@@ -7,9 +7,7 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @Api(value = "测试接口",tags = "测试接口")
@@ -20,19 +18,33 @@ public class TestController {
     @Autowired
     private OkHttpCli okHttpCli;
 
-    @RequestMapping("/index")
+    @GetMapping("/index")
     public String index(){
         return "gateway-client";
     }
 
     @ApiOperation(value = "GET请求测试",notes = "GET请求测试")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
+        @ApiImplicitParam(paramType = "query",name = "id",value = "主键id",dataType = "String",required = true,example = "1e5f443fd27e46bc93569155613ffc60")
     })
     @GetMapping(value = "/getTest")
     public String getTest() {
         String url = "https://www.baidu.com/";
         String message = okHttpCli.doGet(url);
+        return message;
+    }
+
+    @ApiOperation(value = "POST请求测试",notes = "POST请求测试")
+    @ApiImplicitParams(value = {
+            @ApiImplicitParam(name = "twinId", value = "孪生体id", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "params", value = "入参", paramType = "query", dataType = "String"),
+    })
+    @PostMapping("/postTest")
+    public String postTest(@RequestParam("twinId") String twinId,
+                           @RequestParam("params") String params) {
+        /*String url = "https://www.baidu.com/";
+        String message = okHttpCli.doPostJson(url, params);*/
+        String message = "POST请求,twinId="+twinId+"，入参params="+params;
         return message;
     }
 
