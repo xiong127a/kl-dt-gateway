@@ -1,5 +1,6 @@
 package com.zb.kl.controller;
 
+import com.zb.kl.service.RoundRobinService;
 import com.zb.kl.util.OkHttpCli;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -9,14 +10,18 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
+
 @Slf4j
 @Api(value = "测试接口",tags = "测试接口")
 @RestController
 @RequestMapping("/test")
 public class TestController {
 
-    @Autowired
+    @Resource
     private OkHttpCli okHttpCli;
+    @Resource
+    private RoundRobinService roundRobinService;
 
     @GetMapping("/index")
     public String index(){
@@ -44,7 +49,10 @@ public class TestController {
                            @RequestParam("params") String params) {
         /*String url = "https://www.baidu.com/";
         String message = okHttpCli.doPostJson(url, params);*/
-        String message = "POST请求,twinId="+twinId+"，入参params="+params;
+        //轮询获取服务器IP
+        String serverIP = roundRobinService.getServerIP(twinId);
+        String message = "POST请求,twinId="+twinId+"，入参params="+params+"，调用的服务器IP="+serverIP;
+
         return message;
     }
 
