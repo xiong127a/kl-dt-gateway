@@ -31,25 +31,27 @@ public class GatewayController {
     @ApiImplicitParams(value = {
             @ApiImplicitParam(name = "flowId", value = "流程id", required = true, paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "twinId", value = "孪生体id", required = true, paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "url", value = "接口地址", required = true, paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = "method", value = "方法地址(类和方法路径,如test/query,GET时参数拼在后面),", required = true, paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "requestType", value = "调用方式,POST、GET", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = "params", value = "入参,json字符串", paramType = "query", dataType = "String"),
     })
     @PostMapping("/invoke")
     public APIResponse invoke(@RequestParam("flowId") String flowId,
                               @RequestParam("twinId") String twinId,
-                              @RequestParam("url") String url,
+                              @RequestParam("method") String method,
                               @RequestParam("requestType") String requestType,
                               @RequestParam(value = "params", required = false) String params) {
         try {
             //轮询获取服务器IP
             String serverIP = roundRobinService.getServerIP(flowId+twinId);
+            String url = "http://" + serverIP + "/" + method;
             String result = null;
             //判断是POST还是GET请求
             if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(requestType)) {
-                result = okHttpCli.doPostJson(serverIP, params);
+                result = okHttpCli.doPostJson(url, params);
             }else{
-                result = okHttpCli.doGet(serverIP);
+                //GET请求,如:http://192.168.1.53:8081/demo/digitalTwin/create?flowId=1&twinId=DigitalTwin-2
+                result = okHttpCli.doGet(url);
             }
             //result = "POST请求,twinId="+twinId+"，入参params="+params+"，调用的服务器IP="+serverIP;
             return APIResponse.success(result);
