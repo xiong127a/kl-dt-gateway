@@ -1,8 +1,8 @@
 package com.zb.kl.util;
 
+import com.zb.kl.common.APIResponse;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +27,7 @@ public class OkHttpCli {
      * @param url       请求url地址
      * @return string
      * */
-    public String doGet(String url) {
+    public APIResponse doGet(String url) throws Exception {
         return doGet(url, null, null);
     }
 
@@ -38,7 +38,7 @@ public class OkHttpCli {
      * @param params    请求参数 map
      * @return string
      * */
-    public String doGet(String url, Map<String, String> params) {
+    public APIResponse doGet(String url, Map<String, String> params) throws Exception {
         return doGet(url, params, null);
     }
 
@@ -48,7 +48,7 @@ public class OkHttpCli {
      * @param headers   请求头字段 {k1, v1 k2, v2, ...}
      * @return string
      * */
-    public String doGet(String url, String[] headers) {
+    public APIResponse doGet(String url, String[] headers) throws Exception {
         return doGet(url, null, headers);
     }
 
@@ -60,7 +60,7 @@ public class OkHttpCli {
      * @param headers   请求头字段 {k1, v1 k2, v2, ...}
      * @return string
      * */
-    public String doGet(String url, Map<String, String> params, String[] headers) {
+    public APIResponse doGet(String url, Map<String, String> params, String[] headers) throws Exception {
         StringBuilder sb = new StringBuilder(url);
         if (params != null && params.keySet().size() > 0) {
             boolean firstFlag = true;
@@ -97,7 +97,7 @@ public class OkHttpCli {
      * @param params    请求参数 map
      * @return string
      */
-    public String doPost(String url, Map<String, String> params) {
+    public APIResponse doPost(String url, Map<String, String> params) throws Exception {
         FormBody.Builder builder = new FormBody.Builder();
 
         if (params != null && params.keySet().size() > 0) {
@@ -118,7 +118,7 @@ public class OkHttpCli {
      * @param json      请求数据, json 字符串
      * @return string
      */
-    public String doPostJson(String url, String json) {
+    public APIResponse doPostJson(String url, String json) throws Exception {
         log.info("do post request and url[{}]", url);
         return exectePost(url, json, JSON);
     }
@@ -129,34 +129,38 @@ public class OkHttpCli {
      * @param xml       请求数据, xml 字符串
      * @return string
      */
-    public String doPostXml(String url, String xml) {
+    public APIResponse doPostXml(String url, String xml) throws Exception {
         log.info("do post request and url[{}]", url);
         return exectePost(url, xml, XML);
     }
 
 
-    private String exectePost(String url, String data, MediaType contentType) {
+    private APIResponse exectePost(String url, String data, MediaType contentType) throws Exception {
         RequestBody requestBody = RequestBody.create(contentType, data);
         Request request = new Request.Builder().url(url).post(requestBody).build();
 
         return execute(request);
     }
 
-    private String execute(Request request) {
+    private APIResponse execute(Request request) {
         Response response = null;
         try {
             response = okHttpClient.newCall(request).execute();
             if (response.isSuccessful()) {
-                return response.body().string();
+                //成功时返回0
+                return APIResponse.success(response.message());
+            }else{
+                //失败时返回具体code:404,500那些
+                return APIResponse.failure(response.code(), response.message());
             }
-        } catch (Exception e) {
-            log.error(ExceptionUtils.getStackTrace(e));
-        } finally {
+        }catch (Exception e){
+            log.error("网关调用异常,e={}", e);
+            return APIResponse.failure(1, e.toString());
+        }finally {
             if (response != null) {
                 response.close();
             }
         }
-        return "";
     }
 
 }
