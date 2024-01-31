@@ -1,7 +1,7 @@
 server:
   servlet:
     context-path: /kl-dt-gateway
-  port: 8082
+  port: 8081
 spring:
   profiles:
    active : dev
