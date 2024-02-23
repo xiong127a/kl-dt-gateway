@@ -17,16 +17,29 @@ spring:
           username: root
           password: Jd2019
   redis:
+    database: 2
+    password: 'zb@123'
+    timeout: 3000
     cluster:
-      nodes: 10.10.97.66:6379,10.10.97.66:6380,10.10.97.66:6381
+      nodes:
+        - 192.168.5.160:6379
+        - 192.168.5.160:6380
+        - 192.168.5.161:6379
+        - 192.168.5.161:6380
+        - 192.168.5.162:6379
+        - 192.168.5.162:6380
     jedis:
       pool:
-        enabled: true
         max-active: 100
+        max-wait: -1
         max-idle: 20
-        min-idle: 5
-    password: Gh@5792022
-    timeout: 1000
+        min-idle: 8
 
 #swagger 开关（生产系统请关闭）
 swagger-show: true
+
+# 项目配置
+app:
+  # worker集群IP或域名,建议用域名
+  #gagewayUrl: 192.168.6.104,192.168.6.87,192.168.6.86
+  clusterIPs: dt-cluster1,dt-cluster2,dt-cluster3
