@@ -10,7 +10,7 @@ public class Const {
     public static final String REQUEST_TYPE_GET = "GET";
 
     //redis,存储初始化后的孪生体服务所在机器IP
-    public static final String DT_CLUSTER = "dt_cluster_";
+    public static final String DT_CLUSTER = "dt_gateway_cluster_";
 
 
 
