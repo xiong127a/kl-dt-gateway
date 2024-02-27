@@ -58,12 +58,12 @@ public class GatewayServiceImpl implements GatewayService {
                 }
             } catch (Exception e) {
                 log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(requestParamDto), e);
-                return APIResponse.failure(1, "调用外部接口异常,url="+url+",入参={}"+JSON.toJSON(apiResponse)+",原因="+e);
+                return APIResponse.failure(1, "调用外部接口异常,url="+url+",入参="+JSON.toJSON(apiResponse)+",原因="+e);
             }
             //请求不成功时
             if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())){
                 log.error("调用外部接口失败,url={},入参={},结果={}", url, JSON.toJSON(requestParamDto), JSON.toJSON(apiResponse));
-                return APIResponse.failure(1, "接口外部调用异常,url="+url+",入参={}"+JSON.toJSON(requestParamDto)+",结果={}"+JSON.toJSON(apiResponse));
+                return APIResponse.failure(1, "接口外部调用异常,url="+url+",入参="+JSON.toJSON(requestParamDto)+",结果="+JSON.toJSON(apiResponse));
             }
             //成功时
             log.info("调用外部接口成功,url={},入参={},结果={}", url, JSON.toJSON(requestParamDto), JSON.toJSON(apiResponse));
