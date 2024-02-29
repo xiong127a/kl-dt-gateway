@@ -148,10 +148,10 @@ public class OkHttpCli {
             response = okHttpClient.newCall(request).execute();
             if (response.isSuccessful()) {
                 //成功时返回0
-                return APIResponse.success(response.message());
+                return APIResponse.success(response.body().string());
             }else{
                 //失败时返回具体code:404,500那些
-                return APIResponse.failure(response.code(), response.message());
+                return APIResponse.failure(response.code(), response.body().string());
             }
         }catch (Exception e){
             log.error("网关调用异常,e={}", e);
