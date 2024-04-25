@@ -16,6 +16,9 @@ public class RequestParamDto implements Serializable {
     @ApiModelProperty(value = "流程id", example = "101", required = true, position = 1)
     private Long flowId;
 
+    @ApiModelProperty(value = "数字线程code", example = "1154440541120", required = true, position = 1)
+    private Long processCode;
+
     @ApiModelProperty(value = "孪生体id", example = "1001", required = true, position = 2)
     private String twinId;
 

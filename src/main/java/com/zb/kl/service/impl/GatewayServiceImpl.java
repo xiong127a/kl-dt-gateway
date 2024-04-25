@@ -34,7 +34,7 @@ public class GatewayServiceImpl implements GatewayService {
         try {
             //轮询获取服务器IP
             //String serverIP = roundRobinService.getServerIP(requestParamDto.getFlowId()+requestParamDto.getTwinId());
-            String serverIP = roundRobinService.getServerIPV2(requestParamDto.getFlowId(), requestParamDto.getTwinId());
+            String serverIP = roundRobinService.getServerIPV2(requestParamDto.getProcessCode(), requestParamDto.getTwinId());
             String method = requestParamDto.getMethod();
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
             method = StrUtil.removePrefix(method, "/");

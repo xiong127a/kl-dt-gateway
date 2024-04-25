@@ -63,17 +63,17 @@ public class RoundRobinService {
 
     /**
      * 轮询法获取服务器IP-从配置文件中取集群IP列表
-     * @param flowId 流程id
+     * @param processCode 工作流code
      * @param twinId 孪生体id
      * @return
      */
-    public String getServerIPV2(Long flowId, String twinId) {
+    public String getServerIPV2(Long processCode, String twinId) {
         //最终要调用的服务器IP
         String serverIP = null;
         try {
             //查看redis中是否已经初始化过该flowId+twinId的孪生体服务,一级key:dt_cluster_【flowId】,二级key:twinId
-            Object ip = redisUtil.getHashValue(Const.DT_CLUSTER + String.valueOf(flowId), twinId);
-            //已经初始化过则直接返回
+            Object ip = redisUtil.getHashValue(Const.DT_CLUSTER + processCode, twinId);
+            //已经初始化过的直接取出服务器IP返回
             if (ip != null){
                 serverIP = Convert.toStr(ip);
                 return serverIP;
@@ -90,7 +90,7 @@ public class RoundRobinService {
                 pos ++;
             }
             //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
-            redisUtil.hashPut(Const.DT_CLUSTER + String.valueOf(flowId), twinId, serverIP);
+            redisUtil.hashPut(Const.DT_CLUSTER + processCode, twinId, serverIP);
 
         } catch (Exception e) {
             log.error("getServerIPV2异常,e={}", e);

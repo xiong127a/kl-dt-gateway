@@ -22,41 +22,6 @@ public class GatewayController {
     @Resource
     private GatewayService gatewayService;
 
-    /*@ApiOperation(value = "网关接口调用",notes = "POST请求测试")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "flowId", value = "流程id", required = true, paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "twinId", value = "孪生体id", required = true, paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "method", value = "方法地址(类和方法路径,如test/query,GET时参数拼在后面),", required = true, paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "requestType", value = "调用方式,POST、GET", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "params", value = "入参,json字符串", paramType = "query", dataType = "String"),
-    })
-    @PostMapping("/invoke")
-    public APIResponse invoke(@RequestParam("flowId") String flowId,
-                              @RequestParam("twinId") String twinId,
-                              @RequestParam("method") String method,
-                              @RequestParam("requestType") String requestType,
-                              @RequestParam(value = "params", required = false) String params) {
-        try {
-            //轮询获取服务器IP
-            String serverIP = roundRobinService.getServerIP(flowId+twinId);
-            String url = "http://" + serverIP + "/" + method;
-            String result = null;
-            //判断是POST还是GET请求
-            if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(requestType)) {
-                result = okHttpCli.doPostJson(url, params);
-            }else{
-                //GET请求,如:http://192.168.1.53:8081/demo/digitalTwin/create?flowId=1&twinId=DigitalTwin-2
-                result = okHttpCli.doGet(url);
-            }
-            //result = "POST请求,twinId="+twinId+"，入参params="+params+"，调用的服务器IP="+serverIP;
-            return APIResponse.success(result);
-
-        } catch (Exception e) {
-            log.error("invoke->接口调用异常,e={}", e);
-            return APIResponse.failure(1, "接口调用异常", e);
-        }
-    }*/
-
     /**
      *
      * 通过网关调用接口
