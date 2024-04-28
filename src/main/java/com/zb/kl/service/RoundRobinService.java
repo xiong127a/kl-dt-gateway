@@ -3,6 +3,8 @@ package com.zb.kl.service;
 import cn.hutool.core.convert.Convert;
 import com.zb.kl.common.Const;
 import com.zb.kl.common.IpMap;
+import com.zb.kl.mapper.DigitalTwinGatewayConfigMapper;
+import com.zb.kl.model.entity.DigitalTwinGatewayConfig;
 import com.zb.kl.util.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,8 +23,10 @@ public class RoundRobinService {
     @Resource
     private RedisUtil redisUtil;
     //worker集群IP地址
-    @Value("#{'${app.clusterIPs}'.split(',')}")
-    private List<String> clusterIPs;
+    @Value("#{'${app.clusterHosts}'.split(',')}")
+    private List<String> clusterHosts;
+    @Resource
+    private DigitalTwinGatewayConfigMapper digitalTwinGatewayConfigMapper;
 
     //请求计数
     private static Integer pos = 0;
@@ -83,19 +87,32 @@ public class RoundRobinService {
             synchronized (pos)
             {
                 //循环完所有IP列表后重置计数
-                if (pos >= clusterIPs.size()) {
+                if (pos >= clusterHosts.size()) {
                     pos = 0;
                 }
-                serverIP = clusterIPs.get(pos);
+                serverIP = clusterHosts.get(pos);
                 pos ++;
             }
             //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
             redisUtil.hashPut(Const.DT_CLUSTER + processCode, twinId, serverIP);
+            //保存孪生体和服务节点的关系，表digital_twin_gateway_config
+            //this.saveDigitalTwinGatewayConfig(processCode, twinId, serverIP);
 
         } catch (Exception e) {
             log.error("getServerIPV2异常,e={}", e);
         }
         return serverIP;
     }
+
+    /**
+     * 保存孪生体和服务节点的关系
+     * @param processCode
+     * @param twinId
+     * @param serverIP
+     */
+    /*private void saveDigitalTwinGatewayConfig(Long processCode, String twinId, String serverIP) {
+        DigitalTwinGatewayConfig digitalTwinGatewayConfig = new DigitalTwinGatewayConfig();
+        digitalTwinGatewayConfigMapper
+    }*/
 
 }

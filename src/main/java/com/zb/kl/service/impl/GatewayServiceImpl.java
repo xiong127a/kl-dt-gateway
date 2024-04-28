@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.concurrent.TimeoutException;
 
 /**
  * 网关服务
@@ -28,6 +29,8 @@ public class GatewayServiceImpl implements GatewayService {
     private OkHttpCli okHttpCli;
     @Resource
     private RoundRobinService roundRobinService;
+    //接口调用最大次数限制
+    private static int maxRetries = 2;
 
     @Override
     public APIResponse invoke(RequestParamDto requestParamDto) {
@@ -47,19 +50,31 @@ public class GatewayServiceImpl implements GatewayService {
             }else{
                 url = "http://" + serverIP + "/" + method;
             }
+            //当前重试次数
+            int currentRetry = 0;
             APIResponse apiResponse = new APIResponse();
-            //判断是POST还是GET请求
-            try {
-                if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(requestParamDto.getRequestType())) {
-                    apiResponse = okHttpCli.doPostJson(url, requestParamDto.getParams());
-                }else{
-                    //GET请求,如:http://192.168.1.53:8081/demo/digitalTwin/create?flowId=1&twinId=DigitalTwin-2
-                    apiResponse = okHttpCli.doGet(url);
+            while (currentRetry <= maxRetries) {
+                //判断是POST还是GET请求
+                try {
+                    if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(requestParamDto.getRequestType())) {
+                        apiResponse = okHttpCli.doPostJson(url, requestParamDto.getParams());
+                    }else{
+                        //GET请求,如:http://192.168.1.53:8081/demo/digitalTwin/create?flowId=1&twinId=DigitalTwin-2
+                        apiResponse = okHttpCli.doGet(url);
+                    }
+                    // 如果请求成功，则跳出循环
+                    break;
+                } catch (TimeoutException e) {
+                    currentRetry++; // 增加重试次数
+                    log.error("调用外部接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(requestParamDto), e);
+                    return APIResponse.failure(2, "调用外部接口超时（尝试次数="+currentRetry+"）,url="+url+",入参="+JSON.toJSON(apiResponse)+",原因="+e);
+                    //TODO 超时后切换服务器，先查zk存活的服务器,再重新初始化
+                }catch (Exception e) {
+                    log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(requestParamDto), e);
+                    return APIResponse.failure(1, "调用外部接口异常,url="+url+",入参="+JSON.toJSON(apiResponse)+",原因="+e);
                 }
-            } catch (Exception e) {
-                log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(requestParamDto), e);
-                return APIResponse.failure(1, "调用外部接口异常,url="+url+",入参="+JSON.toJSON(apiResponse)+",原因="+e);
             }
+
             //请求不成功时
             if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())){
                 log.error("调用外部接口失败,url={},入参={},结果={}", url, JSON.toJSON(requestParamDto), JSON.toJSON(apiResponse));

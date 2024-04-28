@@ -42,7 +42,9 @@ public class OkHttpConfiguration {
                 .retryOnConnectionFailure(false)
                 .connectionPool(pool())
                 .connectTimeout(connectTimeout, TimeUnit.SECONDS)
+                //读取超时时间
                 .readTimeout(readTimeout, TimeUnit.SECONDS)
+                //写入超时时间
                 .writeTimeout(writeTimeout,TimeUnit.SECONDS)
                 .hostnameVerifier((hostname, session) -> true)
                 // 设置代理
