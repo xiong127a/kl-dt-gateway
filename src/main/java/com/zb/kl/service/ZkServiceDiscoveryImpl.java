@@ -15,9 +15,6 @@ import java.util.Collection;
 
 /**
  * 服务发现 （Springboot 启动成功后 监听服务注册）
- * @author terry
- * @version 1.0
- * @date 2022/5/17 12:43
  */
 @Slf4j
 @Component
@@ -40,7 +37,7 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
                 .build();
         serviceDiscovery.start();
 
-        // 每隔三秒获取服务列表
+        // 每隔几秒获取服务列表
         while (true) {
             Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances("kl-dt-engine");
             for(ServiceInstance<ServiceDetail> service : services) {
