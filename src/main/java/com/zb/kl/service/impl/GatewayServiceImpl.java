@@ -5,14 +5,12 @@ import com.alibaba.fastjson.JSON;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Const;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.model.entity.GateWayParam;
 import com.zb.kl.model.entity.dto.RequestParamDto;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.RoundRobinService;
 import com.zb.kl.util.OkHttpCli;
-import com.zb.kl.util.RedisUtil;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -35,14 +33,16 @@ public class GatewayServiceImpl implements GatewayService {
     @Override
     public APIResponse invoke(RequestParamDto requestParamDto) {
         try {
+            GateWayParam gateWayParam = requestParamDto.getGateWayParam();
+
             //轮询获取服务器IP
             //String serverIP = roundRobinService.getServerIP(requestParamDto.getFlowId()+requestParamDto.getTwinId());
-            String serverIP = roundRobinService.getServerIPV2(requestParamDto.getProcessCode(), requestParamDto.getTwinId());
-            String method = requestParamDto.getMethod();
+            String serverIP = roundRobinService.getServerIPV2(gateWayParam.getProcessCode(), gateWayParam.getTwinId());
+            String method = gateWayParam.getMethod();
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
             method = StrUtil.removePrefix(method, "/");
             //端口号,可能有,可能无
-            String port = requestParamDto.getPort();
+            String port = gateWayParam.getPort();
             //拼接后的完整接口URL地址
             String url;
             if (StrUtil.isNotEmpty(port)){
@@ -56,8 +56,8 @@ public class GatewayServiceImpl implements GatewayService {
             while (currentRetry <= maxRetries) {
                 //判断是POST还是GET请求
                 try {
-                    if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(requestParamDto.getRequestType())) {
-                        apiResponse = okHttpCli.doPostJson(url, requestParamDto.getParams());
+                    if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(gateWayParam.getRequestType())) {
+                        apiResponse = okHttpCli.doPostJson(url, requestParamDto.getEngineParams());
                     }else{
                         //GET请求,如:http://192.168.1.53:8081/demo/digitalTwin/create?flowId=1&twinId=DigitalTwin-2
                         apiResponse = okHttpCli.doGet(url);
