@@ -5,8 +5,8 @@ import com.alibaba.fastjson.JSON;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Const;
 import com.zb.kl.common.ResponseCode;
-import com.zb.kl.model.entity.GateWayParam;
-import com.zb.kl.model.entity.dto.RequestParamDto;
+import com.zb.kl.kldtcommons.entity.dto.GateWayParam;
+import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.RoundRobinService;
 import com.zb.kl.util.OkHttpCli;
@@ -57,7 +57,7 @@ public class GatewayServiceImpl implements GatewayService {
                 //判断是POST还是GET请求
                 try {
                     if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(gateWayParam.getRequestType())) {
-                        apiResponse = okHttpCli.doPostJson(url, requestParamDto.getEngineParams());
+                        apiResponse = okHttpCli.doPostJson(url, JSON.toJSONString(requestParamDto.getEngineParams()));
                     }else{
                         //GET请求,如:http://192.168.1.53:8081/demo/digitalTwin/create?flowId=1&twinId=DigitalTwin-2
                         apiResponse = okHttpCli.doGet(url);

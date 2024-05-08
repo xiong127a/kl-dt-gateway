@@ -1,7 +1,7 @@
 package com.zb.kl.service;
 
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.model.entity.dto.RequestParamDto;
+import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 
 /**
  * 轮询

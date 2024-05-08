@@ -1,7 +1,7 @@
 package com.zb.kl.controller;
 
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.model.entity.dto.RequestParamDto;
+import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.service.GatewayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
