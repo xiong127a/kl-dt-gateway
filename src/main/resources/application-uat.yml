@@ -39,3 +39,15 @@ app:
   clusterIPs: 192.168.1.88,192.168.1.89,192.168.1.90
   # worker集群域名
   clusterHosts: dt-cluster1,dt-cluster2,dt-cluster3
+
+# zk注册中心
+server:
+  port: 8081
+zookeeper:
+  curator:
+    ip: zk1:2181,zk2:2181,zk3:2181
+    sessionTimeOut: 50000
+    sleepMsBetweenRetry: 1000
+    maxRetries: 3
+    namespace: kl-dt-engine
+    connectionTimeoutMs: 50000
