@@ -5,8 +5,10 @@ import com.alibaba.fastjson.JSON;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Const;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.service.GatewayService;
+import com.zb.kl.service.LoadService;
 import com.zb.kl.service.RoundRobinService;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
@@ -33,8 +35,9 @@ public class GatewayServiceImpl implements GatewayService {
     public APIResponse invoke(RequestParamDto requestParamDto) {
         try {
             //轮询获取服务器IP
+            LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
             //String serverIP = roundRobinService.getServerIP(requestParamDto.getFlowId()+requestParamDto.getTwinId());
-            String serverIP = roundRobinService.getServerIPV2(requestParamDto.getProcessCode(), requestParamDto.getTwinId());
+            String serverIP = loadService.getServerIP(requestParamDto.getAbilityId(), requestParamDto.getProcessCode(), requestParamDto.getTwinId());
             String method = requestParamDto.getMethod();
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
             method = StrUtil.removePrefix(method, "/");
