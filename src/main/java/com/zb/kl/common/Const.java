@@ -12,6 +12,13 @@ public class Const {
     //redis,存储初始化后的孪生体服务所在机器IP
     public static final String DT_CLUSTER = "dt_gateway_cluster_";
 
+    /**
+     * 网关负载均衡策略
+     */
+    public static final String ROUND_ROBIN = "roundRobin";
+
+
+
 
 
 }

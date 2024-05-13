@@ -3,9 +3,9 @@ package com.zb.kl.service;
 import cn.hutool.core.convert.Convert;
 import com.zb.kl.common.Const;
 import com.zb.kl.common.IpMap;
+import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.mapper.DigitalTwinGatewayConfigMapper;
 import com.zb.kl.model.entity.DigitalTwinGatewayConfig;
-import com.zb.kl.util.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -94,7 +94,7 @@ public class RoundRobinService {
                 pos ++;
             }
             //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
-            redisUtil.hashPut(Const.DT_CLUSTER + processCode, twinId, serverIP);
+            redisUtil.addHashValue(Const.DT_CLUSTER + processCode, twinId, serverIP);
             //保存孪生体和服务节点的关系，表digital_twin_gateway_config
             //this.saveDigitalTwinGatewayConfig(processCode, twinId, serverIP);
 

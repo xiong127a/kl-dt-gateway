@@ -186,6 +186,12 @@
         </dependency>
         <!-- zk注册中心-end -->
 
+        <dependency>
+            <groupId>com.sun.corba</groupId>
+            <artifactId>glassfish-corba-omgapi</artifactId>
+            <version>3.2.0-b005</version>
+        </dependency>
+
     </dependencies>
 
     <!-- 分离打包 -->
