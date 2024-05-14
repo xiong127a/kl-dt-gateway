@@ -36,7 +36,6 @@ public class GatewayServiceImpl implements GatewayService {
         try {
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
-            //String serverIP = roundRobinService.getServerIP(requestParamDto.getFlowId()+requestParamDto.getTwinId());
             String serverIP = loadService.getServerIP(requestParamDto.getAbilityId(), requestParamDto.getProcessCode(), requestParamDto.getTwinId());
             String method = requestParamDto.getMethod();
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下

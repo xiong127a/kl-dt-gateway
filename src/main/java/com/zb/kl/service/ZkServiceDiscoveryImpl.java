@@ -1,5 +1,6 @@
 package com.zb.kl.service;
 
+import com.alibaba.fastjson.JSON;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.x.discovery.ServiceDiscovery;
@@ -11,7 +12,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-import java.util.Collection;
+import java.util.*;
 
 /**
  * 服务发现 （Springboot 启动成功后 监听服务注册）
@@ -24,10 +25,13 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
     private CuratorFramework client;
     private ServiceDiscovery<ServiceDetail> serviceDiscovery;
 
+    //engine所在服务器IP列表,使用set去重
+    public static Set<String> engineIpSet = null;
+
     /**
      * 扫描服务间隔,单位:ms
      */
-    private static int scanServiceTime = 10000;
+    private static int scanServiceTime = 3000;
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
@@ -39,11 +43,19 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
 
         // 每隔几秒获取服务列表
         while (true) {
+            engineIpSet = new HashSet<>();
             Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances("kl-dt-engine");
             for(ServiceInstance<ServiceDetail> service : services) {
-                log.info("监听服务注册：" + service.getAddress() + ":" + service.getPort());
+                String ip = service.getAddress();
+                Integer port = service.getPort();
+                engineIpSet.add(ip);
             }
+            //停顿后继续扫描
             Thread.sleep(scanServiceTime);
+            if(engineIpSet.size() > 0) {
+                //["192.168.6.86","192.168.6.104","192.168.6.87"]
+                log.info("注册的执行引擎服务IP地址engineIpSet={}", JSON.toJSON(engineIpSet));
+            }
         }
 
     }

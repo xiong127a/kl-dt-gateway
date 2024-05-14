@@ -17,8 +17,9 @@ public class Const {
      */
     public static final String ROUND_ROBIN = "roundRobin";
 
-
-
-
+    /**
+     * 网关中执行器服务器的IP
+     */
+    public static final String GATEWAY_TWINIP = "gateway:twinIp:";
 
 }

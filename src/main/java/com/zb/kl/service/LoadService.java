@@ -5,9 +5,6 @@ package com.zb.kl.service;
  */
 public interface LoadService {
 
-    /**
-     *
-     */
     String getServerIP(Long abilityId, Long processCode, String twinId);
 
 }

@@ -1,13 +1,15 @@
 package com.zb.kl.service;
 
 import cn.hutool.core.convert.Convert;
+import com.zb.kl.common.Const;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
-import com.zb.kl.mapper.DigitalTwinGatewayConfigMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 轮询
@@ -21,21 +23,20 @@ public class RoundRobinService implements LoadService{
     //worker集群IP地址
     @Value("#{'${app.clusterHosts}'.split(',')}")
     private List<String> clusterHosts;
-    @Resource
-    private DigitalTwinGatewayConfigMapper digitalTwinGatewayConfigMapper;
 
     //请求计数
     private static Integer pos = 0;
 
     /**
-     * 轮询法获取服务器IP-从配置文件中取集群IP列表
-     * @param abilityId 能力中心id
-     * @param processCode 工作流code
-     * @param twinId 孪生体id
+     * 使用zk动态获取engine服务器IP
+     * @param abilityId
+     * @param processCode
+     * @param twinId
      * @return
      */
     @Override
     public String getServerIP(Long abilityId, Long processCode, String twinId) {
+        Set<String> engineIpSet = ZkServiceDiscoveryImpl.engineIpSet;
         //最终要调用的服务器IP
         String serverIP = null;
         try {
@@ -45,7 +46,7 @@ public class RoundRobinService implements LoadService{
              * 一级key=abilityId:processCode
              * hashKey: twinId，value：ip
              */
-            Object ip = redisUtil.getHashValue(abilityId+":"+processCode, twinId);
+            Object ip = redisUtil.getHashValue(Const.GATEWAY_TWINIP + abilityId + "_" + processCode, twinId);
             //已经初始化过的直接取出服务器IP返回
             if (ip != null){
                 serverIP = Convert.toStr(ip);
@@ -56,17 +57,14 @@ public class RoundRobinService implements LoadService{
             synchronized (pos)
             {
                 //循环完所有IP列表后重置计数
-                if (pos >= clusterHosts.size()) {
+                //if (pos >= clusterHosts.size()) {
+                if (pos >= engineIpSet.size()) {
                     pos = 0;
                 }
-                serverIP = clusterHosts.get(pos);
+                List<String> engineIpList = engineIpSet.stream().collect(Collectors.toList());  ;
+                serverIP = engineIpList.get(pos);
                 pos ++;
             }
-            //TODO 将初始化后的孪生体服务IP放入redis中,该代码应该放在初始化孪生体服务成功后
-            //redisUtil.hashPut(Const.DT_CLUSTER + processCode, twinId, serverIP);
-            //保存孪生体和服务节点的关系，表digital_twin_gateway_config
-            //this.saveDigitalTwinGatewayConfig(processCode, twinId, serverIP);
-
         } catch (Exception e) {
             log.error("getServerIPV2异常,e={}", e);
         }
