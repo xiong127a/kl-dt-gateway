@@ -2,6 +2,7 @@ package com.zb.kl.controller;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
 import com.zb.kl.service.GatewayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -24,7 +25,7 @@ public class GatewayController {
 
     /**
      *
-     * 通过网关调用接口
+     * 数字线程执行时通过网关调用接口
      * @param requestParamDto
      * {
      *   "flowId": 101,
@@ -47,6 +48,35 @@ public class GatewayController {
     @PostMapping("/invoke")
     public APIResponse invoke(@RequestBody RequestParamDto requestParamDto) {
         return gatewayService.invoke(requestParamDto);
+    }
+
+    /**
+     *
+     * 孪生体库执行时通过网关调用接口
+     * @param serviceExecuteDto
+     * {
+     * 	"abilityId": "12771259453344",
+     * 	"twinId": "25d8b6a085d14270b78b152a9852079c_12771259453344",
+     * 	"twinName": "demo_twin",
+     * 	"serviceName": "getAspectValues",
+     * 	"entityId": "demo_twin202405101650",
+     * 	"engineParams": {
+     *      "propertyName": "flightPath"
+     *   }
+     * }
+     * @return
+     * {
+     *   "code": 0,
+     *   "success": true,
+     *   "failed": false,
+     *   "msg": "请求成功！",
+     *   "data": "" //返回数据从data中取
+     * }
+     */
+    @ApiOperation(value = "调用孪生体服务执行方法",notes = "调用孪生体方法")
+    @PostMapping("/executeTwinBody")
+    public APIResponse executeTwinBody(@RequestBody ServiceExecuteDto serviceExecuteDto) {
+        return gatewayService.executeTwinBody(serviceExecuteDto);
     }
 
 }

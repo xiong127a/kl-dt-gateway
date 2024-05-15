@@ -18,8 +18,17 @@ public class Const {
     public static final String ROUND_ROBIN = "roundRobin";
 
     /**
-     * 网关中执行器服务器的IP
+     *  数字线程中执行孪生体
+     *  key=gateway:twinIp:【能力中心id】_【线程code】
+     * 	hashKey=twinId   value=IP
      */
     public static final String GATEWAY_TWINIP = "gateway:twinIp:";
+
+    /**
+     * 直接调用孪生体
+     * key=gateway:twinService:【能力中心id】_【twinName】
+     * hashKey=IP   value=【线程code】
+     */
+    public static final String GATEWAY_TWINSERVICE = "gateway:twinService:";
 
 }

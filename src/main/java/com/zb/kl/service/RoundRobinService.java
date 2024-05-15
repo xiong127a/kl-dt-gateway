@@ -1,5 +1,6 @@
 package com.zb.kl.service;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import com.zb.kl.common.Const;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
@@ -8,7 +9,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
@@ -23,6 +27,7 @@ public class RoundRobinService implements LoadService{
     //worker集群IP地址
     @Value("#{'${app.clusterHosts}'.split(',')}")
     private List<String> clusterHosts;
+    private static final Map<String, AtomicInteger> roundRobinIndexes = new ConcurrentHashMap<>();
 
     //请求计数
     private static Integer pos = 0;
@@ -65,6 +70,46 @@ public class RoundRobinService implements LoadService{
                 serverIP = engineIpList.get(pos);
                 pos ++;
             }
+        } catch (Exception e) {
+            log.error("getServerIPV2异常,e={}", e);
+        }
+        return serverIP;
+    }
+
+    /**
+     * 通过能力中心id和孪生体名字查询服务IP
+     *
+     * @param abilityId
+     * @param twinName
+     * @return
+     */
+    @Override
+    public String getServerIPByAbilityIdAndTwinName(Long abilityId, String twinName) {
+        //最终要调用的服务器IP
+        String serverIP = null;
+        try {
+            /**
+             * 一级key=gateway:twinService:【能力中心id】_【twinName】
+             * hashKey: twinId，value：ip
+             */
+            Map<Object, Object> hashEntries =  RedisUtil.getHashEntries(Const.GATEWAY_TWINSERVICE + abilityId + "_" + twinName);
+            List<Object> ipList = hashEntries.keySet().stream().collect(Collectors.toList());
+            if (CollUtil.isEmpty(ipList)){
+                return null;
+            }
+
+            String key = abilityId + "_" + twinName;
+            AtomicInteger index = roundRobinIndexes.computeIfAbsent(key, k -> new AtomicInteger(0));
+            // 使用轮询索引获取IP地址
+            int currentIndex = index.getAndIncrement();
+            // 如果索引超出范围，则重置为0
+            if (currentIndex >= ipList.size()) {
+                index.set(0);
+                currentIndex = 0;
+            }
+            serverIP = (String) ipList.get(currentIndex);
+            System.out.println(serverIP);
+
         } catch (Exception e) {
             log.error("getServerIPV2异常,e={}", e);
         }

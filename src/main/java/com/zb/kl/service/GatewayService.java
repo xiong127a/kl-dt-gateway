@@ -2,6 +2,7 @@ package com.zb.kl.service;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
 
 /**
  * 轮询
@@ -14,5 +15,12 @@ public interface GatewayService {
      * @return
      */
     public APIResponse invoke(RequestParamDto requestParamDto);
+
+    /**
+     * 调用孪生体方法
+     * @param serviceExecuteDto
+     * @return
+     */
+    APIResponse executeTwinBody(ServiceExecuteDto serviceExecuteDto);
 
 }
