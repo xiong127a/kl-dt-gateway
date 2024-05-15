@@ -113,7 +113,11 @@ public class GatewayServiceImpl implements GatewayService {
 
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
+            //通过能力中心id和孪生体名字查询服务IP
             String serverIP = loadService.getServerIPByAbilityIdAndTwinName(abilityId, twinName);
+            if (StrUtil.isEmpty(serverIP)){
+                return APIResponse.failure(-1, "该孪生体未上线");
+            }
 
             String method = "kunlun/dt/api/entity/"+twinName+"/Services/" + serviceName;
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
