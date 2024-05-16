@@ -65,13 +65,8 @@ public class GatewayController {
      *   }
      * }
      * @return
-     * {
-     *   "code": 0,
-     *   "success": true,
-     *   "failed": false,
-     *   "msg": "请求成功！",
-     *   "data": "" //返回数据从data中取
-     * }
+     * {"code":0,"success":true,"failed":false,"msg":"请求成功！","data":{"schema":[{"dataType":"STRING","name":"showName","description":"AspectModel show name","order":0},{"dataType":"DOUBLE","name":"latitude","description":"latitude","order":0},{"dataType":"STRING","name":"name","description":"AspectModel name","order":0},{"dataType":"STRING","name":"flightId","description":"flightId","order":0},{"dataType":"STRING","name":"description","description":"AspectModel description","order":0},{"dataType":"DOUBLE","name":"longitude","description":"longitude","order":0},{"dataType":"DOUBLE","name":"height","description":"height","order":0}],"data":[{"latitude":3,"flightId":"d","longitude":3,"height":3}]}}
+     *
      */
     @ApiOperation(value = "调用孪生体服务执行方法",notes = "调用孪生体方法")
     @PostMapping("/executeTwinBody")

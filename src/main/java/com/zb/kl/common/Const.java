@@ -31,4 +31,7 @@ public class Const {
      */
     public static final String GATEWAY_TWINSERVICE = "gateway:twinService:";
 
+    //kl-dt-engine成功状态为100000，不是0
+    public static final Integer ENGINE_SUCCESS_CODE = 100000;
+
 }
