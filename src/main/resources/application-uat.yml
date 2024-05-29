@@ -49,5 +49,6 @@ zookeeper:
     sessionTimeOut: 50000
     sleepMsBetweenRetry: 1000
     maxRetries: 3
+    # 要监听的engine服务
     namespace: kl-dt-engine
     connectionTimeoutMs: 50000

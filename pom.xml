@@ -23,6 +23,12 @@
     </parent>
 
     <dependencies>
+        <!-- 达梦数据库驱动 -->
+        <dependency>
+            <groupId>com.dm</groupId>
+            <artifactId>DmJdbcDriver18</artifactId>
+            <version>1.8</version>
+        </dependency>
         <!-- 公共实体 -->
         <dependency>
             <groupId>com.zb.kl</groupId>
