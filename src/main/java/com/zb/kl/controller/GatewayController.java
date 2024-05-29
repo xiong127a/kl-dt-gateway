@@ -2,6 +2,7 @@ package com.zb.kl.controller;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import com.zb.kl.kldtcommons.entity.dto.ResourcesServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
 import com.zb.kl.service.GatewayService;
 import io.swagger.annotations.Api;
@@ -72,6 +73,31 @@ public class GatewayController {
     @PostMapping("/executeTwinBody")
     public APIResponse executeTwinBody(@RequestBody ServiceExecuteDto serviceExecuteDto) {
         return gatewayService.executeTwinBody(serviceExecuteDto);
+    }
+
+    /**
+     *
+     * @param resourcesServiceExecuteDto
+     * {
+     * 	"resourceName": "EncryptionServices",
+     * 	"serviceName": "encrypt",
+     * 	"engineParams": {
+     * 		"data": "12345"
+     * 	    }
+     * }
+     * @return
+     * {
+     *   "code": 0,
+     *   "success": true,
+     *   "failed": false,
+     *   "msg": "请求成功！",
+     *   "data": "{\"code\":100000,\"data\":{\"schema\":[{\"dataType\":\"STRING\",\"name\":\"result\",\"order\":0}],\"data\":[{\"result\":\"sMGUPYw8ywhIVLQHgvGz4A==\"}]},\"message\":\"请求成功\"}"
+     * }
+     */
+    @ApiOperation(value = "调用资源服务执行方法",notes = "调用资源服务执行方法")
+    @PostMapping("/executeResources")
+    public APIResponse executeResources(@RequestBody ResourcesServiceExecuteDto resourcesServiceExecuteDto) {
+        return gatewayService.executeResources(resourcesServiceExecuteDto);
     }
 
 }

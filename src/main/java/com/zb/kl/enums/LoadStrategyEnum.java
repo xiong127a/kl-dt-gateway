@@ -2,6 +2,7 @@ package com.zb.kl.enums;
 
 import com.zb.kl.common.Const;
 import com.zb.kl.service.LoadService;
+import com.zb.kl.service.ResourceServiceRoundRobinService;
 import com.zb.kl.service.RoundRobinService;
 import com.zb.kl.util.ApplicationContextBeanUtil;
 import lombok.AllArgsConstructor;
@@ -22,6 +23,11 @@ public enum LoadStrategyEnum {
      */
     roundRobin(Const.ROUND_ROBIN, ApplicationContextBeanUtil.getBean(RoundRobinService.class)),
 
+    /**
+     * 资源服务轮询策略
+     */
+    resourceServiceRoundRobin(Const.RESOURCES_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(ResourceServiceRoundRobinService.class))
+
     ;
 
     /**
@@ -38,7 +44,6 @@ public enum LoadStrategyEnum {
         //未命中时
         return null;
     }
-
 
     private final String type;
 

@@ -8,6 +8,7 @@ import com.zb.kl.common.Const;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import com.zb.kl.kldtcommons.entity.dto.ResourcesServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.LoadService;
@@ -180,6 +181,58 @@ public class GatewayServiceImpl implements GatewayService {
 
         } catch (Exception e) {
             return APIResponse.failure(-1, "执行失败,原因为：" + resultStr);
+        }
+    }
+
+    /**
+     * 调用资源服务执行方法
+     *
+     * @param resourcesServiceExecuteDto
+     * @return
+     */
+    @Override
+    public APIResponse executeResources(ResourcesServiceExecuteDto resourcesServiceExecuteDto) {
+        try {
+            //轮询获取服务器IP
+            LoadService loadService = LoadStrategyEnum.getByType(Const.RESOURCES_SERVICE_ROUND_ROBIN);
+            String serverIP = loadService.getResourceServiceServerIP();
+            //资源名称
+            String resourceName = resourcesServiceExecuteDto.getResourceName();
+            //服务名称
+            String serviceName = resourcesServiceExecuteDto.getServiceName();
+            String url = "http://" + serverIP + ":7667/kunlun/dt/api/resource/" + resourceName + "/Services/" + serviceName;
+            //调用方法入参
+            String engineParams = JSON.toJSONString(resourcesServiceExecuteDto.getEngineParams());
+            //当前重试次数
+            int currentRetry = 0;
+            APIResponse apiResponse = new APIResponse();
+            while (currentRetry <= maxRetries) {
+                try {
+                    apiResponse = okHttpCli.doPostJson(url, engineParams);
+                    // 如果请求成功，则跳出循环
+                    break;
+                } catch (TimeoutException e) {
+                    currentRetry++; // 增加重试次数
+                    log.error("调用资源服务接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(resourcesServiceExecuteDto), e);
+                    return APIResponse.failure(2, "调用资源服务接口超时（尝试次数="+currentRetry+"）,url="+url+",入参="+JSON.toJSON(apiResponse)+",原因="+e);
+                    //TODO 超时后切换服务器，先查zk存活的服务器,再重新初始化
+                }catch (Exception e) {
+                    log.error("调用资源服务接口异常,url={},入参={},e={}", url, JSON.toJSON(resourcesServiceExecuteDto), e);
+                    return APIResponse.failure(1, "调用资源服务接口异常,url="+url+",入参="+JSON.toJSON(apiResponse)+",原因="+e);
+                }
+            }
+
+            //请求不成功时
+            if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())){
+                log.error("调用资源服务接口失败,url={},入参={},结果={}", url, JSON.toJSON(resourcesServiceExecuteDto), JSON.toJSON(apiResponse));
+                return APIResponse.failure(1, "调用资源服务接口异常,url="+url+",入参="+JSON.toJSON(resourcesServiceExecuteDto)+",结果="+JSON.toJSON(apiResponse));
+            }
+            //成功时
+            log.info("调用资源服务接口成功,url={},入参={},结果={}", url, JSON.toJSON(resourcesServiceExecuteDto), JSON.toJSON(apiResponse));
+            return apiResponse;
+        } catch (Exception e) {
+            log.error("invoke->调用资源服务接口异常,e={}", e);
+            return APIResponse.failure(1, "调用资源服务接口异常", e);
         }
     }
 

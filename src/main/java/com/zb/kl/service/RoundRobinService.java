@@ -5,7 +5,6 @@ import cn.hutool.core.convert.Convert;
 import com.zb.kl.common.Const;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.List;
@@ -24,13 +23,18 @@ public class RoundRobinService implements LoadService{
 
     @Resource
     private RedisUtil redisUtil;
-    //worker集群IP地址
-    @Value("#{'${app.clusterHosts}'.split(',')}")
-    private List<String> clusterHosts;
     private static final Map<String, AtomicInteger> roundRobinIndexes = new ConcurrentHashMap<>();
 
     //请求计数
     private static Integer pos = 0;
+
+    /**
+     * @return
+     */
+    @Override
+    public String getResourceServiceServerIP() {
+        return null;
+    }
 
     /**
      * 使用zk动态获取engine服务器IP
