@@ -222,13 +222,33 @@ public class GatewayServiceImpl implements GatewayService {
                 }
             }
 
-            //请求不成功时
+            //网关调用失败时，网关还没调到其它服务自己失败的情况
             if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())){
-                log.error("调用资源服务接口失败,url={},入参={},结果={}", url, JSON.toJSON(resourcesServiceExecuteDto), JSON.toJSON(apiResponse));
-                return APIResponse.failure(1, "调用资源服务接口异常,url="+url+",入参="+JSON.toJSON(resourcesServiceExecuteDto)+",结果="+JSON.toJSON(apiResponse));
+                log.error("网关调用失败,url={},入参={},结果={}", url, JSON.toJSON(resourcesServiceExecuteDto), JSON.toJSON(apiResponse));
+                String msg = apiResponse.getMsg();
+                return APIResponse.failure(1, "网关调用失败,url="+url+",入参="+JSON.toJSON(resourcesServiceExecuteDto)+",结果="+msg);
             }
-            //成功时
-            log.info("调用资源服务接口成功,url={},入参={},结果={}", url, JSON.toJSON(resourcesServiceExecuteDto), JSON.toJSON(apiResponse));
+            log.info("调用资源服务接口成功,url={},入参={},结果={}", url, JSON.toJSON(engineParams), JSON.toJSON(apiResponse));
+            try {
+                if(apiResponse.getData() != null){
+                    JSONObject twinResultJsonObj = JSON.parseObject((String) apiResponse.getData());
+                    /**
+                     * twinResultJsonObj有2种结构：
+                     * 1.dataset结构,data是数组,{\"code\":100000,\"data\":{\"schema\":[{\"dataType\":\"STRING\",\"name\":\"showName\",\"description\":\"AspectModel show name\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"latitude\",\"description\":\"latitude\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"name\",\"description\":\"AspectModel name\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"description\",\"description\":\"AspectModel description\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"flightId\",\"description\":\"flightId\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"height\",\"description\":\"height\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"longitude\",\"description\":\"longitude\",\"order\":0}],\"data\":[{\"latitude\":117.6,\"flightId\":\"202405101650\",\"height\":10000.0,\"longitude\":40.07}]},\"message\":\"请求成功\"}
+                     * 2.JsonObject结构，无嵌套，{"latitude":117.6,"flightId":"202405101650","height":10000.0,"longitude":40.07}
+                     */
+                    //判断执行引擎执行结果状态是否成功
+                    if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(Const.ENGINE_SUCCESS_CODE)){
+                        JSONObject twinResultDataObj = twinResultJsonObj.getJSONObject("data");
+                        return APIResponse.success(twinResultDataObj);
+                    }else{
+                        String message = twinResultJsonObj.getString("message");
+                        return APIResponse.failure(-1, message);
+                    }
+                }
+            } catch (Exception e) {
+                log.error("解析资源服务出参异常,e={}", e);
+            }
             return apiResponse;
         } catch (Exception e) {
             log.error("invoke->调用资源服务接口异常,e={}", e);
