@@ -25,9 +25,9 @@
     <dependencies>
         <!-- 达梦数据库驱动 -->
         <dependency>
-            <groupId>com.dm</groupId>
+            <groupId>com.dameng</groupId>
             <artifactId>DmJdbcDriver18</artifactId>
-            <version>1.8</version>
+            <version>8.1.2.141</version>
         </dependency>
         <!-- 公共实体 -->
         <dependency>
