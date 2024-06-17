@@ -1,6 +1,7 @@
 package com.zb.kl.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Maps;
@@ -11,6 +12,7 @@ import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.entity.dto.ResourcesServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
+import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.LoadService;
 import com.zb.kl.service.RoundRobinService;
@@ -35,6 +37,8 @@ public class GatewayServiceImpl implements GatewayService {
     private OkHttpCli okHttpCli;
     @Resource
     private RoundRobinService roundRobinService;
+    @Resource
+    private RedisUtil redisUtil;
     //接口调用最大次数限制
     private static int maxRetries = 2;
 
@@ -43,7 +47,8 @@ public class GatewayServiceImpl implements GatewayService {
         try {
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
-            String serverIP = loadService.getServerIP(requestParamDto.getAbilityId(), requestParamDto.getProcessCode(), requestParamDto.getTwinId());
+            //String serverIP = loadService.getServerIP(requestParamDto.getAbilityId(), requestParamDto.getProcessCode(), requestParamDto.getTwinId());
+            String serverIP = loadService.getServerIP(requestParamDto);
             String method = requestParamDto.getMethod();
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
             method = StrUtil.removePrefix(method, "/");
@@ -74,7 +79,6 @@ public class GatewayServiceImpl implements GatewayService {
                     currentRetry++; // 增加重试次数
                     log.error("调用外部接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(requestParamDto), e);
                     return APIResponse.failure(2, "调用外部接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
-                    //TODO 超时后切换服务器，先查zk存活的服务器,再重新初始化
                 } catch (Exception e) {
                     log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(requestParamDto), e);
                     return APIResponse.failure(1, "调用外部接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
@@ -222,7 +226,7 @@ public class GatewayServiceImpl implements GatewayService {
                     currentRetry++; // 增加重试次数
                     log.error("调用资源服务接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(resourcesServiceExecuteDto), e);
                     return APIResponse.failure(2, "调用资源服务接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
-                    //TODO 超时后切换服务器，先查zk存活的服务器,再重新初始化
+
                 } catch (Exception e) {
                     log.error("调用资源服务接口异常,url={},入参={},e={}", url, JSON.toJSON(resourcesServiceExecuteDto), e);
                     return APIResponse.failure(1, "调用资源服务接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);

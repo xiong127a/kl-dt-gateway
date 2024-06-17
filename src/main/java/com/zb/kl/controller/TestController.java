@@ -44,24 +44,4 @@ public class TestController {
         return null;
     }
 
-    @ApiOperation(value = "POST请求测试",notes = "POST请求测试")
-    @ApiImplicitParams(value = {
-            @ApiImplicitParam(name = "flowId", value = "流程id", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "twinId", value = "孪生体id", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = "params", value = "入参", paramType = "query", dataType = "String"),
-    })
-    @PostMapping("/postTest")
-    public String postTest(@RequestParam("abilityId") Long abilityId,
-                           @RequestParam("processCode") Long processCode,
-                           @RequestParam("twinId") String twinId,
-                           @RequestParam("params") String params) {
-        /*String url = "https://www.baidu.com/";
-        String message = okHttpCli.doPostJson(url, params);*/
-        //轮询获取服务器IP
-        String serverIP = roundRobinService.getServerIP(abilityId, processCode, twinId);
-        String message = "POST请求,twinId="+twinId+"，入参params="+params+"，调用的服务器IP="+serverIP;
-
-        return message;
-    }
-
 }

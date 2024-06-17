@@ -1,5 +1,7 @@
 package com.zb.kl.service;
 
+import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+
 /**
  * 负载策略
  */
@@ -7,12 +9,11 @@ public interface LoadService {
 
     /**
      * 获取孪生体服务IP
-     * @param abilityId
-     * @param processCode
-     * @param twinId
+     * @param requestParamDto
      * @return
      */
-    String getServerIP(Long abilityId, Long processCode, String twinId);
+    //String getServerIP(Long abilityId, Long processCode, String twinId);
+    String getServerIP(RequestParamDto requestParamDto);
 
     /**
      * 获取资源服务Ip
