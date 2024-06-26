@@ -7,6 +7,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Const;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.common.StatusConst;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.enums.DigitalTwinStatus;
 import com.zb.kl.kldtcommons.utils.RedisUtil;
@@ -118,7 +119,7 @@ public class RoundRobinService implements LoadService{
             if (apiResponse.getData() != null) {
                 JSONObject twinResultJsonObj = JSON.parseObject((String) apiResponse.getData());
                 //判断执行引擎执行结果状态是否成功,成功时修改孪生体redis缓存
-                if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(Const.ENGINE_SUCCESS_CODE)) {
+                if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
                     //先删除旧节点缓存
                     deleteTwinRedisCache(requestParamDto, oldIp);
                     //再创建新节点缓存
@@ -184,12 +185,12 @@ public class RoundRobinService implements LoadService{
     /**
      * 通过能力中心id和孪生体名字查询服务IP
      *
-     * @param abilityId
-     * @param twinName
+     * @param abilityCode
+     * @param twinCode
      * @return
      */
     @Override
-    public String getServerIPByAbilityIdAndTwinName(Long abilityId, String twinName) {
+    public String getServerIPByAbilityIdAndTwinName(Long abilityCode, String twinCode) {
         //最终要调用的服务器IP
         String serverIP = null;
         try {
@@ -197,13 +198,13 @@ public class RoundRobinService implements LoadService{
              * 一级key=gateway:twinService:【能力中心id】_【twinName】
              * hashKey: twinId，value：ip
              */
-            Map<Object, Object> hashEntries =  RedisUtil.getHashEntries(Const.GATEWAY_TWINSERVICE + abilityId + "_" + twinName);
+            Map<Object, Object> hashEntries =  RedisUtil.getHashEntries(Const.GATEWAY_TWINSERVICE + abilityCode + "_" + twinCode);
             List<Object> ipList = hashEntries.keySet().stream().collect(Collectors.toList());
             if (CollUtil.isEmpty(ipList)){
                 return null;
             }
 
-            String key = abilityId + "_" + twinName;
+            String key = abilityCode + "_" + twinCode;
             AtomicInteger index = roundRobinIndexes.computeIfAbsent(key, k -> new AtomicInteger(0));
             // 使用轮询索引获取IP地址
             int currentIndex = index.getAndIncrement();
@@ -220,16 +221,5 @@ public class RoundRobinService implements LoadService{
         }
         return serverIP;
     }
-
-    /**
-     * 保存孪生体和服务节点的关系
-     * @param processCode
-     * @param twinId
-     * @param serverIP
-     */
-    /*private void saveDigitalTwinGatewayConfig(Long processCode, String twinId, String serverIP) {
-        DigitalTwinGatewayConfig digitalTwinGatewayConfig = new DigitalTwinGatewayConfig();
-        digitalTwinGatewayConfigMapper
-    }*/
 
 }

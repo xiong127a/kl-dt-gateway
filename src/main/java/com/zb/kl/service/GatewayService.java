@@ -30,4 +30,5 @@ public interface GatewayService {
      * @return
      */
     APIResponse executeResources(ResourcesServiceExecuteDto resourcesServiceExecuteDto);
+
 }

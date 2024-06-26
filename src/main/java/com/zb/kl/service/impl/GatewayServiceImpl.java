@@ -8,6 +8,7 @@ import com.google.common.collect.Maps;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Const;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.common.StatusConst;
 import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.entity.dto.ResourcesServiceExecuteDto;
@@ -78,10 +79,10 @@ public class GatewayServiceImpl implements GatewayService {
                 } catch (TimeoutException e) {
                     currentRetry++; // 增加重试次数
                     log.error("调用外部接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(requestParamDto), e);
-                    return APIResponse.failure(2, "调用外部接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
+                    return APIResponse.failure(StatusConst.GATEWAY_TIMEOUT_CODE, "调用外部接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
                 } catch (Exception e) {
                     log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(requestParamDto), e);
-                    return APIResponse.failure(1, "调用外部接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
+                    return APIResponse.failure(StatusConst.GATEWAY_FAIL_CODE, "调用外部接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
                 }
             }
 
@@ -179,7 +180,7 @@ public class GatewayServiceImpl implements GatewayService {
                      * 2.JsonObject结构，无嵌套，{"latitude":117.6,"flightId":"202405101650","height":10000.0,"longitude":40.07}
                      */
                     //判断执行引擎执行结果状态是否成功
-                    if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(Const.ENGINE_SUCCESS_CODE)) {
+                    if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
                         JSONObject twinResultDataObj = twinResultJsonObj.getJSONObject("data");
                         return APIResponse.success(twinResultDataObj);
                     }
@@ -249,7 +250,7 @@ public class GatewayServiceImpl implements GatewayService {
                      * 2.JsonObject结构，无嵌套，{"latitude":117.6,"flightId":"202405101650","height":10000.0,"longitude":40.07}
                      */
                     //判断执行引擎执行结果状态是否成功
-                    if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(Const.ENGINE_SUCCESS_CODE)) {
+                    if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
                         JSONObject twinResultDataObj = twinResultJsonObj.getJSONObject("data");
                         return APIResponse.success(twinResultDataObj);
                     } else {
