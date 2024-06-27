@@ -23,10 +23,11 @@ public interface LoadService {
 
     /**
      * 通过能力中心id和孪生体名字查询服务IP
-     * @param abilityId
-     * @param twinName
+     *
+     * @param abilityCode
+     * @param twinCode
      * @return
      */
-    String getServerIPByAbilityIdAndTwinName(Long abilityId, String twinName);
+    String getServerIPByAbilityCodeAndTwinCode(Long abilityCode, String twinCode);
 
 }

@@ -1,7 +1,6 @@
 package com.zb.kl.service.impl;
 
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Maps;
@@ -19,11 +18,9 @@ import com.zb.kl.service.LoadService;
 import com.zb.kl.service.RoundRobinService;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
 
@@ -112,19 +109,19 @@ public class GatewayServiceImpl implements GatewayService {
         String resultStr = null;
         try {
             Long abilityId = serviceExecuteDto.getAbilityId();
-            String twinName = serviceExecuteDto.getTwinName();
-            String serviceName = serviceExecuteDto.getServiceName();
+            String twinCode = serviceExecuteDto.getTwinCode();
+            String serviceCode = serviceExecuteDto.getServiceName();
             //引擎执行参数
             Map<String, Object> engineParams = serviceExecuteDto.getEngineParams();
-            engineParams.put("abilityId", abilityId);
-            engineParams.put("twinName", twinName);
-            engineParams.put("serviceName", serviceName);
-            engineParams.put("entityId", serviceExecuteDto.getEntityId());
+            engineParams.put("abilityCode", abilityId);
+            engineParams.put("twinCode", twinCode);
+            engineParams.put("serviceCode", serviceCode);
+            engineParams.put("entityCode", serviceExecuteDto.getEntityCode());
 
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
-            String serverIP = loadService.getServerIPByAbilityIdAndTwinName(abilityId, twinName);
+            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilityId, twinCode);
             if (StrUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();
@@ -133,7 +130,7 @@ public class GatewayServiceImpl implements GatewayService {
 //                return APIResponse.failure(-1, "该孪生体未上线");
             }
 
-            String method = "kunlun/dt/api/entity/" + twinName + "/Services/" + serviceName;
+            String method = "kunlun/dt/api/entity/" + twinCode + "/Services/" + serviceCode;
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
             method = StrUtil.removePrefix(method, "/");
             //端口号,可能有,可能无

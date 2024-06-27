@@ -5,15 +5,14 @@ import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.entity.dto.ResourcesServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
 import com.zb.kl.service.GatewayService;
+import com.zb.kl.service.GatewayServiceV2;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.util.Map;
 
 @Slf4j
 @Api(value = "网关接口",tags = "网关接口")
@@ -23,6 +22,7 @@ public class GatewayController {
 
     @Resource
     private GatewayService gatewayService;
+    private GatewayServiceV2 gatewayServiceV2;
 
     /**
      *
@@ -98,6 +98,35 @@ public class GatewayController {
     @PostMapping("/executeResources")
     public APIResponse executeResources(@RequestBody ResourcesServiceExecuteDto resourcesServiceExecuteDto) {
         return gatewayService.executeResources(resourcesServiceExecuteDto);
+    }
+
+    /**
+     * 孪生体库执行时通过网关调用接口
+     * @param abilitycode
+     * @param twincode
+     * @param entitycode
+     * @param servicecode
+     * @return
+     */
+    @ApiOperation(value = "调用孪生体服务执行方法",notes = "调用孪生体方法")
+    @PostMapping("/{abilitycode}/twin/{twincode}/entity/{entitycode}/service/{servicecode}")
+    public APIResponse executeTwinBody(@PathVariable("abilitycode") Long abilitycode, @PathVariable("twincode") String twincode,
+                                       @PathVariable("entitycode") String entitycode, @PathVariable("servicecode") String servicecode,
+                                       @RequestBody Map<String, Object> params) {
+        return gatewayServiceV2.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params);
+    }
+
+    /**
+     * 调用资源服务执行方法
+     * @param resourcecode
+     * @param servicecode
+     * @return
+     */
+    @ApiOperation(value = "调用资源服务执行方法",notes = "调用资源服务执行方法")
+    @PostMapping("/resource/{resourcecode}/service/{servicecode}")
+    public APIResponse executeResources(@PathVariable("resourcecode") String resourcecode, @PathVariable("servicecode") String servicecode,
+                                        @RequestBody Map<String, Object> params) {
+        return gatewayServiceV2.executeResources(resourcecode, servicecode, params);
     }
 
 }

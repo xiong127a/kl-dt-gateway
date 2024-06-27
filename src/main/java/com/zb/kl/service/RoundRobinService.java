@@ -190,7 +190,7 @@ public class RoundRobinService implements LoadService{
      * @return
      */
     @Override
-    public String getServerIPByAbilityIdAndTwinName(Long abilityCode, String twinCode) {
+    public String getServerIPByAbilityCodeAndTwinCode(Long abilityCode, String twinCode) {
         //最终要调用的服务器IP
         String serverIP = null;
         try {

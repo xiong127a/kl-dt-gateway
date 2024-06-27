@@ -60,12 +60,12 @@ public class ResourceServiceRoundRobinService implements LoadService{
     /**
      * 通过能力中心id和孪生体名字查询服务IP
      *
-     * @param abilityId
-     * @param twinName
+     * @param abilityCode
+     * @param twinCode
      * @return
      */
     @Override
-    public String getServerIPByAbilityIdAndTwinName(Long abilityId, String twinName) {
+    public String getServerIPByAbilityCodeAndTwinCode(Long abilityCode, String twinCode) {
         return null;
     }
 

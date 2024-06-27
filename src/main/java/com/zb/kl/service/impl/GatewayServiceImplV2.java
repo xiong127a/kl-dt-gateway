@@ -53,13 +53,12 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
-            String serverIP = loadService.getServerIPByAbilityIdAndTwinName(abilitycode, twincode);
+            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilitycode, twincode);
             if (StrUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();
                 map.put("twinStatus", false);
                 return APIResponse.success(0, "该孪生体未上线", map);
-//                return APIResponse.failure(-1, "该孪生体未上线");
             }
 
             String method = "kunlun/dt/api/entity/" + twincode + "/Services/" + servicecode;
@@ -87,7 +86,6 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
                     currentRetry++; // 增加重试次数
                     log.error("调用外部接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(params), e);
                     return APIResponse.failure(2, "调用外部接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
-                    //TODO 超时后切换服务器，先查zk存活的服务器,再重新初始化
                 } catch (Exception e) {
                     log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(params), e);
                     return APIResponse.failure(1, "调用外部接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
