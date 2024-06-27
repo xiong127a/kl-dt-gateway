@@ -108,12 +108,12 @@ public class GatewayServiceImpl implements GatewayService {
     public APIResponse executeTwinBody(ServiceExecuteDto serviceExecuteDto) {
         String resultStr = null;
         try {
-            Long abilityId = serviceExecuteDto.getAbilityId();
+            Long abilityCode = serviceExecuteDto.getAbilityCode();
             String twinCode = serviceExecuteDto.getTwinCode();
-            String serviceCode = serviceExecuteDto.getServiceName();
+            String serviceCode = serviceExecuteDto.getServiceCode();
             //引擎执行参数
             Map<String, Object> engineParams = serviceExecuteDto.getEngineParams();
-            engineParams.put("abilityCode", abilityId);
+            engineParams.put("abilityCode", abilityCode);
             engineParams.put("twinCode", twinCode);
             engineParams.put("serviceCode", serviceCode);
             engineParams.put("entityCode", serviceExecuteDto.getEntityCode());
@@ -121,7 +121,7 @@ public class GatewayServiceImpl implements GatewayService {
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
-            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilityId, twinCode);
+            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilityCode, twinCode);
             if (StrUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();
@@ -206,9 +206,9 @@ public class GatewayServiceImpl implements GatewayService {
             LoadService loadService = LoadStrategyEnum.getByType(Const.RESOURCES_SERVICE_ROUND_ROBIN);
             String serverIP = loadService.getResourceServiceServerIP();
             //资源名称
-            String resourceName = resourcesServiceExecuteDto.getResourceName();
+            String resourceName = resourcesServiceExecuteDto.getResourceCode();
             //服务名称
-            String serviceName = resourcesServiceExecuteDto.getServiceName();
+            String serviceName = resourcesServiceExecuteDto.getServiceCode();
             String url = "http://" + serverIP + ":7667/kunlun/dt/api/resource/" + resourceName + "/Services/" + serviceName;
             //调用方法入参
             String engineParams = JSON.toJSONString(resourcesServiceExecuteDto.getEngineParams());

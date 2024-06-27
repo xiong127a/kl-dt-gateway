@@ -59,7 +59,7 @@ public class RoundRobinService implements LoadService{
         String serverIP = null;
         try {
             //查看redis中是否已经初始化过该flowId+twinId的孪生体服务,一级key:dt_cluster_【flowId】,二级key:twinId
-            Long abilityId = requestParamDto.getAbilityId();
+            Long abilityCode = requestParamDto.getAbilityCode();
             Long processCode = requestParamDto.getProcessCode();
             String twinId = requestParamDto.getTwinId();
             /**
@@ -68,7 +68,7 @@ public class RoundRobinService implements LoadService{
              */
             //是否需要重新创建孪生体服务标志
             Boolean transferServiceflag = false;
-            Object ip = redisUtil.getHashValue(Const.GATEWAY_TWINIP + abilityId + "_" + processCode, twinId);
+            Object ip = redisUtil.getHashValue(Const.GATEWAY_TWINIP + abilityCode + "_" + processCode, twinId);
             if (ip != null ){
                 //zk中已没有该IP时说明已下线或者有故障
                 if (engineIpSet.contains(ip)){
@@ -134,7 +134,7 @@ public class RoundRobinService implements LoadService{
      * 删除孪生体服务redis缓存
      */
     private void deleteTwinRedisCache(RequestParamDto requestParamDto, String oldIp) {
-        Long abilityCenterCode = requestParamDto.getAbilityId();
+        Long abilityCenterCode = requestParamDto.getAbilityCode();
         Long processCode = requestParamDto.getProcessCode();
         String twinId = requestParamDto.getTwinId();
         String twinName = requestParamDto.getTwinName();
@@ -160,7 +160,7 @@ public class RoundRobinService implements LoadService{
      * 创建孪生体服务redis缓存
      */
     private void createTwinRedisCache(RequestParamDto requestParamDto, String newIp) {
-        Long abilityCenterCode = requestParamDto.getAbilityId();
+        Long abilityCenterCode = requestParamDto.getAbilityCode();
         Long processCode = requestParamDto.getProcessCode();
         String twinId = requestParamDto.getTwinId();
         String twinName = requestParamDto.getTwinName();
