@@ -22,6 +22,8 @@ public class GatewayController {
 
     @Resource
     private GatewayService gatewayService;
+
+    @Resource
     private GatewayServiceV2 gatewayServiceV2;
 
     /**

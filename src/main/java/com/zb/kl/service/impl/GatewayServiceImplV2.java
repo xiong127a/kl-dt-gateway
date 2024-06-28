@@ -50,6 +50,8 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
     public APIResponse executeTwinBody(Long abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
         String resultStr = null;
         try {
+            params.put("abilitycode", abilitycode);
+            params.put("entitycode", entitycode);
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
