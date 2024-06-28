@@ -119,7 +119,7 @@ public class OkHttpCli {
      * @return string
      */
     public APIResponse doPostJson(String url, String json) throws Exception {
-        log.info("do post request and url[{}]", url);
+        log.info("doPostJson request and url[{}]", url);
         return exectePost(url, json, JSON);
     }
 
@@ -130,7 +130,7 @@ public class OkHttpCli {
      * @return string
      */
     public APIResponse doPostXml(String url, String xml) throws Exception {
-        log.info("do post request and url[{}]", url);
+        log.info("doPostXml request and url[{}]", url);
         return exectePost(url, xml, XML);
     }
 

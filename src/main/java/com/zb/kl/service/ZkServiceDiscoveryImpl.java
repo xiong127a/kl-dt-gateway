@@ -21,6 +21,7 @@ import java.util.*;
 @Component
 public class ZkServiceDiscoveryImpl implements ApplicationRunner {
 
+    public static final String KL_DT_ENGINE = "kl-dt-engine";
     @Autowired
     private CuratorFramework client;
     private ServiceDiscovery<ServiceDetail> serviceDiscovery;
@@ -37,14 +38,14 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         serviceDiscovery = ServiceDiscoveryBuilder.builder(ServiceDetail.class)
                 .client(client)
-                .basePath("kl-dt-engine")
+                .basePath(KL_DT_ENGINE)
                 .build();
         serviceDiscovery.start();
 
         // 每隔几秒获取服务列表
         while (true) {
             engineIpSet = new HashSet<>();
-            Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances("kl-dt-engine");
+            Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances(KL_DT_ENGINE);
             for(ServiceInstance<ServiceDetail> service : services) {
                 String ip = service.getAddress();
                 Integer port = service.getPort();
@@ -66,7 +67,7 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
      */
     public Collection<ServiceInstance<ServiceDetail>> queryServices() {
         try {
-            return serviceDiscovery.queryForInstances("kl-dt-engine");
+            return serviceDiscovery.queryForInstances(KL_DT_ENGINE);
         } catch (Exception e) {
             log.error("查询存活的服务异常,e={}", e);
         }

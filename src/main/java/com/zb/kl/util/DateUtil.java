@@ -18,6 +18,8 @@ import java.util.Locale;
  */
 public class DateUtil {
 
+    public static final String YYYY_MM_DD_HH_MM_SS = "yyyy-MM-dd HH:mm:ss";
+
     /**
      * 大写日期转换
      * eg. 2022-04-24  -->  二零二二年四月二十四日
@@ -167,7 +169,7 @@ public class DateUtil {
     }
 
     public static String getCurrentTime() {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        SimpleDateFormat sdf = new SimpleDateFormat(YYYY_MM_DD_HH_MM_SS);
         return sdf.format(new Date());
     }
     public static String longTimeChangeToStandTime(String longtime) {
@@ -323,43 +325,4 @@ public class DateUtil {
         return time;
     }
 
-
-    public static void main(String[] args) {
-//        System.out.println(dateToUpperAll(new Date()));
-//        System.out.println(getCurrentSystemTime());
-//        LongTimeChangeToStandTime
-//        String date=getTotalTime("2022-10-24 16:58:40",20);
-//        System.out.println(date);
-        long time=System.currentTimeMillis();
-//        System.out.println(time);
-//        System.out.println(new Date(time));
-//        Date date1=timestampToDate(time);
-//        DateTime dateTime=cn.hutool.core.date.DateUtil.offsetMinute(date1,20);
-//
-//        System.out.println(dateTime);
-//        System.out.println(longTimeChangeToStandTime("1666601866193"));
-//        System.out.println(getTotalTime2("1666601866193",20));
-//
-//        System.out.println(getTotalTime3("20221026154030",20));
-//
-//        System.out.println(stringToDate4("20221025154040"));
-
-//        String date=getAddHourTime("1667214185231",8);
-//        System.out.println(date);
-//        cn.hutool.core.date.DateUtil.offsetHour(new Date(),8);
-//        System.out.println(cn.hutool.core.date.DateUtil.offsetHour(new Date(),8));
-//
-//        System.out.println(getAddHourTime("1667214967316",8));
-
-        String date = longTimeChangeToStandTime("1690969414000");
-
-        System.out.println(date);
-
-        String date2 = longTimeChangeToDate("1690969414000", "yyyyMMddHHmmss");
-        System.out.println(date2);
-
-        long timestamp = dateToTimestamp("20230802174334", "yyyyMMddHHmmss");
-        System.out.println(timestamp);
-
-    }
 }
