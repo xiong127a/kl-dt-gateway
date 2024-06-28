@@ -289,19 +289,6 @@ public class DateUtil {
     }
 
     /**
-     * 将时间戳转换为指定时间格式
-     * @param timestamp  需要转换的时间戳
-     * @param datePattern 时间格式
-     * @return
-     */
-    public static String timeStampToDate(long timestamp,String datePattern){
-        SimpleDateFormat sdf = new SimpleDateFormat(datePattern); //设置日期格式
-        String dateStr = sdf.format(new Date(timestamp)); //将时间戳转换为指定格式的日期字符串
-        return dateStr;
-    }
-
-
-    /**
      * 获取累加后的时间
      * @param date 日期：20221024162430
      * @param minute 20
@@ -324,16 +311,6 @@ public class DateUtil {
        Date date1=stringToDate2(date);
        DateTime dateTime= cn.hutool.core.date.DateUtil.offsetMinute(date1,minute);
        return dateTime.toString();
-    }
-
-    /**
-     * 时间戳转换为Date类型
-     * @param times 时间戳
-     * @return
-     */
-    public static Date timestampToDate(long times){
-        Date date=new Date(times);
-        return date;
     }
 
     /**
@@ -384,7 +361,5 @@ public class DateUtil {
         long timestamp = dateToTimestamp("20230802174334", "yyyyMMddHHmmss");
         System.out.println(timestamp);
 
-        String date3 = timeStampToDate(1690969414000L, "yyyyMMddHHmmss");
-        System.out.println(date3);
     }
 }
