@@ -61,33 +61,23 @@ public class OkHttpCli {
      * @return string
      * */
     public APIResponse doGet(String url, Map<String, String> params, String[] headers) throws Exception {
-        StringBuilder sb = new StringBuilder(url);
-        if (params != null && params.keySet().size() > 0) {
-            boolean firstFlag = true;
-            for (String key : params.keySet()) {
-                if (firstFlag) {
-                    sb.append("?").append(key).append("=").append(params.get(key));
-                    firstFlag = false;
-                } else {
-                    sb.append("&").append(key).append("=").append(params.get(key));
-                }
+        HttpUrl.Builder urlBuilder = HttpUrl.parse(url).newBuilder();
+        if (params != null && !params.isEmpty()) {
+            for (Map.Entry<String, String> entry : params.entrySet()) {
+                urlBuilder.addQueryParameter(entry.getKey(), entry.getValue());
             }
         }
 
-        Request.Builder builder = new Request.Builder();
-        if (headers != null && headers.length > 0) {
-            if (headers.length % 2 == 0) {
-                for (int i = 0; i < headers.length; i = i + 2) {
-                    builder.addHeader(headers[i], headers[i + 1]);
-                }
-            } else {
-                log.warn("headers's length[{}] is error.", headers.length);
+        Request.Builder requestBuilder = new Request.Builder().url(urlBuilder.build());
+        if (headers != null && headers.length % 2 == 0) {
+            for (int i = 0; i < headers.length; i += 2) {
+                requestBuilder.addHeader(headers[i], headers[i + 1]);
             }
-
+        } else if (headers != null) {
+            log.warn("headers's length[{}] is not even.", headers.length);
         }
-
-        Request request = builder.url(sb.toString()).build();
-        log.info("do get request and url[{}]", sb.toString());
+        Request request = requestBuilder.build();
+        log.info("do get request and url[{}]", request.url().toString());
         return execute(request);
     }
 
