@@ -30,6 +30,7 @@ import java.util.concurrent.TimeoutException;
 @Service
 public class GatewayServiceImplV2 implements GatewayServiceV2 {
 
+    public static final String PROTOCOL = "http://";
     @Resource
     private OkHttpCli okHttpCli;
     @Resource
@@ -72,9 +73,9 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
             //拼接后的完整接口URL地址
             String url;
             if (CharSequenceUtil.isNotEmpty(port)) {
-                url = "http://" + serverIP + ":" + port + "/" + method;
+                url = PROTOCOL + serverIP + ":" + port + "/" + method;
             } else {
-                url = "http://" + serverIP + "/" + method;
+                url = PROTOCOL + serverIP + "/" + method;
             }
             //当前重试次数
             int currentRetry = 0;
@@ -140,7 +141,7 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.RESOURCES_SERVICE_ROUND_ROBIN);
             String serverIP = loadService.getResourceServiceServerIP();
-            String url = "http://" + serverIP + ":7667/kunlun/dt/api/resource/" + resourcecode + "/Services/" + servicecode;
+            String url = PROTOCOL + serverIP + ":7667/kunlun/dt/api/resource/" + resourcecode + "/Services/" + servicecode;
             //调用方法入参
             String engineParams = JSON.toJSONString(params);
             //当前重试次数
@@ -211,9 +212,9 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
             //拼接后的完整接口URL地址
             String url;
             if (CharSequenceUtil.isNotEmpty(port)) {
-                url = "http://" + serverIP + ":" + port + "/" + method;
+                url = PROTOCOL + serverIP + ":" + port + "/" + method;
             } else {
-                url = "http://" + serverIP + "/" + method;
+                url = PROTOCOL + serverIP + "/" + method;
             }
             //当前重试次数
             int currentRetry = 0;
