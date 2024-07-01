@@ -21,12 +21,12 @@ public enum LoadStrategyEnum {
     /**
      * 轮询策略
      */
-    roundRobin(Const.ROUND_ROBIN, ApplicationContextBeanUtil.getBean(RoundRobinService.class)),
+    ROUNDROBIN(Const.ROUND_ROBIN, ApplicationContextBeanUtil.getBean(RoundRobinService.class)),
 
     /**
      * 资源服务轮询策略
      */
-    resourceServiceRoundRobin(Const.RESOURCES_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(ResourceServiceRoundRobinService.class))
+    RESOURCE_SERVICE_ROUNDROBIN(Const.RESOURCES_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(ResourceServiceRoundRobinService.class))
 
     ;
 

@@ -1,6 +1,6 @@
 package com.zb.kl.service.impl;
 
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.text.CharSequenceUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Maps;
@@ -31,6 +31,7 @@ import java.util.concurrent.TimeoutException;
 @Service
 public class GatewayServiceImpl implements GatewayService {
 
+    public static final String PROTOCOL = "http://";
     @Resource
     private OkHttpCli okHttpCli;
     @Resource
@@ -49,15 +50,15 @@ public class GatewayServiceImpl implements GatewayService {
             String serverIP = loadService.getServerIP(requestParamDto);
             String method = requestParamDto.getMethod();
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
-            method = StrUtil.removePrefix(method, "/");
+            method = CharSequenceUtil.removePrefix(method, "/");
             //端口号,可能有,可能无
             String port = requestParamDto.getPort();
             //拼接后的完整接口URL地址
             String url;
-            if (StrUtil.isNotEmpty(port)) {
-                url = "http://" + serverIP + ":" + port + "/" + method;
+            if (CharSequenceUtil.isNotEmpty(port)) {
+                url = PROTOCOL + serverIP + ":" + port + "/" + method;
             } else {
-                url = "http://" + serverIP + "/" + method;
+                url = PROTOCOL + serverIP + "/" + method;
             }
             //当前重试次数
             int currentRetry = 0;
@@ -122,7 +123,7 @@ public class GatewayServiceImpl implements GatewayService {
             LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
             String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilityCode, twinCode);
-            if (StrUtil.isEmpty(serverIP)) {
+            if (CharSequenceUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();
                 map.put("twinStatus", false);
@@ -132,15 +133,15 @@ public class GatewayServiceImpl implements GatewayService {
 
             String method = "kunlun/dt/api/entity/" + twinCode + "/Services/" + serviceCode;
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
-            method = StrUtil.removePrefix(method, "/");
+            method = CharSequenceUtil.removePrefix(method, "/");
             //端口号,可能有,可能无
             String port = "7667";
             //拼接后的完整接口URL地址
             String url;
-            if (StrUtil.isNotEmpty(port)) {
-                url = "http://" + serverIP + ":" + port + "/" + method;
+            if (CharSequenceUtil.isNotEmpty(port)) {
+                url = PROTOCOL + serverIP + ":" + port + "/" + method;
             } else {
-                url = "http://" + serverIP + "/" + method;
+                url = PROTOCOL + serverIP + "/" + method;
             }
             //当前重试次数
             int currentRetry = 0;
@@ -209,7 +210,7 @@ public class GatewayServiceImpl implements GatewayService {
             String resourceName = resourcesServiceExecuteDto.getResourceCode();
             //服务名称
             String serviceName = resourcesServiceExecuteDto.getServiceCode();
-            String url = "http://" + serverIP + ":7667/kunlun/dt/api/resource/" + resourceName + "/Services/" + serviceName;
+            String url = PROTOCOL + serverIP + ":7667/kunlun/dt/api/resource/" + resourceName + "/Services/" + serviceName;
             //调用方法入参
             String engineParams = JSON.toJSONString(resourcesServiceExecuteDto.getEngineParams());
             //当前重试次数

@@ -1,5 +1,6 @@
 package com.zb.kl.service.impl;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
@@ -56,7 +57,7 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
             LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
             String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilitycode, twincode);
-            if (StrUtil.isEmpty(serverIP)) {
+            if (CharSequenceUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();
                 map.put("twinStatus", false);
@@ -65,12 +66,12 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
 
             String method = "kunlun/dt/api/entity/" + twincode + "/Services/" + servicecode;
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
-            method = StrUtil.removePrefix(method, "/");
+            method = CharSequenceUtil.removePrefix(method, "/");
             //端口号,可能有,可能无
             String port = "7667";
             //拼接后的完整接口URL地址
             String url;
-            if (StrUtil.isNotEmpty(port)) {
+            if (CharSequenceUtil.isNotEmpty(port)) {
                 url = "http://" + serverIP + ":" + port + "/" + method;
             } else {
                 url = "http://" + serverIP + "/" + method;
@@ -204,12 +205,12 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
             String serverIP = loadService.getServerIP(requestParamDto);
             String method = requestParamDto.getMethod();
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
-            method = StrUtil.removePrefix(method, "/");
+            method = CharSequenceUtil.removePrefix(method, "/");
             //端口号,可能有,可能无
             String port = requestParamDto.getPort();
             //拼接后的完整接口URL地址
             String url;
-            if (StrUtil.isNotEmpty(port)) {
+            if (CharSequenceUtil.isNotEmpty(port)) {
                 url = "http://" + serverIP + ":" + port + "/" + method;
             } else {
                 url = "http://" + serverIP + "/" + method;

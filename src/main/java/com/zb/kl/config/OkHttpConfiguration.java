@@ -57,13 +57,20 @@ public class OkHttpConfiguration {
     @Bean
     public X509TrustManager x509TrustManager() {
         return new X509TrustManager() {
+            /**
+             * @param chain
+             * @param authType
+             * @throws CertificateException
+             */
             @Override
             public void checkClientTrusted(X509Certificate[] chain, String authType)
-                    throws CertificateException {
+                    throws UnsupportedOperationException {
+                // TODO document why this method is empty
             }
             @Override
             public void checkServerTrusted(X509Certificate[] chain, String authType)
-                    throws CertificateException {
+                    throws UnsupportedOperationException {
+                // TODO document why this method is empty
             }
             @Override
             public X509Certificate[] getAcceptedIssuers() {
