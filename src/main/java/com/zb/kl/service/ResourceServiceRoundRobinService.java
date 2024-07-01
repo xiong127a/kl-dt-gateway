@@ -14,6 +14,7 @@ import java.util.Set;
 @Service
 public class ResourceServiceRoundRobinService implements LoadService{
 
+    private static final Object lock = new Object();
     //网关请求计数
     private static Integer pos = 0;
 
@@ -31,7 +32,7 @@ public class ResourceServiceRoundRobinService implements LoadService{
             ArrayList<String> keyList = new ArrayList<String>();
             keyList.addAll(engineIpSet);
 
-            synchronized (pos)
+            synchronized (lock)
             {
                 //循环完所有IP列表后重置计数
                 if (pos >= engineIpSet.size()) {

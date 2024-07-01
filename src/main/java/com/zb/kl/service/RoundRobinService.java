@@ -35,6 +35,7 @@ public class RoundRobinService implements LoadService{
     private OkHttpCli okHttpCli;
     private static final Map<String, AtomicInteger> roundRobinIndexes = new ConcurrentHashMap<>();
 
+    private static final Object lock = new Object();
     //请求计数
     private static Integer pos = 0;
 
@@ -80,7 +81,7 @@ public class RoundRobinService implements LoadService{
                 }
             }
             //没有初始化过则轮询取一台机器初始化
-            synchronized (pos)
+            synchronized (lock)
             {
                 //循环完所有IP列表后重置计数
                 //if (pos >= clusterHosts.size()) {
