@@ -16,6 +16,13 @@ spring:
           driver-class-name: com.mysql.cj.jdbc.Driver
           username: root
           password: Jd2019
+        igniteModel:
+          url: jdbc:ignite:thin://127.0.0.1/MODEL
+          driver-class-name: org.apache.ignite.IgniteJdbcThinDriver
+          username:
+          password:
+          #懒加载,ignite需要先启动
+          lazy: true
   redis:
     database: 2
     password: 'zb@123'
@@ -56,3 +63,15 @@ zookeeper:
     maxRetries: 3
     namespace: kl-dt-engine
     connectionTimeoutMs: 50000
+
+
+# ignite配置
+ignite:
+  # 持久化数据存放目录
+  workDirectory: D:\server\igniteWorkDirClient
+  #workDirectory: /opt/apps/ignite
+  datasource:
+    url: jdbc:ignite:thin://127.0.0.1/MODEL
+    driver-class-name: org.apache.ignite.IgniteJdbcThinDriver
+    username:
+    password:
