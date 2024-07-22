@@ -23,7 +23,13 @@ public class IgniteCacheService {
     }
 
     public Object get(String key) {
-        return cache.get(key);
+        Object obj = null;
+        try {
+            obj = cache.get(key);
+        } catch (Exception e) {
+            //log.error("IgniteCacheService.get异常,e={}", e);
+        }
+        return obj;
     }
 
     /**
