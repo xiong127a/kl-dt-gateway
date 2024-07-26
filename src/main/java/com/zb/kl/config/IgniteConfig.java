@@ -25,8 +25,14 @@ public class IgniteConfig {
     @Value("${ignite.workDirectory}")
     private String igniteWorkDir;
 
-    @Value("${zookeeper.curator.ip}")
-    private String zkIps;
+    @Value("${ignite.zkDiscoverySpi.zkConnectionString}")
+    private String zkConnectionString;
+    @Value("${ignite.zkDiscoverySpi.zkNamespace}")
+    private String zkNamespace;
+    @Value("${ignite.zkDiscoverySpi.sessionTimeout}")
+    private Long sessionTimeout;
+    @Value("${ignite.zkDiscoverySpi.joinTimeout}")
+    private Long joinTimeout;
 
     @Bean
     public Ignite igniteInstance() {
@@ -47,42 +53,24 @@ public class IgniteConfig {
         // 创建Ignite配置实例
         IgniteConfiguration cfg = new IgniteConfiguration();
 
-        /*// 配置Ignite实例的名称
-        cfg.setIgniteInstanceName("engineInstance");
-
-        // 设置服务器故障检测超时时间，单位ms,该配置决定了系统检测到服务器故障并停止向其发送请求所需的时间
-        cfg.setFailureDetectionTimeout(30000);
-        // 设置客户端故障检测超时时间，单位ms,客户端故障检测用于监控与服务端的连接状态，此超时时间决定了检测频率
-        cfg.setClientFailureDetectionTimeout(50000);*/
-
         // 使用zk发现SPI实例
         ZookeeperDiscoverySpi zkDiscoverySpi = new ZookeeperDiscoverySpi();
-        zkDiscoverySpi.setZkConnectionString(zkIps);
-        zkDiscoverySpi.setSessionTimeout(30_000);
-        zkDiscoverySpi.setZkRootPath("/ignite");
-        zkDiscoverySpi.setJoinTimeout(10_000);
+        zkDiscoverySpi.setZkConnectionString(zkConnectionString);
+        zkDiscoverySpi.setZkRootPath(zkNamespace);
+        zkDiscoverySpi.setSessionTimeout(sessionTimeout);
+        zkDiscoverySpi.setJoinTimeout(joinTimeout);
         cfg.setDiscoverySpi(zkDiscoverySpi);
         //客户端模式
         cfg.setClientMode(true);
 
-        /*// 设置数据存储配置
-        DataStorageConfiguration dsCfg = new DataStorageConfiguration()
-                .setDefaultDataRegionConfiguration(getDataRegionConfiguration());
-        //WAL 段的大小设置为了 512MB。然而，如果你不设置 setWalSegmentSize，Ignite 将继续使用默认的 256MB 大小。这个默认值是在 Ignite 的内部配置中设定的
-        //dsCfg.setWalSegmentSize(512 * 1024 * 1024);
-        //设置WAL模式，FSYNC, LOG_ONLY, BACKGROUND, 和 NONE，默认是FSYNC,这意味着每次事务提交或数据更改时，相关的日志记录都会被同步到磁盘，以确保数据的持久性和一致性
-        dsCfg.setWalMode(WALMode.FSYNC);
-        cfg.setDataStorageConfiguration(dsCfg);*/
-
         //设置ignite数据存储区域
-        //cfg.setWorkDirectory("D:\\server\\igniteWorkDir");
         cfg.setWorkDirectory(igniteWorkDir);
 
         /**
          * metricsLogFrequency：单位ms，控制指标被记录到日志中的频率。默认情况下，Ignite每隔一段时间（默认是30秒）
          * 就会记录一次这些指标。如果你发现这些日志输出过于频繁或者不再需要它们，你可以通过将 metricsLogFrequency 设置为0来禁用这些日志输出
          */
-        cfg.setMetricsLogFrequency(30000);
+        cfg.setMetricsLogFrequency(0);
 
         /**
          * 在Apache Ignite中，cfg.setPeerClassLoadingEnabled(true); 这行代码的作用是启用Peer Class Loading特性。

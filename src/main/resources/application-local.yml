@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: kl-dt-gateway #服务名
+  datasource:
+    dynamic:
+      # 设置默认的数据源或者数据源组,默认值即为master
+      primary: master
+      datasource:
+        master:
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          username: root
+          password: Jd2019
+        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
+          url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          username: root
+          password: Jd2019
+        igniteBuilder:
+          url: jdbc:ignite:thin://192.168.6.104/BUILDER
+          driver-class-name: org.apache.ignite.IgniteJdbcThinDriver
+          username:
+          password:
+          #懒加载,ignite需要先启动
+          lazy: true
+  redis:
+    database: 2
+    password: 'zb@123'
+    timeout: 3000
+    cluster:
+      nodes:
+        - 192.168.5.160:6379
+        - 192.168.5.160:6380
+        - 192.168.5.161:6379
+        - 192.168.5.161:6380
+        - 192.168.5.162:6379
+        - 192.168.5.162:6380
+    jedis:
+      pool:
+        max-active: 100
+        max-wait: -1
+        max-idle: 20
+        min-idle: 8
+
+#swagger 开关（生产系统请关闭）
+swagger-show: true
+
+# 项目配置
+app:
+  # worker集群IP
+  clusterIPs: 192.168.6.104,192.168.6.87,192.168.6.86
+  # worker集群域名
+  clusterHosts: dt-cluster1,dt-cluster2,dt-cluster3
+
+# zk注册中心
+server:
+  port: 8081
+zookeeper:
+  curator:
+    ip: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181
+    sessionTimeOut: 50000
+    sleepMsBetweenRetry: 1000
+    maxRetries: 3
+    namespace: kl-dt-engine
+    connectionTimeoutMs: 50000
+
+
+# ignite配置
+ignite:
+  # 持久化数据存放目录
+  workDirectory: D:\server\ignite\igniteClient
+  zkDiscoverySpi:
+    # zookeeper集群地址
+    zkConnectionString: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181
+    # 命名空间,本地启动时要新开一个,不要用线上的,否则可以和线上组不成集群导致启动失败
+    zkNamespace: /ignite
+    # session超时时间,ms
+    sessionTimeout: 30000
+    # 加入超时时间,ms
+    joinTimeout: 10000
