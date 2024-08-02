@@ -197,7 +197,7 @@ public class RoundRobinService implements LoadService{
              * 一级key=gateway:twinService:【能力中心id】_【twinName】
              * hashKey: twinId，value：ip
              */
-            Map<Object, Object> hashEntries =  RedisUtil.getHashEntries(Const.GATEWAY_TWINSERVICE + abilityCode + "_" + twinCode);
+            Map<Object, Object> hashEntries =  IgniteCacheUtil.getHashEntries(Const.GATEWAY_TWINSERVICE + abilityCode + "_" + twinCode);
             List<Object> ipList = hashEntries.keySet().stream().collect(Collectors.toList());
             if (CollUtil.isEmpty(ipList)){
                 return null;
