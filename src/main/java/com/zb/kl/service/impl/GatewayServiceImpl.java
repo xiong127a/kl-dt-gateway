@@ -12,7 +12,6 @@ import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.entity.dto.ResourcesServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
-import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.LoadService;
 import com.zb.kl.service.RoundRobinService;

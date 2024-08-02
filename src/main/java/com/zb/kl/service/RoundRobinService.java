@@ -10,7 +10,7 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.common.StatusConst;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.enums.DigitalTwinStatus;
-import com.zb.kl.kldtcommons.utils.RedisUtil;
+import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -29,8 +29,6 @@ import java.util.stream.Collectors;
 @Service
 public class RoundRobinService implements LoadService{
 
-    @Resource
-    private RedisUtil redisUtil;
     @Resource
     private OkHttpCli okHttpCli;
     private static final Map<String, AtomicInteger> roundRobinIndexes = new ConcurrentHashMap<>();
@@ -69,7 +67,7 @@ public class RoundRobinService implements LoadService{
              */
             //是否需要重新创建孪生体服务标志
             Boolean transferServiceflag = false;
-            Object ip = redisUtil.getHashValue(Const.GATEWAY_TWINIP + abilityCode + "_" + processCode, twinId);
+            Object ip = IgniteCacheUtil.getHashValue(Const.GATEWAY_TWINIP + abilityCode + "_" + processCode, twinId);
             if (ip != null ){
                 //zk中已没有该IP时说明已下线或者有故障
                 if (engineIpSet.contains(ip)){
@@ -142,19 +140,19 @@ public class RoundRobinService implements LoadService{
 
         //删除缓存【abilityCenterCode】-【twinName】-【processCode】
         String key = abilityCenterCode + "-" + twinName + "-" + processCode;
-        redisUtil.hashDelete(key, oldIp);
+        IgniteCacheUtil.hashDel(key, oldIp);
 
         //删除缓存gateway:twinIp:【abilityCenterCode】_【processCode】
         String gatewayTwinIpKey = Const.GATEWAY_TWINIP + abilityCenterCode + "_" + processCode;
-        redisUtil.hashDelete(gatewayTwinIpKey, twinId);
+        IgniteCacheUtil.hashDel(gatewayTwinIpKey, twinId);
 
         //删除缓存gateway:twinService:【abilityCenterCode】_【twinName】
         String gatewayTwinserviceKey = Const.GATEWAY_TWINSERVICE + abilityCenterCode + twinName;
-        redisUtil.hashDelete(gatewayTwinserviceKey, oldIp);
+        IgniteCacheUtil.hashDel(gatewayTwinserviceKey, oldIp);
 
         //删除缓存 update_abilityCenterCode_【processCode】_【twinName】
         String updateKey = "update_" + abilityCenterCode + "_" + processCode + "_" + twinName;
-        redisUtil.hashDelete(updateKey, oldIp);
+        IgniteCacheUtil.hashDel(updateKey, oldIp);
     }
 
     /**
@@ -168,19 +166,19 @@ public class RoundRobinService implements LoadService{
 
         //【abilityCenterCode】-【twinName】-【processCode】
         String key = abilityCenterCode + "-" + twinName + "-" + processCode;
-        redisUtil.addHashValue(key, newIp, DigitalTwinStatus.START.getCode());
+        IgniteCacheUtil.addHashValue(key, newIp, DigitalTwinStatus.START.getCode());
 
         //gateway:twinIp:【abilityCenterCode】_【processCode】
         String gatewayTwinIpKey = Const.GATEWAY_TWINIP + abilityCenterCode + "_" + processCode;
-        redisUtil.addHashValue(gatewayTwinIpKey, twinId, newIp);
+        IgniteCacheUtil.addHashValue(gatewayTwinIpKey, twinId, newIp);
 
         //gateway:twinService:【abilityCenterCode】_【twinName】
         String gatewayTwinserviceKey = Const.GATEWAY_TWINSERVICE + abilityCenterCode + twinName;
-        redisUtil.addHashValue(gatewayTwinserviceKey, newIp, processCode);
+        IgniteCacheUtil.addHashValue(gatewayTwinserviceKey, newIp, processCode);
 
         //update_abilityCenterCode_【processCode】_【twinName】
         String updateKey = "update_" + abilityCenterCode + "_" + processCode + "_" + twinName;
-        redisUtil.addHashValue(updateKey, newIp, DigitalTwinStatus.START.getCode());
+        IgniteCacheUtil.addHashValue(updateKey, newIp, DigitalTwinStatus.START.getCode());
     }
 
     /**
