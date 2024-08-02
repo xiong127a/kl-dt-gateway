@@ -36,8 +36,6 @@ public class GatewayServiceImpl implements GatewayService {
     private OkHttpCli okHttpCli;
     @Resource
     private RoundRobinService roundRobinService;
-    @Resource
-    private RedisUtil redisUtil;
     //接口调用最大次数限制
     private static int maxRetries = 2;
 

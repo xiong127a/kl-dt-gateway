@@ -44,6 +44,18 @@
             </exclusions>
         </dependency>
 
+        <!--<dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-skeleton</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-slf4j-impl</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>-->
+
         <!-- 工具类 -->
         <dependency>
             <groupId>com.zb.kl</groupId>
@@ -102,11 +114,11 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <dependency>
+        <!--<dependency>
             <groupId>com.github.pagehelper</groupId>
             <artifactId>pagehelper-spring-boot-starter</artifactId>
             <version>1.4.1</version>
-        </dependency>
+        </dependency>-->
         <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>

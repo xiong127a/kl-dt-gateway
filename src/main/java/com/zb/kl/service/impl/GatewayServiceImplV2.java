@@ -1,7 +1,6 @@
 package com.zb.kl.service.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Maps;
@@ -11,7 +10,6 @@ import com.zb.kl.common.ResponseCode;
 import com.zb.kl.common.StatusConst;
 import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
-import com.zb.kl.kldtcommons.utils.RedisUtil;
 import com.zb.kl.service.GatewayServiceV2;
 import com.zb.kl.service.LoadService;
 import com.zb.kl.service.RoundRobinService;
@@ -35,8 +33,6 @@ public class GatewayServiceImplV2 implements GatewayServiceV2 {
     private OkHttpCli okHttpCli;
     @Resource
     private RoundRobinService roundRobinService;
-    @Resource
-    private RedisUtil redisUtil;
     //接口调用最大次数限制
     private static int maxRetries = 2;
 
