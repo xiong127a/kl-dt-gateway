@@ -67,7 +67,7 @@ public class RoundRobinService implements LoadService{
              */
             //是否需要重新创建孪生体服务标志
             Boolean transferServiceflag = false;
-            Object ip = IgniteCacheUtil.getHashValue(Const.GATEWAY_TWINIP + abilityCode + "_" + processCode, twinId);
+            Object ip = IgniteCacheUtil.getHashValue(Const.GATEWAY_TWINIP + abilityCode + ":" + processCode, twinId);
             if (ip != null ){
                 //zk中已没有该IP时说明已下线或者有故障
                 if (engineIpSet.contains(ip)){
