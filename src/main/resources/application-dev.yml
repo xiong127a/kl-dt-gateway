@@ -68,7 +68,7 @@ zookeeper:
 # ignite配置
 ignite:
   # 持久化数据存放目录
-  workDirectory: /opt/apps/igniteClient
+  workDirectory: /opt/apps/ignite-gateway
   zkDiscoverySpi:
     # zookeeper集群地址
     zkConnectionString: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181

@@ -17,7 +17,7 @@ spring:
           username: root
           password: Jd2019
         igniteBuilder:
-          url: jdbc:ignite:thin://192.168.6.104/BUILDER
+          url: jdbc:ignite:thin://192.168.6.104,192.168.6.87,192.168.6.86/BUILDER
           driver-class-name: org.apache.ignite.IgniteJdbcThinDriver
           username:
           password:
@@ -68,7 +68,7 @@ zookeeper:
 # ignite配置
 ignite:
   # 持久化数据存放目录
-  workDirectory: D:\server\ignite\igniteClient
+  workDirectory: D:\server\ignite\ignite-gateway
   zkDiscoverySpi:
     # zookeeper集群地址
     zkConnectionString: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181
