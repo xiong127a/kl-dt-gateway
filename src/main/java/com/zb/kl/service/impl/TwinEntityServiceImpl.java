@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -29,10 +30,10 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Resource
     private ObjectMapper objectMapper;
 
+    private static final Set<String> engineIpSet = ZkServiceDiscoveryImpl.engineIpSet;
+
     @Override
     public Object findPage(TwinEntityQuery twinEntityQuery) {
-        Set<String> engineIpSet = ZkServiceDiscoveryImpl.engineIpSet;
-
         String engineIp = engineIpSet.toArray(engineIpSet.toArray(new String[0]))[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/findPage";
 
@@ -55,13 +56,25 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object deleteById(String id) {
-        Set<String> engineIpSet = ZkServiceDiscoveryImpl.engineIpSet;
-
         String engineIp = engineIpSet.toArray(engineIpSet.toArray(new String[0]))[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteById?id=" + id;
 
         try {
             return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object countTwinEntity(List<String> arrangeTwinIdList) {
+        String engineIp = engineIpSet.toArray(engineIpSet.toArray(new String[0]))[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/countTwinEntity";
+
+        try {
+            return HttpUtil.post(url,objectMapper.writeValueAsString(arrangeTwinIdList));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
 
