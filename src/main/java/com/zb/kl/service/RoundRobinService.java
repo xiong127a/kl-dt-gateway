@@ -1,6 +1,5 @@
 package com.zb.kl.service;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
@@ -14,6 +13,7 @@ import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
 import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
@@ -197,11 +197,12 @@ public class RoundRobinService implements LoadService{
              * 一级key=gateway:twinService:【能力中心id】_【twinName】
              * hashKey: twinId，value：ip
              */
-            Map<Object, Object> hashEntries =  IgniteCacheUtil.getHashEntries(Const.GATEWAY_TWINSERVICE + abilityCode + "_" + twinCode);
-            List<Object> ipList = hashEntries.keySet().stream().collect(Collectors.toList());
-            if (CollUtil.isEmpty(ipList)){
+            Map<Object, Object> hashEntries =  IgniteCacheUtil.getHashEntries(Const.GATEWAY_TWINSERVICE + abilityCode + ":" + twinCode);
+            if (null == hashEntries){
                 return null;
             }
+
+            List<Object> ipList = hashEntries.keySet().stream().collect(Collectors.toList());
 
             String key = abilityCode + "_" + twinCode;
             AtomicInteger index = roundRobinIndexes.computeIfAbsent(key, k -> new AtomicInteger(0));
