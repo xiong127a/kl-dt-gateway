@@ -30,11 +30,9 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Resource
     private ObjectMapper objectMapper;
 
-    private static final Set<String> engineIpSet = ZkServiceDiscoveryImpl.engineIpSet;
-
     @Override
     public Object findPage(TwinEntityQuery twinEntityQuery) {
-        String engineIp = engineIpSet.toArray(engineIpSet.toArray(new String[0]))[0];
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/findPage";
 
         String response;
@@ -56,7 +54,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object deleteById(String id) {
-        String engineIp = engineIpSet.toArray(engineIpSet.toArray(new String[0]))[0];
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteById?id=" + id;
 
         try {
@@ -70,7 +68,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object countTwinEntity(List<String> arrangeTwinIdList) {
-        String engineIp = engineIpSet.toArray(engineIpSet.toArray(new String[0]))[0];
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/countTwinEntity";
 
         try {
