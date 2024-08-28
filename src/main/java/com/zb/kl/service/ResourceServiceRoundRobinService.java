@@ -1,5 +1,6 @@
 package com.zb.kl.service;
 
+import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -67,6 +68,11 @@ public class ResourceServiceRoundRobinService implements LoadService{
      */
     @Override
     public String getServerIPByAbilityCodeAndTwinCode(Long abilityCode, String twinCode) {
+        return null;
+    }
+
+    @Override
+    public String getEngineMethodServerIP(EngineMethodInvokeParamDto request) {
         return null;
     }
 

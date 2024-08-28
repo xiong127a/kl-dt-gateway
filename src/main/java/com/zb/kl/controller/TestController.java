@@ -1,7 +1,7 @@
 package com.zb.kl.controller;
 
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.service.RoundRobinService;
+import com.zb.kl.service.TwinServiceRoundRobinService;
 import com.zb.kl.util.OkHttpCli;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -21,7 +21,7 @@ public class TestController {
     @Resource
     private OkHttpCli okHttpCli;
     @Resource
-    private RoundRobinService roundRobinService;
+    private TwinServiceRoundRobinService roundRobinService;
 
     @GetMapping("/index")
     public String index(){

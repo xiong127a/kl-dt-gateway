@@ -1,9 +1,10 @@
 package com.zb.kl.service;
 
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
-import com.zb.kl.kldtcommons.entity.dto.ResourcesServiceExecuteDto;
-import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
+
+import java.util.Map;
 
 /**
  * 轮询
@@ -15,20 +16,17 @@ public interface GatewayService {
      * @param requestParamDto
      * @return
      */
-    public APIResponse invoke(RequestParamDto requestParamDto);
+    APIResponse invoke(RequestParamDto requestParamDto);
+
+    APIResponse executeTwinBody(Long abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
+
+    APIResponse executeResources(String resourcecode, String servicecode, Map<String, Object> params);
 
     /**
-     * 调用孪生体方法
-     * @param serviceExecuteDto
+     * engine服务接口调用
+     * @param request
      * @return
      */
-    APIResponse executeTwinBody(ServiceExecuteDto serviceExecuteDto);
-
-    /**
-     * 调用资源服务执行方法
-     * @param resourcesServiceExecuteDto
-     * @return
-     */
-    APIResponse executeResources(ResourcesServiceExecuteDto resourcesServiceExecuteDto);
+    APIResponse engineMethodInvoke(EngineMethodInvokeParamDto request);
 
 }

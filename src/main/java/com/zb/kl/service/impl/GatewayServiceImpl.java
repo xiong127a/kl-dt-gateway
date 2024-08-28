@@ -9,12 +9,11 @@ import com.zb.kl.common.Const;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.common.StatusConst;
 import com.zb.kl.enums.LoadStrategyEnum;
+import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
-import com.zb.kl.kldtcommons.entity.dto.ResourcesServiceExecuteDto;
-import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.LoadService;
-import com.zb.kl.service.RoundRobinService;
+import com.zb.kl.service.TwinServiceRoundRobinService;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,7 +33,7 @@ public class GatewayServiceImpl implements GatewayService {
     @Resource
     private OkHttpCli okHttpCli;
     @Resource
-    private RoundRobinService roundRobinService;
+    private TwinServiceRoundRobinService roundRobinService;
     //接口调用最大次数限制
     private static int maxRetries = 2;
 
@@ -42,7 +41,7 @@ public class GatewayServiceImpl implements GatewayService {
     public APIResponse invoke(RequestParamDto requestParamDto) {
         try {
             //轮询获取服务器IP
-            LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
+            LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_ROUND_ROBIN);
             //String serverIP = loadService.getServerIP(requestParamDto.getAbilityId(), requestParamDto.getProcessCode(), requestParamDto.getTwinId());
             String serverIP = loadService.getServerIP(requestParamDto);
             String method = requestParamDto.getMethod();
@@ -97,38 +96,31 @@ public class GatewayServiceImpl implements GatewayService {
     }
 
     /**
-     * 调用孪生体执行服务方法
-     *
-     * @param serviceExecuteDto
+     * @param abilitycode
+     * @param twincode
+     * @param entitycode
+     * @param servicecode
+     * @param params
      * @return
      */
     @Override
-    public APIResponse executeTwinBody(ServiceExecuteDto serviceExecuteDto) {
+    public APIResponse executeTwinBody(Long abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
         String resultStr = null;
         try {
-            Long abilityCode = serviceExecuteDto.getAbilityCode();
-            String twinCode = serviceExecuteDto.getTwinCode();
-            String serviceCode = serviceExecuteDto.getServiceCode();
-            //引擎执行参数
-            Map<String, Object> engineParams = serviceExecuteDto.getEngineParams();
-            engineParams.put("abilityCode", abilityCode);
-            engineParams.put("twinCode", twinCode);
-            engineParams.put("serviceCode", serviceCode);
-            engineParams.put("entityCode", serviceExecuteDto.getEntityCode());
-
+            params.put("abilityCode", abilitycode);
+            params.put("entityCode", entitycode);
             //轮询获取服务器IP
-            LoadService loadService = LoadStrategyEnum.getByType(Const.ROUND_ROBIN);
+            LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
-            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilityCode, twinCode);
+            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilitycode, twincode);
             if (CharSequenceUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();
                 map.put("twinStatus", false);
                 return APIResponse.success(0, "该孪生体未上线", map);
-//                return APIResponse.failure(-1, "该孪生体未上线");
             }
 
-            String method = "kunlun/dt/api/entity/" + twinCode + "/Services/" + serviceCode;
+            String method = "kunlun/dt/api/entity/" + twincode + "/Services/" + servicecode;
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
             method = CharSequenceUtil.removePrefix(method, "/");
             //端口号,可能有,可能无
@@ -146,26 +138,25 @@ public class GatewayServiceImpl implements GatewayService {
             while (currentRetry <= maxRetries) {
                 //判断是POST还是GET请求
                 try {
-                    apiResponse = okHttpCli.doPostJson(url, JSON.toJSONString(serviceExecuteDto.getEngineParams()));
+                    apiResponse = okHttpCli.doPostJson(url, JSON.toJSONString(params));
                     // 如果请求成功，则跳出循环
                     break;
                 } catch (TimeoutException e) {
                     currentRetry++; // 增加重试次数
-                    log.error("调用外部接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(engineParams), e);
+                    log.error("调用外部接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(params), e);
                     return APIResponse.failure(2, "调用外部接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
-                    //TODO 超时后切换服务器，先查zk存活的服务器,再重新初始化
                 } catch (Exception e) {
-                    log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(engineParams), e);
+                    log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(params), e);
                     return APIResponse.failure(1, "调用外部接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
                 }
             }
 
             //请求不成功时
             if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())) {
-                log.error("调用外部接口失败,url={},入参={},结果={}", url, JSON.toJSON(engineParams), JSON.toJSON(apiResponse));
-                return APIResponse.failure(1, "接口外部调用异常,url=" + url + ",入参=" + JSON.toJSON(engineParams) + ",结果=" + JSON.toJSON(apiResponse));
+                log.error("调用外部接口失败,url={},入参={},结果={}", url, JSON.toJSON(params), JSON.toJSON(apiResponse));
+                return APIResponse.failure(1, "接口外部调用异常,url=" + url + ",入参=" + JSON.toJSON(params) + ",结果=" + JSON.toJSON(apiResponse));
             }
-            log.info("调用外部接口成功,url={},入参={},结果={}", url, JSON.toJSON(engineParams), JSON.toJSON(apiResponse));
+            log.info("调用外部接口成功,url={},入参={},结果={}", url, JSON.toJSON(params), JSON.toJSON(apiResponse));
             try {
                 if (apiResponse.getData() != null) {
                     JSONObject twinResultJsonObj = JSON.parseObject((String) apiResponse.getData());
@@ -194,22 +185,20 @@ public class GatewayServiceImpl implements GatewayService {
     /**
      * 调用资源服务执行方法
      *
-     * @param resourcesServiceExecuteDto
+     * @param resourcecode
+     * @param servicecode
+     * @param params
      * @return
      */
     @Override
-    public APIResponse executeResources(ResourcesServiceExecuteDto resourcesServiceExecuteDto) {
+    public APIResponse executeResources(String resourcecode, String servicecode, Map<String, Object> params) {
         try {
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.RESOURCES_SERVICE_ROUND_ROBIN);
             String serverIP = loadService.getResourceServiceServerIP();
-            //资源名称
-            String resourceName = resourcesServiceExecuteDto.getResourceCode();
-            //服务名称
-            String serviceName = resourcesServiceExecuteDto.getServiceCode();
-            String url = PROTOCOL + serverIP + ":7667/kunlun/dt/api/resource/" + resourceName + "/Services/" + serviceName;
+            String url = PROTOCOL + serverIP + ":7667/kunlun/dt/api/resource/" + resourcecode + "/Services/" + servicecode;
             //调用方法入参
-            String engineParams = JSON.toJSONString(resourcesServiceExecuteDto.getEngineParams());
+            String engineParams = JSON.toJSONString(params);
             //当前重试次数
             int currentRetry = 0;
             APIResponse apiResponse = new APIResponse();
@@ -220,20 +209,20 @@ public class GatewayServiceImpl implements GatewayService {
                     break;
                 } catch (TimeoutException e) {
                     currentRetry++; // 增加重试次数
-                    log.error("调用资源服务接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(resourcesServiceExecuteDto), e);
+                    log.error("调用资源服务接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(params), e);
                     return APIResponse.failure(2, "调用资源服务接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
 
                 } catch (Exception e) {
-                    log.error("调用资源服务接口异常,url={},入参={},e={}", url, JSON.toJSON(resourcesServiceExecuteDto), e);
+                    log.error("调用资源服务接口异常,url={},入参={},e={}", url, JSON.toJSON(params), e);
                     return APIResponse.failure(1, "调用资源服务接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
                 }
             }
 
             //网关调用失败时，网关还没调到其它服务自己失败的情况
             if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())) {
-                log.error("网关调用失败,url={},入参={},结果={}", url, JSON.toJSON(resourcesServiceExecuteDto), JSON.toJSON(apiResponse));
+                log.error("网关调用失败,url={},入参={},结果={}", url, JSON.toJSON(params), JSON.toJSON(apiResponse));
                 String msg = apiResponse.getMsg();
-                return APIResponse.failure(1, "网关调用失败,url=" + url + ",入参=" + JSON.toJSON(resourcesServiceExecuteDto) + ",结果=" + msg);
+                return APIResponse.failure(1, "网关调用失败,url=" + url + ",入参=" + JSON.toJSON(params) + ",结果=" + msg);
             }
             log.info("调用资源服务接口成功,url={},入参={},结果={}", url, JSON.toJSON(engineParams), JSON.toJSON(apiResponse));
             try {
@@ -260,6 +249,68 @@ public class GatewayServiceImpl implements GatewayService {
         } catch (Exception e) {
             log.error("invoke->调用资源服务接口异常,e={}", e);
             return APIResponse.failure(1, "调用资源服务接口异常", e);
+        }
+    }
+
+    /**
+     * engine服务接口调用
+     * @param request
+     * @return
+     */
+    @Override
+    public APIResponse engineMethodInvoke(EngineMethodInvokeParamDto request) {
+        try {
+            //轮询获取服务器IP
+            LoadService loadService = LoadStrategyEnum.getByType(Const.ENGINE_METHOD_ROUND_ROBIN);
+            String serverIP = loadService.getEngineMethodServerIP(request);
+            String method = request.getMethod();
+            //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
+            method = CharSequenceUtil.removePrefix(method, "/");
+            //端口号,可能有,可能无
+            String port = request.getPort();
+            //拼接后的完整接口URL地址
+            String url;
+            if (CharSequenceUtil.isNotEmpty(port)) {
+                url = PROTOCOL + serverIP + ":" + port + "/" + method;
+            } else {
+                url = PROTOCOL + serverIP + "/" + method;
+            }
+            //当前重试次数
+            int currentRetry = 0;
+            APIResponse apiResponse = new APIResponse();
+            while (currentRetry <= maxRetries) {
+                //判断是POST还是GET请求
+                try {
+                    if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(request.getRequestType())) {
+                        apiResponse = okHttpCli.doPostJson(url, request.getParams());
+                    } else {
+                        //GET请求,如:http://192.168.1.53:8081/demo/digitalTwin/create?flowId=1&twinId=DigitalTwin-2
+                        apiResponse = okHttpCli.doGet(url);
+                    }
+                    // 如果请求成功，则跳出循环
+                    break;
+                } catch (TimeoutException e) {
+                    currentRetry++; // 增加重试次数
+                    log.error("调用外部接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(request), e);
+                    return APIResponse.failure(StatusConst.GATEWAY_TIMEOUT_CODE, "调用外部接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
+                } catch (Exception e) {
+                    log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(request), e);
+                    return APIResponse.failure(StatusConst.GATEWAY_FAIL_CODE, "调用外部接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
+                }
+            }
+
+            //请求不成功时
+            if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())) {
+                log.error("调用外部接口失败,url={},入参={},结果={}", url, JSON.toJSON(request), JSON.toJSON(apiResponse));
+                return APIResponse.failure(1, "接口外部调用异常,url=" + url + ",入参=" + JSON.toJSON(request) + ",结果=" + JSON.toJSON(apiResponse));
+            }
+            //成功时
+            log.info("调用外部接口成功,url={},入参={},结果={}", url, JSON.toJSON(request), JSON.toJSON(apiResponse));
+            return apiResponse;
+
+        } catch (Exception e) {
+            log.error("engineMethodInvoke->接口调用异常,e={}", e);
+            return APIResponse.failure(1, "接口调用异常", e);
         }
     }
 

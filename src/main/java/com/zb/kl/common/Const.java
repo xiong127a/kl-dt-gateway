@@ -15,10 +15,12 @@ public class Const {
     /**
      * 网关负载均衡策略
      */
-    //孪生体服务
-    public static final String ROUND_ROBIN = "roundRobin";
-    //资源服务
+    //孪生体服务轮询调用策略
+    public static final String TWIN_SERVICE_ROUND_ROBIN = "twinServiceRoundRobin";
+    //资源服务轮询调用策略
     public static final String RESOURCES_SERVICE_ROUND_ROBIN = "resourcesServiceRoundRobin";
+    //engine服务方法轮询调用策略
+    public static final String ENGINE_METHOD_ROUND_ROBIN = "engineMethodRoundRobin";
 
     /**
      *  数字线程中执行孪生体

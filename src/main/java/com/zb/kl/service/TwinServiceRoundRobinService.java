@@ -7,6 +7,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Const;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.common.StatusConst;
+import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.enums.DigitalTwinStatus;
 import com.zb.kl.util.IgniteCacheUtil;
@@ -23,11 +24,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 /**
- * 轮询
+ * 孪生体服务轮询调用策略
  */
 @Slf4j
 @Service
-public class RoundRobinService implements LoadService{
+public class TwinServiceRoundRobinService implements LoadService{
 
     @Resource
     private OkHttpCli okHttpCli;
@@ -220,6 +221,11 @@ public class RoundRobinService implements LoadService{
             log.error("getServerIPV2异常,e={}", e);
         }
         return serverIP;
+    }
+
+    @Override
+    public String getEngineMethodServerIP(EngineMethodInvokeParamDto request) {
+        return null;
     }
 
 }

@@ -1,5 +1,6 @@
 package com.zb.kl.service;
 
+import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 
 /**
@@ -12,7 +13,6 @@ public interface LoadService {
      * @param requestParamDto
      * @return
      */
-    //String getServerIP(Long abilityId, Long processCode, String twinId);
     String getServerIP(RequestParamDto requestParamDto);
 
     /**
@@ -29,5 +29,12 @@ public interface LoadService {
      * @return
      */
     String getServerIPByAbilityCodeAndTwinCode(Long abilityCode, String twinCode);
+
+    /**
+     * 获取engine服务IP
+     * @param request
+     * @return
+     */
+    String getEngineMethodServerIP(EngineMethodInvokeParamDto request);
 
 }
