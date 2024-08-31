@@ -2,17 +2,25 @@ package com.zb.kl.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Const;
+import com.zb.kl.common.ResponseCode;
+import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.common.exceptions.CommonException;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
+import com.zb.kl.kldtcommons.utils.HttpClient;
+import com.zb.kl.service.LoadService;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.service.ZkServiceDiscoveryImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.io.File;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -75,7 +83,57 @@ public class TwinEntityServiceImpl implements TwinEntityService {
             return HttpUtil.post(url,objectMapper.writeValueAsString(arrangeTwinIdList));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
 
+    @Override
+    public Object filesUpload(String id, String fileName, File file) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = GatewayServiceImplV2.PROTOCOL + engineIp + ":7667/kunlun/instanceTwin/filesUpload/" + id;
+        //调用方法入参
+        Map<String, Object> params = Map.of("fileName", fileName, "file", file);
+        HttpClient httpClient = new HttpClient();
+        try {
+            return httpClient.postForm(url, params);
+        }catch (Exception e){
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object getTwinEntityVoList(String twinCode, String abilityCode) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getTwinEntityVoList?twinCode="+twinCode+"&abilityCode="+abilityCode;
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object organizationTree(String abilityCode, String queryParam) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/organizationTree?abilityCode="+abilityCode+"&queryParam="+queryParam;
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object deleteOrganization(String abilityCode, String id) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteOrganization?abilityCode="+abilityCode+"&id="+id;
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
     }

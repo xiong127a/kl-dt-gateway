@@ -1,7 +1,9 @@
 package com.zb.kl.service;
 
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import java.io.File;
 import java.util.List;
 
 /**
@@ -16,4 +18,12 @@ public interface TwinEntityService {
     Object deleteById(String id);
 
     Object countTwinEntity(List<String> arrangeTwinIdList);
+
+    Object filesUpload(String id, String fileName, File file);
+
+    Object getTwinEntityVoList(String twinCode, String abilityCode);
+
+    Object organizationTree(String abilityCode, String queryParam);
+
+    Object deleteOrganization(String abilityCode, String id);
 }

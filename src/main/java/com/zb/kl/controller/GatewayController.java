@@ -1,17 +1,22 @@
 package com.zb.kl.controller;
 
+import com.alibaba.fastjson.JSON;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.entity.dto.ResourcesServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.ServiceExecuteDto;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.GatewayServiceV2;
+import com.zb.kl.util.FileUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
+import java.io.File;
 import java.util.Map;
 
 @Slf4j

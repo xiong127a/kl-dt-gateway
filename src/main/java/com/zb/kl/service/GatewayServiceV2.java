@@ -2,7 +2,9 @@ package com.zb.kl.service;
 
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.util.Map;
 
 /**
@@ -36,4 +38,6 @@ public interface GatewayServiceV2 {
      * @return
      */
     APIResponse executeResources(String resourcecode, String servicecode, Map<String, Object> params);
+
+
 }
