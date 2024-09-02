@@ -6,6 +6,7 @@ import okhttp3.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.io.File;
 import java.util.Map;
 
 
@@ -122,6 +123,21 @@ public class OkHttpCli {
     public APIResponse doPostXml(String url, String xml) throws Exception {
         log.info("doPostXml request and url[{}]", url);
         return exectePost(url, xml, XML);
+    }
+
+    public APIResponse doPostFile(String url, File file, Map<String, String> params) {
+        MultipartBody.Builder builder = new MultipartBody.Builder().setType(MultipartBody.FORM);
+        builder.addFormDataPart("file", file.getName(), RequestBody.create(MultipartBody.FORM, file));
+        if (params != null && !params.isEmpty()) {
+            for (Map.Entry<String, String> entry : params.entrySet()) {
+                builder.addFormDataPart(entry.getKey(), entry.getValue());
+            }
+        }
+        Request request = new Request.Builder()
+                .url(url)
+                .post(builder.build())
+                .build();
+        return execute(request);
     }
 
 
