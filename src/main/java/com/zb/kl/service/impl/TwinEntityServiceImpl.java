@@ -90,7 +90,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object filesUpload(String id, String fileName, File file) {
         String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
-        String url = GatewayServiceImplV2.PROTOCOL + engineIp + ":7667/kunlun/instanceTwin/filesUpload/" + id;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/filesUpload/" + id;
         //调用方法入参
         Map<String, Object> params = Map.of("fileName", fileName, "file", file);
         HttpClient httpClient = new HttpClient();
