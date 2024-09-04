@@ -1,10 +1,7 @@
 package com.zb.kl.enums;
 
 import com.zb.kl.common.Const;
-import com.zb.kl.service.EngineMethodRoundRobinService;
-import com.zb.kl.service.LoadService;
-import com.zb.kl.service.ResourceServiceRoundRobinService;
-import com.zb.kl.service.TwinServiceRoundRobinService;
+import com.zb.kl.service.*;
 import com.zb.kl.util.ApplicationContextBeanUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,9 +17,14 @@ import lombok.Getter;
 public enum LoadStrategyEnum {
 
     /**
-     * 轮询策略
+     * 孪生体服务轮询策略
      */
-    ROUNDROBIN(Const.TWIN_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(TwinServiceRoundRobinService.class)),
+    TWIN_SERVICE_ROUND_ROBIN(Const.TWIN_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(TwinServiceRoundRobinService.class)),
+
+    /**
+     * 通过twinCode调用孪生体服务轮询策略
+     */
+    TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(TwinServiceByTwinCodeRoundRobinService.class)),
 
     /**
      * 资源服务轮询策略

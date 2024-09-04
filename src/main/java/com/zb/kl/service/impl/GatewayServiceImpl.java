@@ -37,12 +37,79 @@ public class GatewayServiceImpl implements GatewayService {
     //接口调用最大次数限制
     private static int maxRetries = 2;
 
+    /**
+     * 孪生体服务调用-区分数字线程
+     * @param requestParamDto
+     * @return
+     */
     @Override
     public APIResponse invoke(RequestParamDto requestParamDto) {
         try {
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_ROUND_ROBIN);
             //String serverIP = loadService.getServerIP(requestParamDto.getAbilityId(), requestParamDto.getProcessCode(), requestParamDto.getTwinId());
+            String serverIP = loadService.getServerIP(requestParamDto);
+            String method = requestParamDto.getMethod();
+            //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
+            method = CharSequenceUtil.removePrefix(method, "/");
+            //端口号,可能有,可能无
+            String port = requestParamDto.getPort();
+            //拼接后的完整接口URL地址
+            String url;
+            if (CharSequenceUtil.isNotEmpty(port)) {
+                url = PROTOCOL + serverIP + ":" + port + "/" + method;
+            } else {
+                url = PROTOCOL + serverIP + "/" + method;
+            }
+            //当前重试次数
+            int currentRetry = 0;
+            APIResponse apiResponse = new APIResponse();
+            while (currentRetry <= maxRetries) {
+                //判断是POST还是GET请求
+                try {
+                    if (Const.REQUEST_TYPE_POST.equalsIgnoreCase(requestParamDto.getRequestType())) {
+                        apiResponse = okHttpCli.doPostJson(url, requestParamDto.getParams());
+                    } else {
+                        //GET请求,如:http://192.168.1.53:8081/demo/digitalTwin/create?flowId=1&twinId=DigitalTwin-2
+                        apiResponse = okHttpCli.doGet(url);
+                    }
+                    // 如果请求成功，则跳出循环
+                    break;
+                } catch (TimeoutException e) {
+                    currentRetry++; // 增加重试次数
+                    log.error("调用外部接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(requestParamDto), e);
+                    return APIResponse.failure(StatusConst.GATEWAY_TIMEOUT_CODE, "调用外部接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
+                } catch (Exception e) {
+                    log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(requestParamDto), e);
+                    return APIResponse.failure(StatusConst.GATEWAY_FAIL_CODE, "调用外部接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
+                }
+            }
+
+            //请求不成功时
+            if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())) {
+                log.error("调用外部接口失败,url={},入参={},结果={}", url, JSON.toJSON(requestParamDto), JSON.toJSON(apiResponse));
+                return APIResponse.failure(1, "接口外部调用异常,url=" + url + ",入参=" + JSON.toJSON(requestParamDto) + ",结果=" + JSON.toJSON(apiResponse));
+            }
+            //成功时
+            log.info("调用外部接口成功,url={},入参={},结果={}", url, JSON.toJSON(requestParamDto), JSON.toJSON(apiResponse));
+            return apiResponse;
+
+        } catch (Exception e) {
+            log.error("invoke->接口调用异常,e={}", e);
+            return APIResponse.failure(1, "接口调用异常", e);
+        }
+    }
+
+    /**
+     * 通过twinCode初始化孪生体实体
+     * @param requestParamDto
+     * @return
+     */
+    @Override
+    public APIResponse initTwinServiceByTwinCode(RequestParamDto requestParamDto) {
+        try {
+            //轮询获取服务器IP
+            LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN);
             String serverIP = loadService.getServerIP(requestParamDto);
             String method = requestParamDto.getMethod();
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下

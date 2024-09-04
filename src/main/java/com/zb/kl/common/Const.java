@@ -9,14 +9,13 @@ public class Const {
     public static final String REQUEST_TYPE_POST = "POST";
     public static final String REQUEST_TYPE_GET = "GET";
 
-    //redis,存储初始化后的孪生体服务所在机器IP
-    public static final String DT_CLUSTER = "dt_gateway_cluster_";
-
     /**
      * 网关负载均衡策略
      */
     //孪生体服务轮询调用策略
     public static final String TWIN_SERVICE_ROUND_ROBIN = "twinServiceRoundRobin";
+    //通过twinCode调用孪生体服务轮询策略
+    public static final String TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN = "twinServiceByTwinCodeRoundRobin";
     //资源服务轮询调用策略
     public static final String RESOURCES_SERVICE_ROUND_ROBIN = "resourcesServiceRoundRobin";
     //engine服务方法轮询调用策略
@@ -25,13 +24,14 @@ public class Const {
     /**
      *  数字线程中执行孪生体
      *  key=gateway:twinIp:【能力中心id】_【线程code】
+     *  gateway:twinIp:12771259453344_1549904591648
      * 	hashKey=twinId   value=IP
      */
     public static final String GATEWAY_TWINIP = "gateway:twinIp:";
 
     /**
      * 直接调用孪生体
-     * key=gateway:twinService:【能力中心id】_【twinName】
+     * key=gateway:twinService:【能力中心id】_【twinCode】
      * hashKey=IP   value=【线程code】
      */
     public static final String GATEWAY_TWINSERVICE = "gateway:twinService:";
