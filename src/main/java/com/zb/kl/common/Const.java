@@ -36,4 +36,9 @@ public class Const {
      */
     public static final String GATEWAY_TWINSERVICE = "gateway:twinService:";
 
+    /**
+     * 记录孪生体所在节点IP
+     */
+    public static final String DIGITAL_TWIN = "digital:twin:";
+
 }
