@@ -49,6 +49,17 @@ public class GatewayController {
     }
 
     /**
+     * 通过twinId调用孪生体服务
+     * @param requestParamDto
+     * @return
+     */
+    @ApiOperation(value = "通过twinCode初始化孪生体实体",notes = "通过twinCode初始化孪生体实体")
+    @PostMapping("/initTwinServiceByTwinCode")
+    public APIResponse initTwinServiceByTwinCode(@RequestBody RequestParamDto requestParamDto) {
+        return gatewayService.initTwinServiceByTwinCode(requestParamDto);
+    }
+
+    /**
      * 孪生体库执行时通过网关调用接口
      * @param abilitycode
      * @param twincode

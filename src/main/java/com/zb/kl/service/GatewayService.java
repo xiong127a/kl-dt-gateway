@@ -18,7 +18,12 @@ public interface GatewayService {
      */
     APIResponse invoke(RequestParamDto requestParamDto);
 
-    APIResponse invokeByTwinId(RequestParamDto requestParamDto);
+    /**
+     * 通过twinCode初始化孪生体实体
+     * @param requestParamDto
+     * @return
+     */
+    APIResponse initTwinServiceByTwinCode(RequestParamDto requestParamDto);
 
     APIResponse executeTwinBody(Long abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
 
