@@ -134,7 +134,7 @@ public class TwinEntityController {
         return Response.success(entityService.organizationTree(abilityCode, queryParam));
     }
 
-    @ApiOperation(value = "根据组织id删除组织数据",notes = "根据组织id删除组织")
+    @ApiOperation(value = "组织删除",notes = "根据组织id删除组织")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "领域code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "id", value = "组织id", dataType = "String", required = true),
@@ -144,4 +144,12 @@ public class TwinEntityController {
         return Response.success(entityService.deleteOrganization(abilityCode, id));
     }
 
+    @ApiOperation(value = "实体详情",notes = "实体详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "id", value = "实体id", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/entityDetails")
+    public Object entityDetails(String id){
+        return Response.success(entityService.entityDetails(id));
+    }
 }

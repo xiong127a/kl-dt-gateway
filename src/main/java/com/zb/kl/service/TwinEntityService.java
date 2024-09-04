@@ -26,4 +26,6 @@ public interface TwinEntityService {
     Object organizationTree(String abilityCode, String queryParam);
 
     Object deleteOrganization(String abilityCode, String id);
+
+    Object entityDetails(String id);
 }
