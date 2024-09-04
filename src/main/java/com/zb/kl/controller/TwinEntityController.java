@@ -96,7 +96,7 @@ public class TwinEntityController {
         }
     }
 
-    @ApiOperation(value = "调用资源服务执行方法",notes = "调用资源服务执行方法")
+    @ApiOperation(value = "上传图片",notes = "上传图片")
     @PostMapping("/upload/{id}")
     public Object filesUpload(@PathVariable("id") String id,
                                            @RequestBody MultipartFile multipartFile){
@@ -108,7 +108,7 @@ public class TwinEntityController {
         return entityService.filesUpload(id, fileName, file);
     }
 
-    @ApiOperation(value = "根据领域code和孪生体code获取实体",notes = "根据领域code和孪生体code获取实体")
+    @ApiOperation(value = "上级组织",notes = "根据领域code和孪生体code获取实体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "twinCode", value = "孪生体code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "领域code", dataType = "String", required = true),
@@ -121,7 +121,7 @@ public class TwinEntityController {
         return entityService.getTwinEntityVoList(twinCode, abilityCode);
     }
 
-    @ApiOperation(value = "根据领域code和孪生体code获取实体",notes = "根据领域code和孪生体code获取实体")
+    @ApiOperation(value = "组织树",notes = "根据领域code和孪生体code获取实体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "领域code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "queryParam", value = "查询参数", dataType = "String"),
