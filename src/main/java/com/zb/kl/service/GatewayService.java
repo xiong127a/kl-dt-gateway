@@ -18,6 +18,8 @@ public interface GatewayService {
      */
     APIResponse invoke(RequestParamDto requestParamDto);
 
+    APIResponse invokeByTwinId(RequestParamDto requestParamDto);
+
     APIResponse executeTwinBody(Long abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
 
     APIResponse executeResources(String resourcecode, String servicecode, Map<String, Object> params);
