@@ -96,11 +96,12 @@ public class TwinServiceByTwinCodeRoundRobinService implements LoadService{
             if (transferServiceflag){
                 transferService(requestParamDto, Convert.toStr(serverIP), newServerIP);
             }
+            return newServerIP;
 
         } catch (Exception e) {
             log.error("getServerIP异常,e={}", e);
         }
-        return serverIP;
+        return null;
     }
 
     /**
