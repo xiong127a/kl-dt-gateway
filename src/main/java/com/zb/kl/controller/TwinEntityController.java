@@ -1,6 +1,8 @@
 package com.zb.kl.controller;
 
 import cn.hutool.core.collection.CollUtil;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
@@ -114,11 +116,13 @@ public class TwinEntityController {
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "领域code", dataType = "String", required = true),
     })
     @GetMapping(value = "/getTwinEntityVoList")
-    public Object getTwinEntityVoList(@RequestParam("twinCode")String twinCode, @RequestParam("abilityCode")String abilityCode){
+    public Object getTwinEntityVoList(@RequestParam("twinCode")String twinCode, @RequestParam("abilityCode")String abilityCode) throws JsonProcessingException {
         if(StringUtils.isEmpty(abilityCode) || StringUtils.isEmpty(twinCode)){
             return APIResponse.failure(7, "getTwinEntityVoList 参数为null");
         }
-        return entityService.getTwinEntityVoList(twinCode, abilityCode);
+        Object result = entityService.getTwinEntityVoList(twinCode, abilityCode);
+        log.info("Twin entity getTwinEntityVoList result [{}]", objectMapper.writeValueAsString(result));
+        return result;
     }
 
     @ApiOperation(value = "组织树",notes = "根据领域code和孪生体code获取实体")
@@ -127,11 +131,13 @@ public class TwinEntityController {
             @ApiImplicitParam(paramType = "query", name = "queryParam", value = "查询参数", dataType = "String"),
     })
     @GetMapping(value = "/organizationTree")
-    public Object organizationTree(String abilityCode, String queryParam){
+    public Object organizationTree(String abilityCode, String queryParam) throws JsonProcessingException {
         if(StringUtils.isEmpty(abilityCode)){
             return Response.failure(7, "organizationTree 参数为null");
         }
-        return Response.success(entityService.organizationTree(abilityCode, queryParam));
+        Object result = entityService.organizationTree(abilityCode, queryParam);
+        log.info("Twin entity organizationTree result [{}]", objectMapper.writeValueAsString(result));
+        return result;
     }
 
     @ApiOperation(value = "组织删除",notes = "根据组织id删除组织")
@@ -140,8 +146,10 @@ public class TwinEntityController {
             @ApiImplicitParam(paramType = "query", name = "id", value = "组织id", dataType = "String", required = true),
     })
     @GetMapping(value = "/deleteOrganization")
-    public Object deleteOrganization(String abilityCode, String id){
-        return Response.success(entityService.deleteOrganization(abilityCode, id));
+    public Object deleteOrganization(String abilityCode, String id) throws JsonProcessingException {
+        Object result = entityService.deleteOrganization(abilityCode, id);
+        log.info("Twin entity deleteOrganization result [{}]", objectMapper.writeValueAsString(result));
+        return result;
     }
 
     @ApiOperation(value = "实体详情",notes = "实体详情")
@@ -149,7 +157,9 @@ public class TwinEntityController {
             @ApiImplicitParam(paramType = "query", name = "id", value = "实体id", dataType = "String", required = true)
     })
     @GetMapping(value = "/getEntityDetails")
-    public Object getEntityDetails(String id){
-        return Response.success(entityService.entityDetails(id));
+    public Object getEntityDetails(String id) throws JsonProcessingException {
+        Object result = entityService.entityDetails(id);
+        log.info("Twin entity getEntityDetails result [{}]", objectMapper.writeValueAsString(result));
+        return result;
     }
 }
