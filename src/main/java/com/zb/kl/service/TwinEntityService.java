@@ -28,4 +28,6 @@ public interface TwinEntityService {
     Object deleteOrganization(String abilityCode, String id);
 
     Object entityDetails(String id);
+
+    Object getAllElementTwin();
 }
