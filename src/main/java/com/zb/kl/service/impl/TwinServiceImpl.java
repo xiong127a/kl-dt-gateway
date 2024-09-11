@@ -48,14 +48,14 @@ public class TwinServiceImpl implements TwinService {
             //Engine response data.
             Map<String, Object> responseData;
             try {
-                responseData = objectMapper.readValue(Convert.toStr(response.getData()), new TypeReference<>() {
+                responseData = objectMapper.readValue(Convert.toStr(response.getData()), new TypeReference<Map<String, Object>>() {
                 });
             } catch (JsonProcessingException e) {
                 throw new RuntimeException(e);
             }
 
             //Engine response list of data.
-            List<Map<String, Object>> list = objectMapper.convertValue(responseData.get("data"), new TypeReference<>() {
+            List<Map<String, Object>> list = objectMapper.convertValue(responseData.get("data"), new TypeReference<List<Map<String, Object>>>() {
             });
             if (CollUtil.isNotEmpty(list)) {
                 Map<String, Object> values = list.get(0);
@@ -67,7 +67,7 @@ public class TwinServiceImpl implements TwinService {
 
                     Map<String, Object> formatData;
                     try {
-                        formatData = objectMapper.readValue(Convert.toStr(propertyEntry.getValue()), new TypeReference<>() {
+                        formatData = objectMapper.readValue(Convert.toStr(propertyEntry.getValue()), new TypeReference<Map<String, Object>>() {
                         });
                     } catch (JsonProcessingException e) {
                         throw new RuntimeException(e);
@@ -99,14 +99,14 @@ public class TwinServiceImpl implements TwinService {
             //Engine response data.
             Map<String, Object> responseData;
             try {
-                responseData = objectMapper.readValue(Convert.toStr(response.getData()), new TypeReference<>() {
+                responseData = objectMapper.readValue(Convert.toStr(response.getData()), new TypeReference<Map<String, Object>>() {
                 });
             } catch (JsonProcessingException e) {
                 throw new RuntimeException(e);
             }
 
             //Engine response list of data.
-            List<Map<String, Object>> list = objectMapper.convertValue(responseData.get("data"), new TypeReference<>() {
+            List<Map<String, Object>> list = objectMapper.convertValue(responseData.get("data"), new TypeReference<List<Map<String, Object>>>() {
             });
 
             if (CollUtil.isNotEmpty(list)) {
