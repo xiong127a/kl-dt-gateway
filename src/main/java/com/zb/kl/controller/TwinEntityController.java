@@ -165,8 +165,10 @@ public class TwinEntityController {
 
     @ApiOperation(value = "所属孪生体",notes = "获取元素实体下的所有孪生体")
     @GetMapping(value = "/getAllElementTwin")
-    public Object getAllElementTwin(){
-        return Response.success(entityService.getAllElementTwin());
+    public Object getAllElementTwin() throws JsonProcessingException {
+        Object result = entityService.getAllElementTwin();
+        log.info("Twin entity getAllElementTwin result [{}]", objectMapper.writeValueAsString(result));
+        return result;
     }
 
 }
