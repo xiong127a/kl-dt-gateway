@@ -1,18 +1,13 @@
 package com.zb.kl.controller;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.Lists;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
 import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
 import com.zb.kl.service.GatewayService;
+import com.zb.kl.service.TwinService;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -39,9 +33,8 @@ import java.util.Map;
 public class TwinController {
     private final GatewayService gatewayService;
 
-    private final ObjectMapper objectMapper;
+    private final TwinService twinService;
 
-    private static final List<String> properties = Lists.newArrayList("code", "name", "description", "parentName");
 
     //**************************************************属性值相关====START***************************************************//
     @ApiOperation(value = "获取实体所有属性值", notes = "获取实体所有属性值")
@@ -49,47 +42,7 @@ public class TwinController {
     public APIResponse getAllValues(@RequestBody EntityServiceExecuteDto serviceExecuteDto) {
         log.info("Twin execute method getAllValues [RequestBody={}] start...", serviceExecuteDto);
 
-        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
-
-        APIResponse response = gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
-                serviceExecuteDto.getEntityCode(), "getAllValues", requestRequestParams);
-
-        if (response.getData() != null) {
-            //Engine response data.
-            Map<String, Object> responseData;
-            try {
-                responseData = objectMapper.readValue(Convert.toStr(response.getData()), new TypeReference<>() {
-                });
-            } catch (JsonProcessingException e) {
-                throw new RuntimeException(e);
-            }
-
-            //Engine response list of data.
-            List<Map<String, Object>> list = objectMapper.convertValue(responseData.get("data"), new TypeReference<>() {
-            });
-            if (CollUtil.isNotEmpty(list)) {
-                Map<String, Object> values = list.get(0);
-
-                for (Map.Entry<String, Object> propertyEntry : values.entrySet()) {
-                    if (properties.contains(propertyEntry.getKey())) {
-                        continue;
-                    }
-
-                    Map<String, Object> formatData;
-                    try {
-                        formatData = objectMapper.readValue(Convert.toStr(propertyEntry.getValue()), new TypeReference<>() {
-                        });
-                    } catch (JsonProcessingException e) {
-                        throw new RuntimeException(e);
-                    }
-
-                    propertyEntry.setValue(formatData);
-                }
-
-                ((Map) response.getData()).put("data", list);
-            }
-
-        }
+        APIResponse response = twinService.getAllValues(serviceExecuteDto);
 
         log.info("Twin execute method getAllValues [Response={}] completed.", response);
 
@@ -118,10 +71,7 @@ public class TwinController {
     public APIResponse getRelationEntityCode(@RequestBody EntityServiceExecuteDto serviceExecuteDto) {
         log.info("Twin execute method getRelationEntityCode [RequestBody={}] start...", serviceExecuteDto);
 
-        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
-
-        APIResponse response = gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
-                serviceExecuteDto.getEntityCode(), "getRelationEntityCode", requestRequestParams);
+        APIResponse response = twinService.getRelationEntityCode(serviceExecuteDto);
 
         log.info("Twin execute method getRelationEntityCode [Response={}] completed.", response);
 
