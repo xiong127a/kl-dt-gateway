@@ -1,12 +1,10 @@
 package com.zb.kl.controller;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
 import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
-import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.TwinService;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
@@ -15,8 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
 
 /**
  * @date 2024/9/10 14:11
@@ -31,8 +27,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/twin")
 public class TwinController {
-    private final GatewayService gatewayService;
-
     private final TwinService twinService;
 
 
@@ -54,10 +48,7 @@ public class TwinController {
     public APIResponse setPropertyValues(@RequestBody EntitySetPropertyValuesDto serviceExecuteDto) {
         log.info("Twin execute method setPropertyValues [RequestBody={}] start...", serviceExecuteDto);
 
-        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
-
-        APIResponse response = gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
-                serviceExecuteDto.getEntityCode(), "setPropertyValues", requestRequestParams);
+        APIResponse response = twinService.setPropertyValues(serviceExecuteDto);
 
         log.info("Twin execute method setPropertyValues [Response={}] completed.", response);
 
@@ -83,10 +74,7 @@ public class TwinController {
     public APIResponse setRelationEntityCode(@RequestBody EntitySetRelationDto serviceExecuteDto) {
         log.info("Twin execute method setRelationEntityCode [RequestBody={}] start...", serviceExecuteDto);
 
-        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
-
-        APIResponse response = gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
-                serviceExecuteDto.getEntityCode(), "setRelationEntityCode", requestRequestParams);
+        APIResponse response = twinService.setRelationEntityCode(serviceExecuteDto);
 
         log.info("Twin execute method setRelationEntityCode [Response={}] completed.", response);
 
@@ -98,10 +86,7 @@ public class TwinController {
     public APIResponse removeRelationEntityCode(@RequestBody EntityRelationDto serviceExecuteDto) {
         log.info("Twin execute method removeRelationEntityCode [RequestBody={}] start...", serviceExecuteDto);
 
-        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
-
-        APIResponse response = gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
-                serviceExecuteDto.getEntityCode(), "removeRelationEntityCode", requestRequestParams);
+        APIResponse response = twinService.removeRelationEntityCode(serviceExecuteDto);
 
         log.info("Twin execute method removeRelationEntityCode [Response={}] completed.", response);
 

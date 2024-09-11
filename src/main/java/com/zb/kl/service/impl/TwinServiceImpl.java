@@ -8,7 +8,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
 import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
+import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
+import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
 import com.zb.kl.model.entity.NodeView;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.TwinService;
@@ -123,5 +126,29 @@ public class TwinServiceImpl implements TwinService {
         }
 
         return APIResponse.success(nodeView);
+    }
+
+    @Override
+    public APIResponse setPropertyValues(EntitySetPropertyValuesDto serviceExecuteDto) {
+        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
+
+        return gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
+                serviceExecuteDto.getEntityCode(), "setPropertyValues", requestRequestParams);
+    }
+
+    @Override
+    public APIResponse setRelationEntityCode(EntitySetRelationDto serviceExecuteDto) {
+        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
+
+        return gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
+                serviceExecuteDto.getEntityCode(), "setRelationEntityCode", requestRequestParams);
+    }
+
+    @Override
+    public APIResponse removeRelationEntityCode(EntityRelationDto serviceExecuteDto) {
+        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
+
+        return gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
+                serviceExecuteDto.getEntityCode(), "removeRelationEntityCode", requestRequestParams);
     }
 }
