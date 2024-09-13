@@ -1,10 +1,7 @@
 package com.zb.kl.service;
 
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
-import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
-import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
-import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
+import com.zb.kl.kldtcommons.entity.dto.*;
 
 /**
  * @date 2024/9/11 15:00
@@ -22,4 +19,6 @@ public interface TwinService {
     APIResponse setRelationEntityCode(EntitySetRelationDto serviceExecuteDto);
 
     APIResponse removeRelationEntityCode(EntityRelationDto serviceExecuteDto);
+
+    APIResponse setNonStructuralValue(EntitySetPropertyValueDto serviceExecuteDto);
 }

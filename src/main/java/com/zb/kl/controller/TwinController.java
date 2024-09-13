@@ -1,10 +1,7 @@
 package com.zb.kl.controller;
 
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
-import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
-import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
-import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
+import com.zb.kl.kldtcommons.entity.dto.*;
 import com.zb.kl.service.TwinService;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
@@ -31,14 +28,14 @@ public class TwinController {
 
 
     //**************************************************属性值相关====START***************************************************//
-    @ApiOperation(value = "获取实体所有属性值", notes = "获取实体所有属性值")
-    @PostMapping("/getAllValues")
-    public APIResponse getAllValues(@RequestBody EntityServiceExecuteDto serviceExecuteDto) {
-        log.info("Twin execute method getAllValues [RequestBody={}] start...", serviceExecuteDto);
+    @ApiOperation(value = "设置非结构化属性值", notes = "设置非结构化属性值")
+    @PostMapping("/setNonStructuralValue")
+    public APIResponse setNonStructuralValue(@RequestBody EntitySetPropertyValueDto serviceExecuteDto) {
+        log.info("Twin execute method setNonStructuralValue [RequestBody={}] start...", serviceExecuteDto);
 
-        APIResponse response = twinService.getAllValues(serviceExecuteDto);
+        APIResponse response = twinService.setNonStructuralValue(serviceExecuteDto);
 
-        log.info("Twin execute method getAllValues [Response={}] completed.", response);
+        log.info("Twin execute method setNonStructuralValue [Response={}] completed.", response);
 
         return response;
     }
@@ -51,6 +48,18 @@ public class TwinController {
         APIResponse response = twinService.setPropertyValues(serviceExecuteDto);
 
         log.info("Twin execute method setPropertyValues [Response={}] completed.", response);
+
+        return response;
+    }
+
+    @ApiOperation(value = "获取实体所有属性值", notes = "获取实体所有属性值")
+    @PostMapping("/getAllValues")
+    public APIResponse getAllValues(@RequestBody EntityServiceExecuteDto serviceExecuteDto) {
+        log.info("Twin execute method getAllValues [RequestBody={}] start...", serviceExecuteDto);
+
+        APIResponse response = twinService.getAllValues(serviceExecuteDto);
+
+        log.info("Twin execute method getAllValues [Response={}] completed.", response);
 
         return response;
     }
