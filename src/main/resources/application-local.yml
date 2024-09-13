@@ -78,3 +78,13 @@ ignite:
     sessionTimeout: 30000
     # 加入超时时间,ms
     joinTimeout: 10000
+
+minio:
+  endpoint: http://192.168.5.224 # http://192.168.1.44
+  endpointNginx: http://192.168.5.224 # http://192.168.1.44
+  accessKey: root
+  secretKey: 1234qwer #ENC(HygbFzaZ59NmL81vEXbceNXuU2fLGAf3)
+  secure: false
+  bucketName: digital-twin-icon
+  multimediaBucketName: digital-twin-multimedia
+  objectStorageBucketName: digital-twin-icon

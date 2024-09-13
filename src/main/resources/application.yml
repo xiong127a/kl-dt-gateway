@@ -1,7 +1,11 @@
 server:
   servlet:
     context-path: /kl-dt-gateway
+    multipart:
+      max-file-size: 1000MB
+      max-request-size: 1000MB
   port: 8081
+
 spring:
   profiles:
    active : local

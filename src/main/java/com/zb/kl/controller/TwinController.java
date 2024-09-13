@@ -28,18 +28,6 @@ public class TwinController {
 
 
     //**************************************************属性值相关====START***************************************************//
-    @ApiOperation(value = "设置非结构化属性值", notes = "设置非结构化属性值")
-    @PostMapping("/setNonStructuralValue")
-    public APIResponse setNonStructuralValue(@RequestBody EntitySetPropertyValueDto serviceExecuteDto) {
-        log.info("Twin execute method setNonStructuralValue [RequestBody={}] start...", serviceExecuteDto);
-
-        APIResponse response = twinService.setNonStructuralValue(serviceExecuteDto);
-
-        log.info("Twin execute method setNonStructuralValue [Response={}] completed.", response);
-
-        return response;
-    }
-
     @ApiOperation(value = "实体基本属性批量赋值", notes = "实体基本属性批量赋值")
     @PostMapping("/setPropertyValues")
     public APIResponse setPropertyValues(@RequestBody EntitySetPropertyValuesDto serviceExecuteDto) {

@@ -8,7 +8,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.entity.dto.*;
+import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
+import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
+import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
+import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
 import com.zb.kl.model.entity.NodeView;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.TwinService;
@@ -44,14 +47,14 @@ public class TwinServiceImpl implements TwinService {
                 serviceExecuteDto.getEntityCode(), "getAllValues", requestRequestParams);
 
         if (response.getData() != null) {
-            log.info("Response[{}].",response);
-
             //Engine response data.
             Map<String, Object> responseData;
             try {
                 responseData = objectMapper.readValue(Convert.toStr(response.getData()), new TypeReference<>() {
                 });
             } catch (JsonProcessingException e) {
+                log.error("Response[{}].", response);
+
                 throw new RuntimeException(e);
             }
 
@@ -72,6 +75,38 @@ public class TwinServiceImpl implements TwinService {
                         });
                     } catch (JsonProcessingException e) {
                         throw new RuntimeException(e);
+                    }
+
+                    Object dataObj = formatData.get("data");
+                    if (null != dataObj) {
+                        List<Map<String, Object>> dataMaps = objectMapper.convertValue(dataObj, new TypeReference<>() {
+                        });
+
+                        boolean flag = false;
+                        if (CollUtil.isNotEmpty(dataMaps)) {
+
+                            for (Map.Entry<String, Object> dataEntry : dataMaps.get(0).entrySet()) {
+                                Object dataValueObj = dataEntry.getValue();
+                                Map<String, Object> formatDataMap;
+                                try {
+                                    formatDataMap = objectMapper.readValue(Convert.toStr(dataValueObj), new TypeReference<>() {
+                                    });
+                                } catch (JsonProcessingException e) {
+                                    log.warn("It's no map, Ignore it.");
+
+                                    continue;
+                                }
+
+                                //Handle fileName minFileUrl minFileName
+                                dataEntry.setValue(formatDataMap);
+                                flag = true;
+                            }
+
+                        }
+
+                        if (flag) {
+                            formatData.put("data", dataMaps);
+                        }
                     }
 
                     propertyEntry.setValue(formatData);
@@ -153,11 +188,4 @@ public class TwinServiceImpl implements TwinService {
                 serviceExecuteDto.getEntityCode(), "removeRelationEntityCode", requestRequestParams);
     }
 
-    @Override
-    public APIResponse setNonStructuralValue(EntitySetPropertyValueDto serviceExecuteDto) {
-        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
-
-        return gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
-                serviceExecuteDto.getEntityCode(), "setNonStructuralValue", requestRequestParams);
-    }
 }

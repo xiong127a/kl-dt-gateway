@@ -20,5 +20,4 @@ public interface TwinService {
 
     APIResponse removeRelationEntityCode(EntityRelationDto serviceExecuteDto);
 
-    APIResponse setNonStructuralValue(EntitySetPropertyValueDto serviceExecuteDto);
 }
