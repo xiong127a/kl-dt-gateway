@@ -5,6 +5,7 @@ import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.service.UploadService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,6 +38,40 @@ public class UploadController {
             return Response.success(result);
         } catch (Exception e) {
             log.error("Upload error", e);
+
+            return Response.failure();
+        }
+    }
+
+    @GetMapping("/download")
+    public Response<String> download(@RequestParam("minFileName") String minFileName) {
+        log.info("Download start...");
+
+        try {
+            String result = uploadService.download(minFileName);
+
+            log.info("Download download [result={}].", result);
+
+            return Response.success(result);
+        } catch (Exception e) {
+            log.error("Download error", e);
+
+            return Response.failure();
+        }
+    }
+
+    @GetMapping("/delete")
+    public Response<Void> delete(@RequestParam("minFileName") String minFileName) {
+        log.info("Delete start...");
+
+        try {
+            uploadService.delete(minFileName);
+
+            log.info("Delete completed.");
+
+            return Response.success();
+        } catch (Exception e) {
+            log.error("Delete error", e);
 
             return Response.failure();
         }

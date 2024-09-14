@@ -12,4 +12,8 @@ import java.util.Map;
  **/
 public interface UploadService {
     Map<String,Object> upload(MultipartFile multipartFile) throws Exception;
+
+    String download(String minFileName);
+
+    void delete(String minFileName);
 }

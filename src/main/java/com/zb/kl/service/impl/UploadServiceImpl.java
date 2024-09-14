@@ -30,7 +30,7 @@ public class UploadServiceImpl implements UploadService {
     private String bucketName;
 
     @Override
-    public Map<String,Object> upload(MultipartFile multipartFile) throws Exception {
+    public Map<String, Object> upload(MultipartFile multipartFile) throws Exception {
         if (multipartFile.isEmpty()) {
             log.error("MultipartFile cannot be blank.");
 
@@ -40,11 +40,21 @@ public class UploadServiceImpl implements UploadService {
         MinIoUploadResDTO uploadResDTO = minioComponent.upload(multipartFile, bucketName, "");
 
         Map<String, Object> result = Maps.newHashMap();
-        result.put("fileName",multipartFile.getOriginalFilename());
-        result.put("minFileName",uploadResDTO.getMinFileName());
-        result.put("minFileUrl",uploadResDTO.getMinFileUrl());
+        result.put("fileName", multipartFile.getOriginalFilename());
+        result.put("minFileName", uploadResDTO.getMinFileName());
+        result.put("minFileUrl", uploadResDTO.getMinFileUrl());
 
         return result;
+    }
+
+    @Override
+    public String download(String minFileName) {
+        return minioComponent.getObjectUrl(bucketName, minFileName, 7);
+    }
+
+    @Override
+    public void delete(String minFileName) {
+        minioComponent.removeObject(bucketName, minFileName);
     }
 
 }
