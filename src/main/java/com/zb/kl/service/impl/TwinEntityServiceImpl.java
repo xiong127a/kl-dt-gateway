@@ -60,6 +60,33 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         }
     }
 
+    /**
+     *
+     * @param twinEntityQuery
+     * @return
+     */
+    @Override
+    public Object getDigitalTwinEntityList(TwinEntityQuery twinEntityQuery) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getDigitalTwinEntityList";
+
+        String response;
+        try {
+            response = HttpUtil.get(url, BeanUtil.beanToMap(twinEntityQuery));
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+
+        try {
+            return objectMapper.readValue(response, new TypeReference<Map<String, Object>>() {
+            });
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     @Override
     public Object deleteById(String id) {
         String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];

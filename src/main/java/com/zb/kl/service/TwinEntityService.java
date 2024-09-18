@@ -30,4 +30,6 @@ public interface TwinEntityService {
     Object entityDetails(String id);
 
     Object getAllElementTwin();
+
+    Object getDigitalTwinEntityList(TwinEntityQuery twinEntityQuery);
 }
