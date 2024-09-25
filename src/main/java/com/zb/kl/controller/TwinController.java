@@ -28,7 +28,7 @@ public class TwinController {
 
 
     //**************************************************属性值相关====START***************************************************//
-    @ApiOperation(value = "实体基本属性批量赋值", notes = "实体基本属性批量赋值")
+    @ApiOperation(value = "实体属性批量赋值", notes = "实体属性批量赋值")
     @PostMapping("/setPropertyValues")
     public APIResponse setPropertyValues(@RequestBody EntitySetPropertyValuesDto serviceExecuteDto) {
         log.info("Twin execute method setPropertyValues [RequestBody={}] start...", serviceExecuteDto);
