@@ -1,7 +1,6 @@
 package com.zb.kl.service;
 
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.io.File;
 import java.util.List;
@@ -31,5 +30,9 @@ public interface TwinEntityService {
 
     Object getAllElementTwin();
 
+    Object countEntityByAbilityCode(String abilityCode);
+
     Object getDigitalTwinEntityList(TwinEntityQuery twinEntityQuery);
+
+    Object getEntityByTwinCodes(List<String> twinCodeList, Integer entityType);
 }

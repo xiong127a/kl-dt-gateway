@@ -189,4 +189,25 @@ public class TwinEntityController {
         return result;
     }
 
+    @ApiOperation(value = "实体数量",notes = "根据能力code查询实体数量")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/countEntityByAbilityCode")
+    public Object countEntityByAbilityCode(String abilityCode){
+        return entityService.countEntityByAbilityCode(abilityCode);
+    }
+
+    @ApiOperation(value = "根据孪生体code获取对应的实体",notes = "根据孪生体code获取对应的实体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinCodeList", value = "孪生体code列表", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityType", value = "实体类型", dataType = "String", required = true)
+    })
+    @PostMapping(value = "/getEntityByTwinCodes")
+    public Object getEntityByTwinCodes(@RequestBody List<String> twinCodeList, Integer entityType) throws JsonProcessingException {
+        Object result = entityService.getEntityByTwinCodes(twinCodeList, entityType);
+        log.info("Twin entity getEntityByTwinCodes result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
 }
