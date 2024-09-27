@@ -179,7 +179,8 @@ public class GatewayServiceImpl implements GatewayService {
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
-            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilitycode, twincode);
+//            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilitycode, twincode);
+            String serverIP = "127.0.0.1";
             if (CharSequenceUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();

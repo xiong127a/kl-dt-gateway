@@ -149,12 +149,25 @@ public class TwinServiceImpl implements TwinService {
 
                 List<NodeView.EntityNode> children = Lists.newArrayList();
                 for (Map<String, Object> relationEntityMap : list) {
-                    children.add(NodeView.EntityNode.builder()
-                            .relationCode(Convert.toStr(relationEntityMap.get("relationEntityCode")))
-                            .relationName(Convert.toStr(relationEntityMap.get("relationName")))
-                            .entityCode(Convert.toStr(relationEntityMap.get("relationEntityCode")))
-                            .entityName(Convert.toStr(relationEntityMap.get("relationEntityName")))
-                            .build());
+
+                    List<Map<String, String>> relationEntities;
+                    try {
+                        relationEntities = objectMapper.readValue(String.valueOf(relationEntityMap.get("relationEntities")), new TypeReference<>() {
+                        });
+                    } catch (JsonProcessingException e) {
+                        log.error("Deserialization error", e);
+
+                        throw new RuntimeException(e);
+                    }
+
+                    for (Map<String, String> relationEntity : relationEntities) {
+                        children.add(NodeView.EntityNode.builder()
+                                .relationCode(Convert.toStr(relationEntityMap.get("relationCode")))
+                                .relationName(Convert.toStr(relationEntityMap.get("relationName")))
+                                .entityCode(relationEntity.get("relationEntityCode"))
+                                .entityName(relationEntity.get("relationEntityName"))
+                                .build());
+                    }
                 }
 
                 nodeView.setChildren(children);
