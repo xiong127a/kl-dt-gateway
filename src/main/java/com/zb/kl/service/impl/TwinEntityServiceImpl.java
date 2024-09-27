@@ -202,14 +202,11 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     }
 
     @Override
-    public Object getEntityByTwinCodes(List<String> twinCodeList, Integer entityType) {
+    public Object getEntityByTwinCodes(String twinCodes, Integer entityType) {
         String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByTwinCodes";
-        //调用方法入参
-        Map<String, Object> params = Map.of("twinCodeList", twinCodeList, "entityType", entityType);
-        HttpClient httpClient = new HttpClient();
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByTwinCodes?twinCodes="+twinCodes+"&entityType="+entityType;
         try {
-            return httpClient.postForm(url, params);
+            return HttpUtil.get(url);
         }catch (Exception e){
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);

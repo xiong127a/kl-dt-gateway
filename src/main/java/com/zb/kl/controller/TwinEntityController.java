@@ -200,12 +200,12 @@ public class TwinEntityController {
 
     @ApiOperation(value = "根据孪生体code获取对应的实体",notes = "根据孪生体code获取对应的实体")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "twinCodeList", value = "孪生体code列表", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "twinCodes", value = "孪生体code列表", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "entityType", value = "实体类型", dataType = "String", required = true)
     })
-    @PostMapping(value = "/getEntityByTwinCodes")
-    public Object getEntityByTwinCodes(@RequestBody List<String> twinCodeList, Integer entityType) throws JsonProcessingException {
-        Object result = entityService.getEntityByTwinCodes(twinCodeList, entityType);
+    @GetMapping(value = "/getEntityByTwinCodes")
+    public Object getEntityByTwinCodes(String twinCodes, Integer entityType) throws JsonProcessingException {
+        Object result = entityService.getEntityByTwinCodes(twinCodes, entityType);
         log.info("Twin entity getEntityByTwinCodes result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }

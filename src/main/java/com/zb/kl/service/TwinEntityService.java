@@ -34,5 +34,5 @@ public interface TwinEntityService {
 
     Object getDigitalTwinEntityList(TwinEntityQuery twinEntityQuery);
 
-    Object getEntityByTwinCodes(List<String> twinCodeList, Integer entityType);
+    Object getEntityByTwinCodes(String twinCodes, Integer entityType);
 }
