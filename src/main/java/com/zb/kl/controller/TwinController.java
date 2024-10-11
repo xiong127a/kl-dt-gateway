@@ -1,7 +1,12 @@
 package com.zb.kl.controller;
 
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.entity.dto.*;
+import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
+import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
+import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
+import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
+import com.zb.kl.kldtppp.entity.dto.TSDBCommonQueryDto;
+import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
 import com.zb.kl.service.TwinService;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +53,30 @@ public class TwinController {
         APIResponse response = twinService.getAllValues(serviceExecuteDto);
 
         log.info("Twin execute method getAllValues [Response={}] completed.", response);
+
+        return response;
+    }
+
+    @ApiOperation(value = "获取孪生体某个属性上,数字模型某些字段某个时间段内的历史值", notes = "获取孪生体某个属性上,数字模型某些字段某个时间段内的历史值")
+    @PostMapping("/getAspectPropertiesValueHis")
+    public APIResponse getAspectPropertiesValueHis(@RequestBody TSDBSingleAspectQueryDto tsdbSingleAspectQueryDto) {
+        log.info("Twin execute method getAspectPropertiesValueHis [RequestBody={}] start...", tsdbSingleAspectQueryDto);
+
+        APIResponse response = twinService.getAspectPropertiesValueHis(tsdbSingleAspectQueryDto);
+
+        log.info("Twin execute method getAspectPropertiesValueHis [Response={}] completed.", response);
+
+        return response;
+    }
+
+    @ApiOperation(value = "获取孪生体所有属性,关联的数字模型所有字段某个时间段内的历史值", notes = "获取孪生体所有属性,关联的数字模型所有字段某个时间段内的历史值")
+    @PostMapping("/getPropertiesValueHis")
+    public APIResponse getPropertiesValueHis(@RequestBody TSDBCommonQueryDto tsdbCommonQueryDto) {
+        log.info("Twin execute method getPropertiesValueHis [RequestBody={}] start...", tsdbCommonQueryDto);
+
+        APIResponse response = twinService.getPropertiesValueHis(tsdbCommonQueryDto);
+
+        log.info("Twin execute method getPropertiesValueHis [Response={}] completed.", response);
 
         return response;
     }
