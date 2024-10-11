@@ -14,6 +14,8 @@ import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
 import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
+import com.zb.kl.kldtppp.entity.dto.TSDBCommonQueryDto;
+import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
 import com.zb.kl.model.entity.NodeView;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.TwinService;
@@ -212,6 +214,71 @@ public class TwinServiceImpl implements TwinService {
 
         return gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
                 serviceExecuteDto.getEntityCode(), "removeRelationEntityCode", requestRequestParams);
+    }
+
+    @Override
+    public APIResponse getAspectPropertiesValueHis(TSDBSingleAspectQueryDto tsdbSingleAspectQueryDto) {
+        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(tsdbSingleAspectQueryDto, Map.class);
+
+        return gatewayService.executeTwinBody(Long.parseLong(tsdbSingleAspectQueryDto.getAbilityCode()), tsdbSingleAspectQueryDto.getTwinCode(),
+                tsdbSingleAspectQueryDto.getEntityCode(), "getAspectPropertiesValueHis", requestRequestParams);
+    }
+
+    @Override
+    public APIResponse getPropertiesValueHis(TSDBCommonQueryDto tsdbCommonQueryDto) {
+        Map<String, Object> requestRequestParams = BeanUtil.copyProperties(tsdbCommonQueryDto, Map.class);
+
+        APIResponse response = gatewayService.executeTwinBody(Long.parseLong(tsdbCommonQueryDto.getAbilityCode()), tsdbCommonQueryDto.getTwinCode(),
+                tsdbCommonQueryDto.getEntityCode(), "getPropertiesValueHis", requestRequestParams);
+
+        if (response.getCode().equals(0)) {
+            Object responseData = response.getData();
+            Map<String, Object> responseDataMap;
+            try {
+                responseDataMap = objectMapper.readValue(String.valueOf(responseData), new TypeReference<>() {
+                });
+            } catch (JsonProcessingException e) {
+                log.error("Parse engine response msg error", e);
+
+                throw new RuntimeException(e);
+            }
+
+            if (responseDataMap.containsKey("data")) {
+                Object dataObj = responseDataMap.get("data");
+
+                List<Map<String, Object>> innerDataMaps = objectMapper.convertValue(dataObj, new TypeReference<>() {
+                });
+                for (Map<String, Object> innerDataMap : innerDataMaps) {
+
+                    for (Map.Entry<String, Object> propCodeDataEntry : innerDataMap.entrySet()) {
+
+                        /* super_power */
+                        String propCode = propCodeDataEntry.getKey();
+                        /* "{\"schema\":[{\"code\":\"showName\",\"dataType\":\"STRING\",\"name\":\"showName\",\"description\":\"AspectModel show name\",\"ordinal\":0},{\"code\":\"name\",\"dataType\":\"STRING\",\"name\":\"name\",\"description\":\"AspectModel name\",\"ordinal\":0},{\"code\":\"description\",\"dataType\":\"STRING\",\"name\":\"description\",\"description\":\"AspectModel description\",\"ordinal\":0},{\"code\":\"id\",\"dataType\":\"String\",\"name\":\"id\",\"description\":\"\",\"ordinal\":1},{\"code\":\"arm\",\"dataType\":\"VIDEO\",\"name\":\"arm\",\"description\":\"AspectModel description\",\"ordinal\":0},{\"code\":\"age\",\"dataType\":\"DOUBLE\",\"name\":\"age\",\"description\":\"AspectModel description\",\"ordinal\":0}],\"data\":[{\"age\":14.0}]}" */
+                        Object propDataObj = propCodeDataEntry.getValue();
+
+                        if (!"timestamp".equals(propCode)) {
+                            try {
+                                Map<String, Object> propDataMap = objectMapper.readValue(String.valueOf(propDataObj), new TypeReference<>() {
+                                });
+
+                                propCodeDataEntry.setValue(propDataMap);
+                            } catch (JsonProcessingException e) {
+                                log.error("Parse propData[PropData={}] error", propDataObj);
+
+                                throw new RuntimeException(e);
+                            }
+                        }
+                    }
+
+                }
+
+                responseDataMap.put("data", innerDataMaps);
+                response.setData(responseDataMap);
+            }
+        }
+
+        return response;
     }
 
 }

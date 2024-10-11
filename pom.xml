@@ -236,6 +236,11 @@
             <version>${ignite.version}</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.zb.kl</groupId>
+            <artifactId>kl-dt-ppp</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
     </dependencies>
 
     <!-- 分离打包 -->
