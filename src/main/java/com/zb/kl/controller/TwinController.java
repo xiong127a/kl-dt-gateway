@@ -69,6 +69,11 @@ public class TwinController {
         return response;
     }
 
+    /**
+     * @param tsdbCommonQueryDto
+     * @return
+     *      eg: {"code":0,"msg":"请求成功！","data":{"schema":[{"code":"timestamp","dataType":"LONG","name":"timestamp","description":"timestamp","ordinal":0},{"code":"super_power","dataType":"DATASET","name":"super_power","description":"AspectModel description","ordinal":0},{"code":"positive_energy","dataType":"DATASET","name":"positive_energy","description":"AspectModel description","ordinal":0}],"data":[{"super_power":{"schema":[{"code":"showName","dataType":"STRING","name":"showName","description":"AspectModel show name","ordinal":0},{"code":"name","dataType":"STRING","name":"name","description":"AspectModel name","ordinal":0},{"code":"description","dataType":"STRING","name":"description","description":"AspectModel description","ordinal":0},{"code":"id","dataType":"String","name":"id","description":"","ordinal":1},{"code":"arm","dataType":"VIDEO","name":"arm","description":"AspectModel description","ordinal":0},{"code":"age","dataType":"DOUBLE","name":"age","description":"AspectModel description","ordinal":0}],"data":[{"age":14.0}]},"timestamp":1727249221619}]}}
+     */
     @ApiOperation(value = "获取孪生体所有属性,关联的数字模型所有字段某个时间段内的历史值", notes = "获取孪生体所有属性,关联的数字模型所有字段某个时间段内的历史值")
     @PostMapping("/getPropertiesValueHis")
     public APIResponse getPropertiesValueHis(@RequestBody TSDBCommonQueryDto tsdbCommonQueryDto) {
