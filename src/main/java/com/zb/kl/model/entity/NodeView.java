@@ -42,6 +42,8 @@ public class NodeView implements Serializable {
 
         private String entityName;
 
+        private String relationTwinId;
+
         private String relationCode;
 
         private String relationName;
