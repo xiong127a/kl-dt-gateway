@@ -3,13 +3,13 @@ package com.zb.kl.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.common.Constant;
-import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
 import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
@@ -165,6 +165,12 @@ public class TwinServiceImpl implements TwinService {
                     }
 
                     for (Map<String, String> relationEntity : relationEntities) {
+                        if(StrUtil.isNotEmpty(serviceExecuteDto.getParams()) &&
+                                serviceExecuteDto.getType() != null &&
+                                serviceExecuteDto.getType() == 2 &&
+                                serviceExecuteDto.getParams().equals(relationEntity.get("relationEntityCode"))){
+                            continue;
+                        }
                         children.add(NodeView.EntityNode.builder()
                                 .relationCode(Convert.toStr(relationEntityMap.get("relationCode")))
                                 .relationName(Convert.toStr(relationEntityMap.get("relationName")))
@@ -174,7 +180,8 @@ public class TwinServiceImpl implements TwinService {
                                 .build());
                     }
 
-                    if(Constant.ORGANIZATION.equals(serviceExecuteDto.getTwinCode())){
+                    if(serviceExecuteDto.getType() != null && serviceExecuteDto.getType() == 2 &&
+                            Constant.ORGANIZATION.equals(serviceExecuteDto.getTwinCode())){
                         children.add(NodeView.EntityNode.builder()
                                 .relationTwinId(Convert.toStr(relationEntityMap.get("twinId")))
                                 .relationCode(Convert.toStr(relationEntityMap.get("relationCode")))
