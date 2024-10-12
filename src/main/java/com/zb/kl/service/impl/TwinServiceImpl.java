@@ -165,12 +165,12 @@ public class TwinServiceImpl implements TwinService {
                     }
 
                     for (Map<String, String> relationEntity : relationEntities) {
-                        if(StrUtil.isNotEmpty(serviceExecuteDto.getParams()) &&
-                                serviceExecuteDto.getType() != null &&
-                                serviceExecuteDto.getType() == 2 &&
-                                serviceExecuteDto.getParams().equals(relationEntity.get("relationEntityCode"))){
-                            continue;
-                        }
+//                        if(StrUtil.isNotEmpty(serviceExecuteDto.getParams()) &&
+//                                serviceExecuteDto.getType() != null &&
+//                                serviceExecuteDto.getType() == 2 &&
+//                                serviceExecuteDto.getParams().equals(relationEntity.get("relationEntityCode"))){
+//                            continue;
+//                        }
                         children.add(NodeView.EntityNode.builder()
                                 .relationCode(Convert.toStr(relationEntityMap.get("relationCode")))
                                 .relationName(Convert.toStr(relationEntityMap.get("relationName")))
@@ -180,8 +180,8 @@ public class TwinServiceImpl implements TwinService {
                                 .build());
                     }
 
-                    if(serviceExecuteDto.getType() != null && serviceExecuteDto.getType() == 2 &&
-                            Constant.ORGANIZATION.equals(serviceExecuteDto.getTwinCode())){
+//                    if(serviceExecuteDto.getType() != null && serviceExecuteDto.getType() == 2 &&
+                    if(Constant.ORGANIZATION.equals(serviceExecuteDto.getTwinCode())){
                         children.add(NodeView.EntityNode.builder()
                                 .relationTwinId(Convert.toStr(relationEntityMap.get("twinId")))
                                 .relationCode(Convert.toStr(relationEntityMap.get("relationCode")))
