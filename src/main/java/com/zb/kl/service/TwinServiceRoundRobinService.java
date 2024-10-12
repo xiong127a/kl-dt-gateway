@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
-public class TwinServiceRoundRobinService implements LoadService{
+public class TwinServiceRoundRobinService implements LoadService {
 
     @Resource
     private OkHttpCli okHttpCli;
@@ -69,19 +69,18 @@ public class TwinServiceRoundRobinService implements LoadService{
             //是否需要重新创建孪生体服务标志
             Boolean transferServiceflag = false;
             Object ip = IgniteCacheUtil.getHashValue(Const.GATEWAY_TWINIP + abilityCode + ":" + processCode, twinId);
-            if (ip != null ){
+            if (ip != null) {
                 //zk中已没有该IP时说明已下线或者有故障
-                if (engineIpSet.contains(ip)){
+                if (engineIpSet.contains(ip)) {
                     //已经初始化过孪生体服务的直接从redis中取出服务器IP返回
                     return Convert.toStr(ip);
-                }else{
+                } else {
                     //缓存中有，但该节点在zk中已下线,需要重新在其它节点生成孪生体服务
                     transferServiceflag = true;
                 }
             }
             //没有初始化过则轮询取一台机器初始化
-            synchronized (lock)
-            {
+            synchronized (lock) {
                 //循环完所有IP列表后重置计数
                 //if (pos >= clusterHosts.size()) {
                 if (pos >= engineIpSet.size()) {
@@ -90,9 +89,9 @@ public class TwinServiceRoundRobinService implements LoadService{
                 List<String> engineIpList = engineIpSet.stream().collect(Collectors.toList());
                 //可用的引擎服务器IP
                 serverIP = engineIpList.get(pos);
-                pos ++;
+                pos++;
             }
-            if (transferServiceflag){
+            if (transferServiceflag) {
                 //transferService(requestParamDto, Convert.toStr(ip), serverIP);
             }
         } catch (Exception e) {
@@ -198,8 +197,10 @@ public class TwinServiceRoundRobinService implements LoadService{
              * 一级key=gateway:twinService:【能力中心id】_【twinName】
              * hashKey: twinId，value：ip
              */
-            Map<Object, Object> hashEntries =  IgniteCacheUtil.getHashEntries(Const.GATEWAY_TWINSERVICE + abilityCode + ":" + twinCode);
-            if (null == hashEntries){
+            Map<Object, Object> hashEntries = IgniteCacheUtil.getHashEntries(Const.GATEWAY_TWINSERVICE + abilityCode + ":" + twinCode);
+            if (null == hashEntries) {
+                log.warn("Cannot obtain [abilityCode={}] [twinCode={}] ip.", abilityCode, twinCode);
+
                 return null;
             }
 
