@@ -19,7 +19,7 @@ public enum LoadStrategyEnum {
     /**
      * 孪生体服务轮询策略
      */
-    TWIN_SERVICE_ROUND_ROBIN(Const.TWIN_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(TwinServiceRoundRobinService.class)),
+    //TWIN_SERVICE_ROUND_ROBIN(Const.TWIN_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(TwinServiceRoundRobinService.class)),
 
     /**
      * 通过twinCode调用孪生体服务轮询策略
