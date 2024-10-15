@@ -38,11 +38,11 @@ public class GatewayServiceImpl implements GatewayService {
     private static int maxRetries = 2;
 
     /**
-     * 孪生体服务调用-区分数字线程
+     * 孪生体服务调用-区分数字线程，现已经不区分数字线程，不用了
      * @param requestParamDto
      * @return
      */
-    @Override
+    /*@Override
     public APIResponse invoke(RequestParamDto requestParamDto) {
         try {
             //轮询获取服务器IP
@@ -98,7 +98,7 @@ public class GatewayServiceImpl implements GatewayService {
             log.error("invoke->接口调用异常,e={}", e);
             return APIResponse.failure(1, "接口调用异常", e);
         }
-    }
+    }*/
 
     /**
      * 通过twinCode初始化孪生体实体
@@ -177,9 +177,11 @@ public class GatewayServiceImpl implements GatewayService {
             params.put("abilityCode", abilitycode);
             params.put("entityCode", entitycode);
             //轮询获取服务器IP
-            LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_ROUND_ROBIN);
+            LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
-            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilitycode, twincode);
+            RequestParamDto requestParamDto = new RequestParamDto();
+            requestParamDto.setTwinCode(twincode);
+            String serverIP = loadService.getServerIP(requestParamDto);
             if (CharSequenceUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();

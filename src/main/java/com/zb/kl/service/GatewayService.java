@@ -12,11 +12,11 @@ import java.util.Map;
 public interface GatewayService {
 
     /**
-     * 网关接口调用
+     * 网关接口调用，区分数字线程
      * @param requestParamDto
      * @return
      */
-    APIResponse invoke(RequestParamDto requestParamDto);
+    //APIResponse invoke(RequestParamDto requestParamDto);
 
     /**
      * 通过twinCode初始化孪生体实体

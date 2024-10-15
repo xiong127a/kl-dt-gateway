@@ -12,8 +12,8 @@ public class Const {
     /**
      * 网关负载均衡策略
      */
-    //孪生体服务轮询调用策略
-    public static final String TWIN_SERVICE_ROUND_ROBIN = "twinServiceRoundRobin";
+    //孪生体服务轮询调用策略，分区线程，现已废弃，不区分数字线程了
+    //public static final String TWIN_SERVICE_ROUND_ROBIN = "twinServiceRoundRobin";
     //通过twinCode调用孪生体服务轮询策略
     public static final String TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN = "twinServiceByTwinCodeRoundRobin";
     //资源服务轮询调用策略

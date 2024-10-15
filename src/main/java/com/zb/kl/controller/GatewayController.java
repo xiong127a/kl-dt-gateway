@@ -22,34 +22,7 @@ public class GatewayController {
     private GatewayService gatewayService;
 
     /**
-     *
-     * 数字线程执行时通过网关调用接口
-     * @param requestParamDto
-     * {
-     *   "flowId": 101,
-     *   "method": "demo/digitalTwin/create",
-     *   "port": "7667",
-     *   "params": "{\"flowId\":1,\"twinId\":\"DigitalTwin-2\",\"twinName\":\"twinbody2\"}",
-     *   "requestType": "POST",
-     *   "twinId": "1001"
-     * }
-     * @return
-     * {
-     *   "code": 0,
-     *   "success": true,
-     *   "failed": false,
-     *   "msg": "请求成功！",
-     *   "data": "" //返回数据从data中取
-     * }
-     */
-    @ApiOperation(value = "孪生体网关接口调用",notes = "POST请求测试")
-    @PostMapping("/invoke")
-    public APIResponse invoke(@RequestBody RequestParamDto requestParamDto) {
-        return gatewayService.invoke(requestParamDto);
-    }
-
-    /**
-     * 通过twinId调用孪生体服务
+     * 通过twinCode初始化孪生体实体
      * @param requestParamDto
      * @return
      */
@@ -60,14 +33,14 @@ public class GatewayController {
     }
 
     /**
-     * 孪生体库执行时通过网关调用接口
+     * 调用孪生体实体服务
      * @param abilitycode
      * @param twincode
      * @param entitycode
      * @param servicecode
      * @return
      */
-    @ApiOperation(value = "调用孪生体服务执行方法",notes = "调用孪生体方法")
+    @ApiOperation(value = "调用孪生体实体服务",notes = "调用孪生体实体服务")
     @PostMapping("/{abilitycode}/twin/{twincode}/entity/{entitycode}/service/{servicecode}")
     public APIResponse executeTwinBody(@PathVariable("abilitycode") Long abilitycode, @PathVariable("twincode") String twincode,
                                        @PathVariable("entitycode") String entitycode, @PathVariable("servicecode") String servicecode,
@@ -89,7 +62,7 @@ public class GatewayController {
     }
 
     /**
-     * engine服务方法调用，不涉及孪生体
+     * engine服务方法调用，不涉及孪生体,普通方法
      * @param request
      * @return
      */
@@ -98,5 +71,32 @@ public class GatewayController {
     public APIResponse engineMethodInvoke(@RequestBody EngineMethodInvokeParamDto request) {
         return gatewayService.engineMethodInvoke(request);
     }
+
+    /**
+     *
+     * 数字线程执行时通过网关调用接口-区分数字线程，不用了，现在服务不区分数字线程了
+     * @param requestParamDto
+     * {
+     *   "flowId": 101,
+     *   "method": "demo/digitalTwin/create",
+     *   "port": "7667",
+     *   "params": "{\"flowId\":1,\"twinId\":\"DigitalTwin-2\",\"twinName\":\"twinbody2\"}",
+     *   "requestType": "POST",
+     *   "twinId": "1001"
+     * }
+     * @return
+     * {
+     *   "code": 0,
+     *   "success": true,
+     *   "failed": false,
+     *   "msg": "请求成功！",
+     *   "data": "" //返回数据从data中取
+     * }
+     */
+    /*@ApiOperation(value = "孪生体网关接口调用",notes = "POST请求测试")
+    @PostMapping("/invoke")
+    public APIResponse invoke(@RequestBody RequestParamDto requestParamDto) {
+        return gatewayService.invoke(requestParamDto);
+    }*/
 
 }
