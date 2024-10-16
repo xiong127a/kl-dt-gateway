@@ -49,6 +49,20 @@ public class GatewayController {
     }
 
     /**
+     * 调用数据源服务
+     * @param datasourceInstanceId
+     * @param serviceCode
+     * @return
+     */
+    @ApiOperation(value = "调用数据源服务",notes = "调用数据源服务")
+    @PostMapping("/datasource/{datasourceInstanceId}/Services/{serviceCode}")
+    public APIResponse executeDataSourceService(@PathVariable("datasourceInstanceId") String datasourceInstanceId,
+                                                @PathVariable("serviceCode") String serviceCode,
+                                                @RequestBody Map<String, Object> params) {
+        return gatewayService.executeDataSourceService(datasourceInstanceId, serviceCode, params);
+    }
+
+    /**
      * 调用资源服务执行方法
      * @param resourcecode
      * @param servicecode
