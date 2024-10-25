@@ -49,7 +49,9 @@ public class APIResponse<T> {
     }
 
     public static <T> APIResponse<T> failure(Integer code, String msg, T data) {
-        return failure(code, msg, data);
+        return new APIResponse(code, msg, data);
+
+//        return failure(code, msg, data);
     }
 
     public Integer getCode() {
