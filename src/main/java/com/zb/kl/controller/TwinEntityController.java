@@ -210,4 +210,16 @@ public class TwinEntityController {
         return result;
     }
 
+    @ApiOperation(value = "获取领域下的所有实体",notes = "包括组织实体和元素实体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/getAbilityAllEntity")
+    public Object getAbilityAllEntity(String abilityCode) throws JsonProcessingException {
+        Object result = entityService.getAbilityAllEntity(abilityCode);
+        log.info("Twin entity getAbilityAllEntity result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+
 }
