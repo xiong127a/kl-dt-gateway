@@ -12,11 +12,11 @@ import java.util.Map;
 public interface GatewayService {
 
     /**
-     * 网关接口调用
+     * 网关接口调用，区分数字线程
      * @param requestParamDto
      * @return
      */
-    APIResponse invoke(RequestParamDto requestParamDto);
+    //APIResponse invoke(RequestParamDto requestParamDto);
 
     /**
      * 通过twinCode初始化孪生体实体
@@ -26,6 +26,16 @@ public interface GatewayService {
     APIResponse initTwinServiceByTwinCode(RequestParamDto requestParamDto);
 
     APIResponse executeTwinBody(Long abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
+
+    /**
+     * 调用数字系统服务
+     *
+     * @param datasourceInstanceId
+     * @param serviceCode
+     * @param params
+     * @return
+     */
+    APIResponse executeDataSourceService(String datasourceInstanceId, String serviceCode, Map<String, Object> params);
 
     APIResponse executeResources(String resourcecode, String servicecode, Map<String, Object> params);
 

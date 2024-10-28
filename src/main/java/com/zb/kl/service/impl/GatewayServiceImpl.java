@@ -38,11 +38,11 @@ public class GatewayServiceImpl implements GatewayService {
     private static int maxRetries = 2;
 
     /**
-     * 孪生体服务调用-区分数字线程
+     * 孪生体服务调用-区分数字线程，现已经不区分数字线程，不用了
      * @param requestParamDto
      * @return
      */
-    @Override
+    /*@Override
     public APIResponse invoke(RequestParamDto requestParamDto) {
         try {
             //轮询获取服务器IP
@@ -98,7 +98,7 @@ public class GatewayServiceImpl implements GatewayService {
             log.error("invoke->接口调用异常,e={}", e);
             return APIResponse.failure(1, "接口调用异常", e);
         }
-    }
+    }*/
 
     /**
      * 通过twinCode初始化孪生体实体
@@ -177,9 +177,11 @@ public class GatewayServiceImpl implements GatewayService {
             params.put("abilityCode", abilitycode);
             params.put("entityCode", entitycode);
             //轮询获取服务器IP
-            LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_ROUND_ROBIN);
+            LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN);
             //通过能力中心id和孪生体名字查询服务IP
-            String serverIP = loadService.getServerIPByAbilityCodeAndTwinCode(abilitycode, twincode);
+            RequestParamDto requestParamDto = new RequestParamDto();
+            requestParamDto.setTwinCode(twincode);
+            String serverIP = loadService.getServerIP(requestParamDto);
             if (CharSequenceUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();
@@ -246,6 +248,76 @@ public class GatewayServiceImpl implements GatewayService {
 
         } catch (Exception e) {
             return APIResponse.failure(-1, "执行失败,原因为：" + resultStr);
+        }
+    }
+
+    /**
+     * 调用数字系统服务
+     *
+     * @param datasourceInstanceId
+     * @param serviceCode
+     * @param params
+     * @return
+     */
+    @Override
+    public APIResponse executeDataSourceService(String datasourceInstanceId, String serviceCode, Map<String, Object> params) {
+        try {
+            //轮询获取服务器IP
+            LoadService loadService = LoadStrategyEnum.getByType(Const.RESOURCES_SERVICE_ROUND_ROBIN);
+            String serverIP = loadService.getResourceServiceServerIP();
+            String url = PROTOCOL + serverIP + ":7667/kunlun/dt/api/datasource/" + datasourceInstanceId + "/Services/" + serviceCode;
+            //调用方法入参
+            String engineParams = JSON.toJSONString(params);
+            //当前重试次数
+            int currentRetry = 0;
+            APIResponse apiResponse = new APIResponse();
+            while (currentRetry <= maxRetries) {
+                try {
+                    apiResponse = okHttpCli.doPostJson(url, engineParams);
+                    // 如果请求成功，则跳出循环
+                    break;
+                } catch (TimeoutException e) {
+                    currentRetry++; // 增加重试次数
+                    log.error("调用数据源服务接口超时（尝试次数：{}）,url={},入参={},e={}", currentRetry, url, JSON.toJSON(params), e);
+                    return APIResponse.failure(2, "调用数据源服务接口超时（尝试次数=" + currentRetry + "）,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
+
+                } catch (Exception e) {
+                    log.error("调用数据源服务接口异常,url={},入参={},e={}", url, JSON.toJSON(params), e);
+                    return APIResponse.failure(1, "调用数据源服务接口异常,url=" + url + ",入参=" + JSON.toJSON(apiResponse) + ",原因=" + e);
+                }
+            }
+
+            //网关调用失败时，网关还没调到其它服务自己失败的情况
+            if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())) {
+                log.error("网关调用失败,url={},入参={},结果={}", url, JSON.toJSON(params), JSON.toJSON(apiResponse));
+                String msg = apiResponse.getMsg();
+                return APIResponse.failure(1, "网关调用失败,url=" + url + ",入参=" + JSON.toJSON(params) + ",结果=" + msg);
+            }
+            log.info("调用数据源服务接口成功,url={},入参={},结果={}", url, JSON.toJSON(engineParams), JSON.toJSON(apiResponse));
+            try {
+                if (apiResponse.getData() != null) {
+                    JSONObject twinResultJsonObj = JSON.parseObject((String) apiResponse.getData());
+                    /**
+                     * twinResultJsonObj有2种结构：
+                     * 1.dataset结构,data是数组,{\"code\":100000,\"data\":{\"schema\":[{\"dataType\":\"STRING\",\"name\":\"showName\",\"description\":\"AspectModel show name\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"latitude\",\"description\":\"latitude\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"name\",\"description\":\"AspectModel name\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"description\",\"description\":\"AspectModel description\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"flightId\",\"description\":\"flightId\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"height\",\"description\":\"height\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"longitude\",\"description\":\"longitude\",\"order\":0}],\"data\":[{\"latitude\":117.6,\"flightId\":\"202405101650\",\"height\":10000.0,\"longitude\":40.07}]},\"message\":\"请求成功\"}
+                     * 2.JsonObject结构，无嵌套，{"latitude":117.6,"flightId":"202405101650","height":10000.0,"longitude":40.07}
+                     */
+                    //判断执行引擎执行结果状态是否成功
+                    if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
+                        JSONObject twinResultDataObj = twinResultJsonObj.getJSONObject("data");
+                        return APIResponse.success(twinResultDataObj);
+                    } else {
+                        String message = twinResultJsonObj.getString("message");
+                        return APIResponse.failure(-1, message);
+                    }
+                }
+            } catch (Exception e) {
+                log.error("解析数据源服务出参异常,e={}", e);
+            }
+            return apiResponse;
+        } catch (Exception e) {
+            log.error("invoke->调用数据源服务接口异常,e={}", e);
+            return APIResponse.failure(1, "调用数据源服务接口异常", e);
         }
     }
 
