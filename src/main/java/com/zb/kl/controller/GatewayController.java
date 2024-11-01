@@ -42,7 +42,7 @@ public class GatewayController {
      */
     @ApiOperation(value = "调用孪生体实体服务",notes = "调用孪生体实体服务")
     @PostMapping("/{abilitycode}/twin/{twincode}/entity/{entitycode}/service/{servicecode}")
-    public APIResponse executeTwinBody(@PathVariable("abilitycode") Long abilitycode, @PathVariable("twincode") String twincode,
+    public APIResponse executeTwinBody(@PathVariable("abilitycode") String abilitycode, @PathVariable("twincode") String twincode,
                                        @PathVariable("entitycode") String entitycode, @PathVariable("servicecode") String servicecode,
                                        @RequestBody Map<String, Object> params) {
         return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params);

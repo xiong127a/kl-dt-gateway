@@ -3,7 +3,6 @@ package com.zb.kl.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.util.StrUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -227,7 +226,7 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse getAspectPropertiesValueHis(TSDBSingleAspectQueryDto tsdbSingleAspectQueryDto) {
         Map<String, Object> requestRequestParams = BeanUtil.copyProperties(tsdbSingleAspectQueryDto, Map.class);
 
-        return gatewayService.executeTwinBody(Long.parseLong(tsdbSingleAspectQueryDto.getAbilityCode()), tsdbSingleAspectQueryDto.getTwinCode(),
+        return gatewayService.executeTwinBody(tsdbSingleAspectQueryDto.getAbilityCode(), tsdbSingleAspectQueryDto.getTwinCode(),
                 tsdbSingleAspectQueryDto.getEntityCode(), "getAspectPropertiesValueHis", requestRequestParams);
     }
 
@@ -235,7 +234,7 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse getPropertiesValueHis(TSDBCommonQueryDto tsdbCommonQueryDto) {
         Map<String, Object> requestRequestParams = BeanUtil.copyProperties(tsdbCommonQueryDto, Map.class);
 
-        APIResponse response = gatewayService.executeTwinBody(Long.parseLong(tsdbCommonQueryDto.getAbilityCode()), tsdbCommonQueryDto.getTwinCode(),
+        APIResponse response = gatewayService.executeTwinBody(tsdbCommonQueryDto.getAbilityCode(), tsdbCommonQueryDto.getTwinCode(),
                 tsdbCommonQueryDto.getEntityCode(), "getPropertiesValueHis", requestRequestParams);
 
         if (response.getCode().equals(0)) {

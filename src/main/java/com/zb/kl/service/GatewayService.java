@@ -25,7 +25,7 @@ public interface GatewayService {
      */
     APIResponse initTwinServiceByTwinCode(RequestParamDto requestParamDto);
 
-    APIResponse executeTwinBody(Long abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
+    APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
 
     /**
      * 调用数字系统服务
