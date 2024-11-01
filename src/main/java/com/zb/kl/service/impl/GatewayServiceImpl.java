@@ -171,7 +171,7 @@ public class GatewayServiceImpl implements GatewayService {
      * @return
      */
     @Override
-    public APIResponse executeTwinBody(Long abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
+    public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
         String resultStr = null;
         try {
             params.put("abilityCode", abilitycode);
