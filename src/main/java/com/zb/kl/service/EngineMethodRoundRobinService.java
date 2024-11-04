@@ -37,6 +37,16 @@ public class EngineMethodRoundRobinService implements LoadService{
     }
 
     /**
+     * 获取数据源服务Ip
+     *
+     * @return
+     */
+    @Override
+    public String getDatasourceServiceServerIP(String datasourceInstanceId) {
+        return null;
+    }
+
+    /**
      * 使用zk动态获取engine服务器IP
      * @param request
      * @return

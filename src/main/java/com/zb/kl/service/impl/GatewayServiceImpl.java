@@ -263,8 +263,8 @@ public class GatewayServiceImpl implements GatewayService {
     public APIResponse executeDataSourceService(String datasourceInstanceId, String serviceCode, Map<String, Object> params) {
         try {
             //轮询获取服务器IP
-            LoadService loadService = LoadStrategyEnum.getByType(Const.RESOURCES_SERVICE_ROUND_ROBIN);
-            String serverIP = loadService.getResourceServiceServerIP();
+            LoadService loadService = LoadStrategyEnum.getByType(Const.DATASOURCE_SERVICE_ROUND_ROBIN);
+            String serverIP = loadService.getDatasourceServiceServerIP(datasourceInstanceId);
             String url = PROTOCOL + serverIP + ":7667/kunlun/dt/api/datasource/" + datasourceInstanceId + "/Services/" + serviceCode;
             //调用方法入参
             String engineParams = JSON.toJSONString(params);

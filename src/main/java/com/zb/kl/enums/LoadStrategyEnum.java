@@ -27,6 +27,11 @@ public enum LoadStrategyEnum {
     TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(TwinServiceByTwinCodeRoundRobinService.class)),
 
     /**
+     * 数据服务轮询策略
+     */
+    DATASOURCE_SERVICE_ROUNDROBIN(Const.DATASOURCE_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(ResourceServiceRoundRobinService.class)),
+
+    /**
      * 资源服务轮询策略
      */
     RESOURCE_SERVICE_ROUNDROBIN(Const.RESOURCES_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(ResourceServiceRoundRobinService.class)),

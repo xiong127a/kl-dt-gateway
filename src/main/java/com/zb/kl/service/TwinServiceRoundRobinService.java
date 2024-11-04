@@ -224,6 +224,16 @@ public class TwinServiceRoundRobinService implements LoadService {
         return serverIP;
     }
 
+    /**
+     * 获取数据源服务Ip
+     *
+     * @return
+     */
+    @Override
+    public String getDatasourceServiceServerIP(String datasourceInstanceId) {
+        return null;
+    }
+
     @Override
     public String getEngineMethodServerIP(EngineMethodInvokeParamDto request) {
         return null;

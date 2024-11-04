@@ -16,6 +16,8 @@ public class Const {
     //public static final String TWIN_SERVICE_ROUND_ROBIN = "twinServiceRoundRobin";
     //通过twinCode调用孪生体服务轮询策略
     public static final String TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN = "twinServiceByTwinCodeRoundRobin";
+    //数据源服务轮询调用策略
+    public static final String DATASOURCE_SERVICE_ROUND_ROBIN = "resourcesServiceRoundRobin";
     //资源服务轮询调用策略
     public static final String RESOURCES_SERVICE_ROUND_ROBIN = "resourcesServiceRoundRobin";
     //engine服务方法轮询调用策略
@@ -40,5 +42,10 @@ public class Const {
      * 记录孪生体所在节点IP
      */
     public static final String DIGITAL_TWIN = "DIGITAL:TWIN:";
+
+    /**
+     * 记录数据源所在节点IP
+     */
+    public static final String DATASOURCE = "DATASOURCE:";
 
 }
