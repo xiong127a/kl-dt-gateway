@@ -2,6 +2,7 @@ package com.zb.kl.service.impl;
 
 import cn.hutool.core.text.CharSequenceUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.google.common.collect.Maps;
 import com.zb.kl.common.APIResponse;
@@ -9,6 +10,7 @@ import com.zb.kl.common.Const;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.common.StatusConst;
 import com.zb.kl.enums.LoadStrategyEnum;
+import com.zb.kl.kldtcommons.common.Constant;
 import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.service.GatewayService;
@@ -375,6 +377,17 @@ public class GatewayServiceImpl implements GatewayService {
                     //判断执行引擎执行结果状态是否成功
                     if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
                         JSONObject twinResultDataObj = twinResultJsonObj.getJSONObject("data");
+                        if(Constant.addOrganizationEntity.equals(servicecode) || Constant.updateOrganizationEntity.equals(servicecode)){
+                            if(twinResultDataObj != null && twinResultDataObj.containsKey("data")){
+                                JSONArray dataArray = twinResultDataObj.getJSONArray("data");
+                                if(dataArray != null && !dataArray.isEmpty()){
+                                    JSONObject dataObj = dataArray.getJSONObject(0);
+                                    if(!dataObj.getBoolean("status")){
+                                        return APIResponse.failure(-1, dataObj.getString("message"));
+                                    }
+                                }
+                            }
+                        }
                         return APIResponse.success(twinResultDataObj);
                     } else {
                         String message = twinResultJsonObj.getString("message");
@@ -441,6 +454,7 @@ public class GatewayServiceImpl implements GatewayService {
             //请求不成功时
             if (!ResponseCode.SUCCESS.getCode().equals(apiResponse.getCode())) {
                 log.error("调用外部接口失败,url={},入参={},结果={}", url, JSON.toJSON(request), JSON.toJSON(apiResponse));
+
                 return APIResponse.failure(1, "接口外部调用异常,url=" + url + ",入参=" + JSON.toJSON(request) + ",结果=" + JSON.toJSON(apiResponse));
             }
             //成功时
