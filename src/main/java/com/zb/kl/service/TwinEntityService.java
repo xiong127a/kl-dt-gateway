@@ -28,7 +28,7 @@ public interface TwinEntityService {
 
     Object entityDetails(String id);
 
-    Object getAllElementTwin();
+    Object getAllElementTwin(Integer entityType);
 
     Object countEntityByAbilityCode(String abilityCode);
 
