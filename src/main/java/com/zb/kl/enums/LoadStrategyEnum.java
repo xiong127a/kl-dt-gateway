@@ -29,7 +29,7 @@ public enum LoadStrategyEnum {
     /**
      * 数据服务轮询策略
      */
-    DATASOURCE_SERVICE_ROUNDROBIN(Const.DATASOURCE_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(ResourceServiceRoundRobinService.class)),
+    DATASOURCE_SERVICE_ROUNDROBIN(Const.DATASOURCE_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(DatasourceServiceRoundRobinService.class)),
 
     /**
      * 资源服务轮询策略

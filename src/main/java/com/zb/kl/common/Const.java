@@ -17,7 +17,7 @@ public class Const {
     //通过twinCode调用孪生体服务轮询策略
     public static final String TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN = "twinServiceByTwinCodeRoundRobin";
     //数据源服务轮询调用策略
-    public static final String DATASOURCE_SERVICE_ROUND_ROBIN = "resourcesServiceRoundRobin";
+    public static final String DATASOURCE_SERVICE_ROUND_ROBIN = "datasourceServiceRoundRobin";
     //资源服务轮询调用策略
     public static final String RESOURCES_SERVICE_ROUND_ROBIN = "resourcesServiceRoundRobin";
     //engine服务方法轮询调用策略
