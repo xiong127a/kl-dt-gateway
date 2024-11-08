@@ -1,5 +1,6 @@
 package com.zb.kl.service.impl;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -21,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
 
@@ -269,7 +271,11 @@ public class GatewayServiceImpl implements GatewayService {
             String serverIP = loadService.getDatasourceServiceServerIP(datasourceInstanceId);
             String url = PROTOCOL + serverIP + ":7667/kunlun/dt/api/datasource/" + datasourceInstanceId + "/Services/" + serviceCode;
             //调用方法入参
-            String engineParams = JSON.toJSONString(params);
+            Map requestParams = new HashMap();
+            if(CollUtil.isNotEmpty(params)){
+                requestParams.putAll(params);
+            }
+            String engineParams = JSON.toJSONString(requestParams);
             //当前重试次数
             int currentRetry = 0;
             APIResponse apiResponse = new APIResponse();

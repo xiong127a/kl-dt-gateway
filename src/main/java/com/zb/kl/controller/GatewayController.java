@@ -71,7 +71,7 @@ public class GatewayController {
     @ApiOperation(value = "调用资源服务执行方法",notes = "调用资源服务执行方法")
     @PostMapping("/resource/{resourcecode}/service/{servicecode}")
     public APIResponse executeResources(@PathVariable("resourcecode") String resourcecode, @PathVariable("servicecode") String servicecode,
-                                        @RequestBody Map<String, Object> params) {
+                                        @RequestBody(required = false) Map<String, Object> params) {
         return gatewayService.executeResources(resourcecode, servicecode, params);
     }
 
