@@ -5,7 +5,7 @@ import com.zb.kl.service.CommonService;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,7 +25,7 @@ public class CommonController {
     private final CommonService commonService;
 
     @ApiOperation(value = "获取所有字段类型",notes = "获取所有字段类型")
-    @PostMapping("/getAllDataType")
+    @GetMapping("/getAllDataType")
     public Response<List<String>> getAllDataType(Integer type){
         log.info("Gets all field types start...");
 
