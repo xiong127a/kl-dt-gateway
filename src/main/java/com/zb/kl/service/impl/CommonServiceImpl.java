@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 @Service
 public class CommonServiceImpl implements CommonService {
     @Override
-    public List<String> getAllDataType() {
+    public List<String> getAllDataType(Integer type) {
         return Arrays.stream(DataType.values())
                 .filter(dataType -> !Arrays.asList(DataType.ASPECT, DataType.DATASCHEMANAME).contains(dataType))
                 .map(DataType::friendlyName)

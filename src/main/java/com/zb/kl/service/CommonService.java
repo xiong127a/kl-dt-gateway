@@ -9,5 +9,5 @@ import java.util.List;
  * @description
  **/
 public interface CommonService {
-    List<String> getAllDataType();
+    List<String> getAllDataType(Integer type);
 }

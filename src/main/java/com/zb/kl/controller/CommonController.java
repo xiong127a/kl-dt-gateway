@@ -26,10 +26,10 @@ public class CommonController {
 
     @ApiOperation(value = "获取所有字段类型",notes = "获取所有字段类型")
     @PostMapping("/getAllDataType")
-    public Response<List<String>> getAllDataType(){
+    public Response<List<String>> getAllDataType(Integer type){
         log.info("Gets all field types start...");
 
-        List<String> result = commonService.getAllDataType();
+        List<String> result = commonService.getAllDataType(type);
 
         log.info("Gets all field types completed[result={}].",result);
 
