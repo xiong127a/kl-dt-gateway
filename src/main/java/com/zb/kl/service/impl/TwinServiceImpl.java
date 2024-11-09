@@ -8,7 +8,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.common.Constant;
 import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
 import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
@@ -180,7 +179,8 @@ public class TwinServiceImpl implements TwinService {
                     }
 
 //                    if(serviceExecuteDto.getType() != null && serviceExecuteDto.getType() == 2 &&
-                    if(Constant.ORGANIZATION.equals(serviceExecuteDto.getTwinCode())){
+                    //TODO 先注释
+                    /*if(Constant.ORGANIZATION.equals(serviceExecuteDto.getTwinCode())){
                         children.add(NodeView.EntityNode.builder()
                                 .relationTwinId(Convert.toStr(relationEntityMap.get("twinId")))
                                 .relationCode(Convert.toStr(relationEntityMap.get("relationCode")))
@@ -188,7 +188,7 @@ public class TwinServiceImpl implements TwinService {
                                 .entityCode(Convert.toStr(relationEntityMap.get("entityCode")))
                                 .entityName(Convert.toStr(relationEntityMap.get("entityName")))
                                 .build());
-                    }
+                    }*/
                 }
 
                 nodeView.setChildren(children);
