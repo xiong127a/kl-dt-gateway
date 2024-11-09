@@ -1,6 +1,8 @@
 package com.zb.kl.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -15,6 +17,8 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
 import java.io.File;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +42,12 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
         String response;
         try {
-            response = HttpUtil.get(url, BeanUtil.beanToMap(twinEntityQuery));
+            Map<String, Object> map = BeanUtil.beanToMap(twinEntityQuery);
+            if(StrUtil.isNotEmpty(twinEntityQuery.getName())){
+                String encodedName = URLEncoder.encode(twinEntityQuery.getName(), StandardCharsets.UTF_8);
+                map.put("name", encodedName);
+            }
+            response = HttpRequest.get(url).form(map).charset(StandardCharsets.UTF_8).execute().body();
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
 
@@ -65,7 +74,12 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
         String response;
         try {
-            response = HttpUtil.get(url, BeanUtil.beanToMap(twinEntityQuery));
+            Map<String, Object> map = BeanUtil.beanToMap(twinEntityQuery);
+            if(StrUtil.isNotEmpty(twinEntityQuery.getName())){
+                String encodedName = URLEncoder.encode(twinEntityQuery.getName(), StandardCharsets.UTF_8);
+                map.put("name", encodedName);
+            }
+            response = HttpRequest.get(url).form(map).charset(StandardCharsets.UTF_8).execute().body();
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
 
