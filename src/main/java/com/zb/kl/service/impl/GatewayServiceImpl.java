@@ -489,7 +489,23 @@ public class GatewayServiceImpl implements GatewayService {
          * hashKey：【数据源id】
          * hashValue：【数据源参数】,如：{\"connectionParams\": \"{\\\"user\\\":\\\"root\\\",\\\"password\\\":\\\"Jd2019\\\",\\\"address\\\":\\\"jdbc:mysql://192.168.5.163:3306\\\",\\\"database\\\":\\\"kl_dt_builder\\\",\\\"jdbcUrl\\\":\\\"jdbc:mysql://192.168.5.163:3306/kl_dt_builder\\\",\\\"driverClassName\\\":\\\"com.mysql.cj.jdbc.Driver\\\",\\\"validationQuery\\\":\\\"select 1\\\"}\",         \"dbType\": \"MYSQL\",         \"id\": \"39\"       }
          */
-        IgniteCacheUtil.addHashValue(Const.DIGITAL_SYSTEM+request.getAbilityCode(), request.getId(), JSON.toJSONString(request));
+        JSONObject dataSourceParam = new JSONObject();
+        dataSourceParam.put("id", request.getId());
+        dataSourceParam.put("dbType", request.getDbType());
+        dataSourceParam.put("connectionParams", request.getConnectionParams());
+        IgniteCacheUtil.addHashValue(Const.DIGITAL_SYSTEM+request.getAbilityCode(), request.getId(), dataSourceParam.toString());
+        return APIResponse.success();
+    }
+
+    /**
+     * 销毁数据源服务
+     *
+     * @param request
+     * @return
+     */
+    @Override
+    public APIResponse destroyDatasourceService(DataSourceParamDTO request) {
+        IgniteCacheUtil.hashDel(Const.DIGITAL_SYSTEM+request.getAbilityCode(), request.getId());
         return APIResponse.success();
     }
 

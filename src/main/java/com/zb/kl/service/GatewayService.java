@@ -54,4 +54,10 @@ public interface GatewayService {
      */
     APIResponse initDatasourceService(DataSourceParamDTO request);
 
+    /**
+     * 销毁数据源服务
+     * @param request
+     * @return
+     */
+    APIResponse destroyDatasourceService(DataSourceParamDTO request);
 }

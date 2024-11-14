@@ -50,15 +50,26 @@ public class GatewayController {
     }
 
     /**
-     * 初始化数据源服务：
+     * 初始化数据源服务
      * 放缓存、绑定IP
      * @param request
      * @return
      */
     @ApiOperation(value = "初始化数据源服务",notes = "初始化数据源服务")
     @PostMapping("/initDatasourceService")
-    public APIResponse 初始化数据源服务(@RequestBody DataSourceParamDTO request) {
+    public APIResponse initDatasourceService(@RequestBody DataSourceParamDTO request) {
         return gatewayService.initDatasourceService(request);
+    }
+
+    /**
+     * 销毁数据源服务
+     * @param request
+     * @return
+     */
+    @ApiOperation(value = "销毁数据源服务",notes = "销毁数据源服务")
+    @PostMapping("/destroyDatasourceService")
+    public APIResponse destroyDatasourceService(@RequestBody DataSourceParamDTO request) {
+        return gatewayService.destroyDatasourceService(request);
     }
 
     /**

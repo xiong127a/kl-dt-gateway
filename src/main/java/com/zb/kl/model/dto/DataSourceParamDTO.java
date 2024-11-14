@@ -15,7 +15,7 @@ public class DataSourceParamDTO implements Serializable {
      */
     private String abilityCode;
 
-    private Integer id;
+    private String id;
 
     private String dbType;
 
