@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
+import java.io.IOException;
 
 /**
  * @Author: wyt
@@ -18,7 +19,7 @@ public class FileUtil {
      * @param multipartFile
      * @return
      */
-    public static File multiToFile(MultipartFile multipartFile) {
+    public static File multiToFile(MultipartFile multipartFile) throws IOException {
         // 获取文件名
         String fileName = multipartFile.getOriginalFilename();
         if (StrUtil.isEmpty(fileName)) {
@@ -27,17 +28,15 @@ public class FileUtil {
         int index = fileName.lastIndexOf(".");
         // 文件名称
         String name = fileName.substring(0, index);
+        if(name.length() < 3){
+            name += "_image";
+        }
         // 获取文件后缀
         String prefix = fileName.substring(index);
         // 若须要防止生成的临时文件重复,能够在文件名后添加随机码
-        try {
-            File file = File.createTempFile(name, prefix);
-            multipartFile.transferTo(file);
-            return file;
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
+        File file = File.createTempFile(name, prefix);
+        multipartFile.transferTo(file);
+        return file;
     }
 
 }

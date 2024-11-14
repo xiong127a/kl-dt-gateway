@@ -119,7 +119,7 @@ public class TwinEntityController {
     @ApiOperation(value = "上传图片",notes = "上传图片")
     @PostMapping("/upload/{id}")
     public Object filesUpload(@PathVariable("id") String id,
-                                           @RequestBody MultipartFile multipartFile){
+                                           @RequestBody MultipartFile multipartFile) throws Exception {
         if(multipartFile == null || multipartFile.isEmpty() || StringUtils.isEmpty(id)){
             return APIResponse.failure(7, "filesUpload 参数为null");
         }
