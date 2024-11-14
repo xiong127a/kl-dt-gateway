@@ -3,6 +3,7 @@ package com.zb.kl.service;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import com.zb.kl.model.dto.DataSourceParamDTO;
 
 import java.util.Map;
 
@@ -45,5 +46,12 @@ public interface GatewayService {
      * @return
      */
     APIResponse engineMethodInvoke(EngineMethodInvokeParamDto request);
+
+    /**
+     * 初始化数据源服务
+     * @param request
+     * @return
+     */
+    APIResponse initDatasourceService(DataSourceParamDTO request);
 
 }

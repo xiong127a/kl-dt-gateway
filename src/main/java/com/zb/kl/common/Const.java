@@ -44,6 +44,14 @@ public class Const {
     public static final String DIGITAL_TWIN = "DIGITAL:TWIN:";
 
     /**
+     * 记录数据源连接信息
+     * {
+     *    "39": "{\"connectionParams\": \"{\\\"user\\\":\\\"root\\\",\\\"password\\\":\\\"Jd2019\\\",\\\"address\\\":\\\"jdbc:mysql://192.168.5.163:3306\\\",\\\"database\\\":\\\"kl_dt_builder\\\",\\\"jdbcUrl\\\":\\\"jdbc:mysql://192.168.5.163:3306/kl_dt_builder\\\",\\\"driverClassName\\\":\\\"com.mysql.cj.jdbc.Driver\\\",\\\"validationQuery\\\":\\\"select 1\\\"}\",         \"dbType\": \"MYSQL\",         \"id\": \"39\"       }"
+     * }
+     */
+    public static final String DIGITAL_SYSTEM = "DIGITAL:SYSTEM:";
+
+    /**
      * 记录数据源所在节点IP
      */
     public static final String DATASOURCE = "DATASOURCE:";

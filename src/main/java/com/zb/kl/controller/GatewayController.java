@@ -3,6 +3,7 @@ package com.zb.kl.controller;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import com.zb.kl.model.dto.DataSourceParamDTO;
 import com.zb.kl.service.GatewayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -46,6 +47,18 @@ public class GatewayController {
                                        @PathVariable("entitycode") String entitycode, @PathVariable("servicecode") String servicecode,
                                        @RequestBody Map<String, Object> params) {
         return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params);
+    }
+
+    /**
+     * 初始化数据源服务：
+     * 放缓存、绑定IP
+     * @param request
+     * @return
+     */
+    @ApiOperation(value = "初始化数据源服务",notes = "初始化数据源服务")
+    @PostMapping("/initDatasourceService")
+    public APIResponse 初始化数据源服务(@RequestBody DataSourceParamDTO request) {
+        return gatewayService.initDatasourceService(request);
     }
 
     /**

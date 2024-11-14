@@ -14,9 +14,11 @@ import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.common.Constant;
 import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import com.zb.kl.model.dto.DataSourceParamDTO;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.LoadService;
 import com.zb.kl.service.TwinServiceRoundRobinService;
+import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -471,6 +473,24 @@ public class GatewayServiceImpl implements GatewayService {
             log.error("engineMethodInvoke->接口调用异常,e={}", e);
             return APIResponse.failure(1, "接口调用异常", e);
         }
+    }
+
+    /**
+     * 初始化数据源服务
+     *
+     * @param request
+     * @return
+     */
+    @Override
+    public APIResponse initDatasourceService(DataSourceParamDTO request) {
+        /**
+         * 添加缓存
+         * key：DIGITAL:SYSTEM:【能力中心code】
+         * hashKey：【数据源id】
+         * hashValue：【数据源参数】,如：{\"connectionParams\": \"{\\\"user\\\":\\\"root\\\",\\\"password\\\":\\\"Jd2019\\\",\\\"address\\\":\\\"jdbc:mysql://192.168.5.163:3306\\\",\\\"database\\\":\\\"kl_dt_builder\\\",\\\"jdbcUrl\\\":\\\"jdbc:mysql://192.168.5.163:3306/kl_dt_builder\\\",\\\"driverClassName\\\":\\\"com.mysql.cj.jdbc.Driver\\\",\\\"validationQuery\\\":\\\"select 1\\\"}\",         \"dbType\": \"MYSQL\",         \"id\": \"39\"       }
+         */
+        IgniteCacheUtil.addHashValue(Const.DIGITAL_SYSTEM+request.getAbilityCode(), request.getId(), JSON.toJSONString(request));
+        return APIResponse.success();
     }
 
 }
