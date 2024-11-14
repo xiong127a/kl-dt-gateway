@@ -5,10 +5,7 @@ import com.zb.kl.service.CommonService;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
@@ -38,8 +35,8 @@ public class CommonController {
         return Response.success(result);
     }
 
-    @ApiOperation(value = "获取所有字段类型",notes = "获取所有字段类型")
-    @GetMapping("/validateStrict")
+    @ApiOperation(value = "校验js脚本语法错误",notes = "校验js脚本语法错误")
+    @PostMapping("/validate")
     public Response<Map<String,Object>> validateStrict(@RequestBody String script){
         try {
             log.info("ValidateStrict[script={}] start...",script);
@@ -52,7 +49,7 @@ public class CommonController {
         }catch (Exception e){
             log.error("ValidateStrict error",e);
 
-            return Response.failure();
+            return Response.failure(e.getMessage());
         }
     }
 }

@@ -42,7 +42,7 @@ public class CommonServiceImpl implements CommonService {
     public Map<String, Object> validateStrict(String script) {
         Map<String, Object> params = new HashMap<>();
         params.put("script",script);
-        APIResponse response = gatewayService.executeResources("ScriptValidate", "validateStrict", params);
+        APIResponse response = gatewayService.executeResources("ScriptValidate", "validate", params);
 
         if (!ResponseCode.SUCCESS.getCode().equals(response.getCode())){
             throw new RuntimeException(response.getMsg());
