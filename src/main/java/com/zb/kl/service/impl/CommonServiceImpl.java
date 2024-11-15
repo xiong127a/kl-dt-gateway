@@ -33,7 +33,14 @@ public class CommonServiceImpl implements CommonService {
     @Override
     public List<String> getAllDataType(Integer type) {
         return Arrays.stream(DataType.values())
-                .filter(dataType -> !Arrays.asList(DataType.ASPECT, DataType.DATASCHEMANAME).contains(dataType))
+                .filter(dataType -> !Arrays.asList(DataType.ASPECT,
+                        DataType.DATASCHEMANAME,
+                        DataType.ENUM,
+                        DataType.ENUM_ARRAY,
+                        DataType.POINT,
+                        DataType.LINESTRING,
+                        DataType.POLYGON,
+                        DataType.GEOMETRY).contains(dataType))
                 .map(DataType::friendlyName)
                 .collect(Collectors.toList());
     }
@@ -41,16 +48,16 @@ public class CommonServiceImpl implements CommonService {
     @Override
     public Map<String, Object> validateStrict(String script) {
         Map<String, Object> params = new HashMap<>();
-        params.put("script",script);
+        params.put("script", script);
         APIResponse response = gatewayService.executeResources("ScriptValidate", "validate", params);
 
-        if (!ResponseCode.SUCCESS.getCode().equals(response.getCode())){
+        if (!ResponseCode.SUCCESS.getCode().equals(response.getCode())) {
             throw new RuntimeException(response.getMsg());
         }
 
         Map<String, Object> result = objectMapper.convertValue(response.getData(), new TypeReference<>() {
         });
 
-        return ((List<Map<String,Object>>)result.get("data")).get(0);
+        return ((List<Map<String, Object>>) result.get("data")).get(0);
     }
 }
