@@ -5,7 +5,7 @@ server:
 
 spring:
   profiles:
-   active : local
+   active : dev
   jackson:
     default-property-inclusion: non_null
   datasource:
@@ -75,11 +75,11 @@ mybatis-plus:
 ok:
   http:
     # 连接的超时时间,单位s
-    connect-timeout: 30
+    connect-timeout: 120
     # 读数据超时时间,单位s
-    read-timeout: 30
+    read-timeout: 120
     # 写数据超时时间,单位s
-    write-timeout: 30
+    write-timeout: 120
     # 连接池中整体的空闲连接的最大数量
     max-idle-connections: 200
     # 连接空闲时间最多为 300 秒
