@@ -14,6 +14,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -29,6 +31,8 @@ public class CommonServiceImpl implements CommonService {
     private final GatewayService gatewayService;
 
     private final ObjectMapper objectMapper;
+
+    private final Pattern pattern = Pattern.compile(".+#(\\d+)#(\\d+).");
 
     @Override
     public List<String> getAllDataType(Integer type) {
@@ -58,6 +62,26 @@ public class CommonServiceImpl implements CommonService {
         Map<String, Object> result = objectMapper.convertValue(response.getData(), new TypeReference<>() {
         });
 
-        return ((List<Map<String, Object>>) result.get("data")).get(0);
+        Map<String, Object> data = ((List<Map<String, Object>>) result.get("data")).get(0);
+
+        Object status = data.get("status");
+        if (!Boolean.parseBoolean(String.valueOf(status))) {
+            //处理message 消息
+            Object messageObj = data.get("message");
+            if (null != messageObj) {
+
+                Matcher matcher = pattern.matcher(messageObj.toString());
+                if (matcher.matches()) {
+                    String line = matcher.group(1);
+                    String offset = matcher.group(2);
+
+                    data.remove("message");
+                    data.put("line", Integer.parseInt(line));
+                    data.put("offset", Integer.parseInt(offset));
+                }
+            }
+        }
+
+        return data;
     }
 }
