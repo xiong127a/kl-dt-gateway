@@ -7,22 +7,13 @@ spring:
       primary: master
       datasource:
         master:
-          url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
-          driver-class-name: com.mysql.cj.jdbc.Driver
-          username: root
-          password: Jd2019
-        slave: # 模拟从库，可根据自己需要修改 # 模拟从库，可根据自己需要修改
-          url: jdbc:mysql://192.168.5.163:3306/kl_dt_models?useUnicode=true&characterEncoding=UTF-8&useSSL=true&allowMultiQueries=true&&serverTimezone=GMT%2b8
-          driver-class-name: com.mysql.cj.jdbc.Driver
-          username: root
-          password: Jd2019
-        igniteBuilder:
-          url: jdbc:ignite:thin://192.168.6.104,192.168.6.87,192.168.6.86/BUILDER
+          url: jdbc:ignite:thin://192.168.6.104/BUILDER
           driver-class-name: org.apache.ignite.IgniteJdbcThinDriver
           username:
           password:
           #懒加载,ignite需要先启动
           lazy: true
+
   redis:
     database: 2
     password: 'zb@123'
@@ -45,12 +36,17 @@ spring:
 #swagger 开关（生产系统请关闭）
 swagger-show: true
 
+api:
+  #DS接口地址
+  dolphin-server: http://192.168.6.104:12345/dolphinscheduler
 # 项目配置
 app:
-  # worker集群IP
-  clusterIPs: 192.168.6.104,192.168.6.87,192.168.6.86
-  # worker集群域名
-  clusterHosts: dt-cluster1,dt-cluster2,dt-cluster3
+  dolphin:
+    #DS的token，永久有效
+    token: 4a707fde9865025b85022c77d594b4e1
+  http:
+    # 执行数字线程
+    dolphin-start-process-url: ${api.dolphin-server}/digitalThread/startProcessInstance
 
 # zk注册中心
 server:

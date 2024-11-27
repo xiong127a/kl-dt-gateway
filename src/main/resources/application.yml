@@ -5,7 +5,7 @@ server:
 
 spring:
   profiles:
-   active : dev
+   active : local
   jackson:
     default-property-inclusion: non_null
   datasource:

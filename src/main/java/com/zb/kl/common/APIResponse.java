@@ -10,6 +10,8 @@ import io.swagger.annotations.ApiModelProperty;
 public class APIResponse<T> {
     @ApiModelProperty("响应码 0: 成功; 1: 失败")
     private Integer code;
+    private Boolean success;
+    private Boolean failed;
     @ApiModelProperty("响应信息")
     private String msg;
     @ApiModelProperty("响应数据")
@@ -58,8 +60,24 @@ public class APIResponse<T> {
         return this.code;
     }
 
+    public void setSuccess(Boolean success) {
+        this.success = success;
+    }
+
+    public void setFailed(Boolean failed) {
+        this.failed = failed;
+    }
+
     public String getMsg() {
         return this.msg;
+    }
+
+    public Boolean getSuccess() {
+        return this.success;
+    }
+
+    public Boolean getFailed() {
+        return this.failed;
     }
 
     public T getData() {

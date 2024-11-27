@@ -56,4 +56,5 @@ public class Const {
      */
     public static final String DATASOURCE = "DATASOURCE:";
 
+    public static final String DOLPHIN_TOKEN = "token";
 }

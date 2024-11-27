@@ -31,13 +31,16 @@ spring:
 #swagger 开关（生产系统请关闭）
 swagger-show: false
 
+api:
+  #DS接口地址
+  dolphin-server: http://192.168.6.104:12345/dolphinscheduler
 # 项目配置
 app:
-  # worker集群IP
-  #gagewayUrl: 192.168.6.104,192.168.6.87,192.168.6.86
-  clusterIPs: 192.168.6.104,192.168.6.87,192.168.6.86
-  # worker集群域名
-  clusterHosts: dt-cluster1,dt-cluster2,dt-cluster3
+  dolphin:
+    token: 4a707fde9865025b85022c77d594b4e1
+  http:
+    # 执行数字线程
+    dolphin-start-process-url: ${api.dolphin-server}/digitalThread/startProcessInstance
 
 # zk注册中心
 server:
