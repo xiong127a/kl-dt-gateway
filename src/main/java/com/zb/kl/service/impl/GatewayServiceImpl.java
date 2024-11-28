@@ -2,6 +2,13 @@ package com.zb.kl.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.ContentType;
+import cn.hutool.http.Header;
+import cn.hutool.http.HttpResponse;
+import cn.hutool.http.HttpUtil;
+import cn.hutool.core.util.CharsetUtil;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -21,9 +28,13 @@ import com.zb.kl.service.TwinServiceRoundRobinService;
 import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
@@ -178,6 +189,11 @@ public class GatewayServiceImpl implements GatewayService {
      */
     @Override
     public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
+        return executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, null, null);
+    }
+
+    @Override
+    public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, String accept, HttpServletResponse response) {
         String resultStr = null;
         try {
             params.put("abilityCode", abilitycode);
@@ -188,6 +204,7 @@ public class GatewayServiceImpl implements GatewayService {
             RequestParamDto requestParamDto = new RequestParamDto();
             requestParamDto.setTwinCode(twincode);
             String serverIP = loadService.getServerIP(requestParamDto);
+//            serverIP = "127.0.0.1";
             if (CharSequenceUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();
@@ -207,6 +224,32 @@ public class GatewayServiceImpl implements GatewayService {
             } else {
                 url = PROTOCOL + serverIP + "/" + method;
             }
+
+            // 以流的形式返回
+            if(StrUtil.isNotEmpty(accept) && response != null){
+                if(MediaType.TEXT_PLAIN_VALUE.equals(accept) || MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(accept) || MediaType.MULTIPART_FORM_DATA_VALUE.equals(accept)){
+                    // 发起 HTTP GET 请求
+                    HttpResponse res = HttpUtil.createPost(url)
+                            .header(Header.ACCEPT, ContentType.TEXT_PLAIN.getValue())
+                            .body(JSONUtil.toJsonStr(params)).charset(CharsetUtil.CHARSET_UTF_8)
+                            .setConnectionTimeout(1000 * 60 * 5).setReadTimeout(1000 * 60 * 5).executeAsync(); // 异步执行请求
+                    // 读取响应流
+                    response.setContentType(accept);
+                    response.setCharacterEncoding("UTF-8");
+                    try (var reader = new BufferedReader(new InputStreamReader(res.bodyStream())); var outputStream = response.getOutputStream()) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            line += "\n";
+                            outputStream.write(line.getBytes());
+                            outputStream.flush();
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    return null;
+                }
+            }
+
             //当前重试次数
             int currentRetry = 0;
             APIResponse apiResponse = new APIResponse();

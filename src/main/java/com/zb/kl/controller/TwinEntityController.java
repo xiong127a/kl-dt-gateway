@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
+import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.util.FileUtil;
@@ -224,5 +225,14 @@ public class TwinEntityController {
         return result;
     }
 
-
+    @ApiOperation(value = "保存实体别名",notes = "保存实体别名")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "entityAlias", value = "别名列表", dataType = "json", required = true)
+    })
+    @PostMapping(value = "/saveEntityAlias")
+    public Object saveEntityAlias(@RequestBody EntityAlias entityAlias) throws JsonProcessingException {
+        Object result = entityService.saveEntityAlias(entityAlias);
+        log.info("Twin entity saveEntityAlias result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
 }

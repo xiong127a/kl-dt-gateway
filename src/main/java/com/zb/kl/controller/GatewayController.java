@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletResponse;
 import java.util.Map;
 
 @Slf4j
@@ -45,8 +46,8 @@ public class GatewayController {
     @PostMapping("/{abilitycode}/twin/{twincode}/entity/{entitycode}/service/{servicecode}")
     public APIResponse executeTwinBody(@PathVariable("abilitycode") String abilitycode, @PathVariable("twincode") String twincode,
                                        @PathVariable("entitycode") String entitycode, @PathVariable("servicecode") String servicecode,
-                                       @RequestBody Map<String, Object> params) {
-        return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params);
+                                       @RequestBody Map<String, Object> params, @RequestHeader("Accept") String accept, HttpServletResponse response) {
+        return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, accept, response);
     }
 
     /**

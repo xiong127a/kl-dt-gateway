@@ -1,6 +1,8 @@
 package com.zb.kl.service;
 
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
+import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.io.File;
 import java.util.List;
@@ -37,4 +39,6 @@ public interface TwinEntityService {
     Object getEntityByTwinCodes(String twinCodes, Integer entityType);
 
     Object getAbilityAllEntity(String abilityCode);
+
+    Object saveEntityAlias(@RequestBody EntityAlias entityAlias);
 }

@@ -5,6 +5,7 @@ import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.model.dto.DataSourceParamDTO;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.Map;
 
 /**
@@ -27,6 +28,8 @@ public interface GatewayService {
     APIResponse initTwinServiceByTwinCode(RequestParamDto requestParamDto);
 
     APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
+
+    APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, String accept, HttpServletResponse response);
 
     /**
      * 调用数字系统服务
