@@ -46,8 +46,8 @@ public class GatewayController {
     @PostMapping("/{abilitycode}/twin/{twincode}/entity/{entitycode}/service/{servicecode}")
     public APIResponse executeTwinBody(@PathVariable("abilitycode") String abilitycode, @PathVariable("twincode") String twincode,
                                        @PathVariable("entitycode") String entitycode, @PathVariable("servicecode") String servicecode,
-                                       @RequestBody Map<String, Object> params, @RequestHeader("Accept") String accept, HttpServletResponse response) {
-        return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, accept, response);
+                                       @RequestBody Map<String, Object> params, HttpServletResponse response) {
+        return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, response);
     }
 
     /**

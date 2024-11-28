@@ -29,7 +29,7 @@ public interface GatewayService {
 
     APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
 
-    APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, String accept, HttpServletResponse response);
+    APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, HttpServletResponse response);
 
     /**
      * 调用数字系统服务

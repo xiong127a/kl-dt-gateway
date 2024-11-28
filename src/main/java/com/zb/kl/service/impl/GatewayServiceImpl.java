@@ -189,11 +189,11 @@ public class GatewayServiceImpl implements GatewayService {
      */
     @Override
     public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
-        return executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, null, null);
+        return executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, null);
     }
 
     @Override
-    public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, String accept, HttpServletResponse response) {
+    public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, HttpServletResponse response) {
         String resultStr = null;
         try {
             params.put("abilityCode", abilitycode);
@@ -226,15 +226,16 @@ public class GatewayServiceImpl implements GatewayService {
             }
 
             // 以流的形式返回
-            if(StrUtil.isNotEmpty(accept) && response != null){
-                if(MediaType.TEXT_PLAIN_VALUE.equals(accept) || MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(accept) || MediaType.MULTIPART_FORM_DATA_VALUE.equals(accept)){
+            if(response != null){
+                String contentType = response.getContentType();
+                if(MediaType.TEXT_PLAIN_VALUE.equals(contentType) || MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(contentType) || MediaType.MULTIPART_FORM_DATA_VALUE.equals(contentType)){
                     // 发起 HTTP GET 请求
                     HttpResponse res = HttpUtil.createPost(url)
                             .header(Header.ACCEPT, ContentType.TEXT_PLAIN.getValue())
                             .body(JSONUtil.toJsonStr(params)).charset(CharsetUtil.CHARSET_UTF_8)
                             .setConnectionTimeout(1000 * 60 * 5).setReadTimeout(1000 * 60 * 5).executeAsync(); // 异步执行请求
                     // 读取响应流
-                    response.setContentType(accept);
+                    response.setContentType(contentType);
                     response.setCharacterEncoding("UTF-8");
                     try (var reader = new BufferedReader(new InputStreamReader(res.bodyStream())); var outputStream = response.getOutputStream()) {
                         String line;
