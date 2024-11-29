@@ -38,6 +38,8 @@ public class NodeView implements Serializable {
         @Serial
         private static final long serialVersionUID = 8067409117382853370L;
 
+        private String entityId;
+
         private String entityCode;
 
         private String entityName;

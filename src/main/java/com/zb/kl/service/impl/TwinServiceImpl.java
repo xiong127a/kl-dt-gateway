@@ -170,6 +170,7 @@ public class TwinServiceImpl implements TwinService {
 //                            continue;
 //                        }
                         children.add(NodeView.EntityNode.builder()
+                                .entityId(Convert.toStr(relationEntityMap.get("entityId"), ""))
                                 .relationCode(Convert.toStr(relationEntityMap.get("relationCode")))
                                 .relationName(Convert.toStr(relationEntityMap.get("relationName")))
                                 .entityCode(relationEntity.get("relationEntityCode"))
