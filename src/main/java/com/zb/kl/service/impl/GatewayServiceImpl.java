@@ -288,6 +288,8 @@ public class GatewayServiceImpl implements GatewayService {
                     if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
                         JSONObject twinResultDataObj = twinResultJsonObj.getJSONObject("data");
                         return APIResponse.success(twinResultDataObj);
+                    }else{
+                        return APIResponse.failure(-1, "引擎执行失败,结果：" + twinResultJsonObj);
                     }
                 }
             } catch (Exception e) {
