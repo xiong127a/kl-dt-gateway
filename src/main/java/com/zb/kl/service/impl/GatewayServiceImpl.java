@@ -286,10 +286,15 @@ public class GatewayServiceImpl implements GatewayService {
                      */
                     //判断执行引擎执行结果状态是否成功
                     if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
-                        JSONObject twinResultDataObj = twinResultJsonObj.getJSONObject("data");
-                        return APIResponse.success(twinResultDataObj);
+                        JSONObject data = twinResultJsonObj.getJSONObject("data");
+                        //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
+                        return APIResponse.success(data);
                     }else{
-                        return APIResponse.failure(-1, "引擎执行失败,结果：" + twinResultJsonObj);
+                        Integer code = twinResultJsonObj.getInteger("code");
+                        String message = twinResultJsonObj.getString("message");
+                        JSONObject data = twinResultJsonObj.getJSONObject("data");
+                        //失败时返回：
+                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
                     }
                 }
             } catch (Exception e) {
