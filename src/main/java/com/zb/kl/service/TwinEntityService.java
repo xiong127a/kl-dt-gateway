@@ -41,4 +41,6 @@ public interface TwinEntityService {
     Object getAbilityAllEntity(String abilityCode);
 
     Object saveEntityAlias(@RequestBody EntityAlias entityAlias);
+
+    Object getEntityByOrganization(String abilityCode, String organizationId);
 }

@@ -235,4 +235,16 @@ public class TwinEntityController {
         log.info("Twin entity saveEntityAlias result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
+
+    @ApiOperation(value = "获取组织节点下所有元素数据（包括了当前节点下所有子节点）",notes = "获取组织节点下所有元素数据（包括了当前节点下所有子节点）")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "organizationId", value = "组织id", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/getEntityByOrganization")
+    public Object getEntityByOrganization(String abilityCode, String organizationId) throws JsonProcessingException {
+        Object result = entityService.getEntityByOrganization(abilityCode, organizationId);
+        log.info("Twin entity getEntityByOrganization result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
 }

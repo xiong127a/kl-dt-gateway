@@ -245,4 +245,17 @@ public class TwinEntityServiceImpl implements TwinEntityService {
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
     }
+
+    @Override
+    public Object getEntityByOrganization(String abilityCode, String organizationId) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByOrganization?abilityCode="+abilityCode+"&organizationId="+organizationId;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
 }
