@@ -39,8 +39,6 @@ public class CommonServiceImpl implements CommonService {
         return Arrays.stream(DataType.values())
                 .filter(dataType -> !Arrays.asList(DataType.ASPECT,
                         DataType.DATASCHEMANAME,
-                        DataType.ENUM,
-                        DataType.ENUM_ARRAY,
                         DataType.POINT,
                         DataType.LINESTRING,
                         DataType.POLYGON,
