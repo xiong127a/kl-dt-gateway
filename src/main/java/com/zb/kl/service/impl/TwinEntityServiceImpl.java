@@ -247,9 +247,9 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     }
 
     @Override
-    public Object getEntityByOrganization(String abilityCode, String organizationId) {
+    public Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize) {
         String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByOrganization?abilityCode="+abilityCode+"&organizationId="+organizationId;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByOrganization?abilityCode="+abilityCode+"&organizationId="+organizationId+"&pageNo="+pageNo+"&pageSize="+pageSize;
 
         try {
             return HttpUtil.get(url);
