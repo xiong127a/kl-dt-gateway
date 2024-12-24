@@ -1,6 +1,8 @@
 package com.zb.kl.service;
 
 import com.alibaba.fastjson.JSON;
+import com.zb.kl.kldtcommons.common.Constant;
+import com.zb.kl.util.IgniteCacheUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.curator.framework.CuratorFramework;
 import org.apache.curator.x.discovery.ServiceDiscovery;
@@ -12,7 +14,9 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * 服务发现 （Springboot 启动成功后 监听服务注册）
@@ -56,6 +60,7 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
             if(engineIpSet.size() > 0) {
                 //["192.168.6.86","192.168.6.104","192.168.6.87"]
                 log.info("注册的执行引擎服务IP地址engineIpSet={}", JSON.toJSON(engineIpSet));
+                IgniteCacheUtil.addSet(Constant.ALIVE_ENGINE_NODE_IP,engineIpSet);
             }
         }
 

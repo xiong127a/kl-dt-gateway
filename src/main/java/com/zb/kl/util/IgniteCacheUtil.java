@@ -71,6 +71,10 @@ public class IgniteCacheUtil {
      */
     private static IgniteCache<String, Set> setCache;
 
+    public static <V> void addSet(String key, Set<V> value) {
+        setCache.put(key, value);
+    }
+
     public static <V> void addSetValue(String key, V value) {
         Set<V> set = setCache.getAndPutIfAbsent(key, Sets.newHashSet());
 
