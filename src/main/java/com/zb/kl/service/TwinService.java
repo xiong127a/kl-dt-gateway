@@ -12,17 +12,19 @@ import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
  * @description
  **/
 public interface TwinService {
-    APIResponse getAllValues(EntityServiceExecuteDto serviceExecuteDto);
+    APIResponse<Object> getAllValues(EntityServiceExecuteDto serviceExecuteDto);
 
-    APIResponse getRelationEntityCode(EntityServiceExecuteDto serviceExecuteDto);
+    APIResponse<Object> getRelationEntityCode(EntityServiceExecuteDto serviceExecuteDto);
 
-    APIResponse setPropertyValues(EntitySetPropertyValuesDto serviceExecuteDto);
+    APIResponse<Object> setPropertyValues(EntitySetPropertyValuesDto serviceExecuteDto);
 
-    APIResponse setRelationEntityCode(EntitySetRelationDto serviceExecuteDto);
+    APIResponse<Object> setRelationEntityCode(EntitySetRelationDto serviceExecuteDto);
 
-    APIResponse removeRelationEntityCode(EntityRelationDto serviceExecuteDto);
+    APIResponse<Object> removeRelationEntityCode(EntityRelationDto serviceExecuteDto);
 
-    APIResponse getAspectPropertiesValueHis(TSDBSingleAspectQueryDto tsdbSingleAspectQueryDto);
+    APIResponse<Object> getAspectPropertiesValueHis(TSDBSingleAspectQueryDto tsdbSingleAspectQueryDto);
 
-    APIResponse getPropertiesValueHis(TSDBCommonQueryDto tsdbCommonQueryDto);
+    APIResponse<Object> getPropertiesValueHis(TSDBCommonQueryDto tsdbCommonQueryDto);
+
+    APIResponse<Object> getAspectValues(EntitySetPropertyValuesDto serviceExecuteDto);
 }

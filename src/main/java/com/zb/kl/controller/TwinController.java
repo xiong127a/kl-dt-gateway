@@ -35,22 +35,34 @@ public class TwinController {
     //**************************************************属性值相关====START***************************************************//
     @ApiOperation(value = "实体属性批量赋值", notes = "实体属性批量赋值")
     @PostMapping("/setPropertyValues")
-    public APIResponse setPropertyValues(@RequestBody EntitySetPropertyValuesDto serviceExecuteDto) {
+    public APIResponse<Object> setPropertyValues(@RequestBody EntitySetPropertyValuesDto serviceExecuteDto) {
         log.info("Twin execute method setPropertyValues [RequestBody={}] start...", serviceExecuteDto);
 
-        APIResponse response = twinService.setPropertyValues(serviceExecuteDto);
+        APIResponse<Object> response = twinService.setPropertyValues(serviceExecuteDto);
 
         log.info("Twin execute method setPropertyValues [Response={}] completed.", response);
 
         return response;
     }
 
+    @ApiOperation(value = "获取实体某个面所有字段值", notes = "获取实体某个面所有字段值")
+    @PostMapping("/getAspectValues")
+    public APIResponse<Object> getAspectValues(@RequestBody EntitySetPropertyValuesDto serviceExecuteDto) {
+        log.info("Twin execute method getAspectValues [RequestBody={}] start...", serviceExecuteDto);
+
+        APIResponse<Object> response = twinService.getAspectValues(serviceExecuteDto);
+
+        log.info("Twin execute method getAspectValues [Response={}] completed.", response);
+
+        return response;
+    }
+
     @ApiOperation(value = "获取实体所有属性值", notes = "获取实体所有属性值")
     @PostMapping("/getAllValues")
-    public APIResponse getAllValues(@RequestBody EntityServiceExecuteDto serviceExecuteDto) {
+    public APIResponse<Object> getAllValues(@RequestBody EntityServiceExecuteDto serviceExecuteDto) {
         log.info("Twin execute method getAllValues [RequestBody={}] start...", serviceExecuteDto);
 
-        APIResponse response = twinService.getAllValues(serviceExecuteDto);
+        APIResponse<Object> response = twinService.getAllValues(serviceExecuteDto);
 
         log.info("Twin execute method getAllValues [Response={}] completed.", response);
 
@@ -59,10 +71,10 @@ public class TwinController {
 
     @ApiOperation(value = "获取孪生体某个属性上,数字模型某些字段某个时间段内的历史值", notes = "获取孪生体某个属性上,数字模型某些字段某个时间段内的历史值")
     @PostMapping("/getAspectPropertiesValueHis")
-    public APIResponse getAspectPropertiesValueHis(@RequestBody TSDBSingleAspectQueryDto tsdbSingleAspectQueryDto) {
+    public APIResponse<Object> getAspectPropertiesValueHis(@RequestBody TSDBSingleAspectQueryDto tsdbSingleAspectQueryDto) {
         log.info("Twin execute method getAspectPropertiesValueHis [RequestBody={}] start...", tsdbSingleAspectQueryDto);
 
-        APIResponse response = twinService.getAspectPropertiesValueHis(tsdbSingleAspectQueryDto);
+        APIResponse<Object> response = twinService.getAspectPropertiesValueHis(tsdbSingleAspectQueryDto);
 
         log.info("Twin execute method getAspectPropertiesValueHis [Response={}] completed.", response);
 
@@ -76,10 +88,10 @@ public class TwinController {
      */
     @ApiOperation(value = "获取孪生体所有属性,关联的数字模型所有字段某个时间段内的历史值", notes = "获取孪生体所有属性,关联的数字模型所有字段某个时间段内的历史值")
     @PostMapping("/getPropertiesValueHis")
-    public APIResponse getPropertiesValueHis(@RequestBody TSDBCommonQueryDto tsdbCommonQueryDto) {
+    public APIResponse<Object> getPropertiesValueHis(@RequestBody TSDBCommonQueryDto tsdbCommonQueryDto) {
         log.info("Twin execute method getPropertiesValueHis [RequestBody={}] start...", tsdbCommonQueryDto);
 
-        APIResponse response = twinService.getPropertiesValueHis(tsdbCommonQueryDto);
+        APIResponse<Object> response = twinService.getPropertiesValueHis(tsdbCommonQueryDto);
 
         log.info("Twin execute method getPropertiesValueHis [Response={}] completed.", response);
 
@@ -90,10 +102,10 @@ public class TwinController {
     //**************************************************关系相关====START***************************************************//
     @ApiOperation(value = "获取实体所有关联实体信息", notes = "获取实体所有关联实体信息")
     @PostMapping("/getRelationEntityCode")
-    public APIResponse getRelationEntityCode(@RequestBody EntityServiceExecuteDto serviceExecuteDto) {
+    public APIResponse<Object> getRelationEntityCode(@RequestBody EntityServiceExecuteDto serviceExecuteDto) {
         log.info("Twin execute method getRelationEntityCode [RequestBody={}] start...", serviceExecuteDto);
 
-        APIResponse response = twinService.getRelationEntityCode(serviceExecuteDto);
+        APIResponse<Object> response = twinService.getRelationEntityCode(serviceExecuteDto);
 
         log.info("Twin execute method getRelationEntityCode [Response={}] completed.", response);
 
@@ -102,10 +114,10 @@ public class TwinController {
 
     @ApiOperation(value = "给当前实体设置关联实体", notes = "给当前实体设置关联实体")
     @PostMapping("/setRelationEntityCode")
-    public APIResponse setRelationEntityCode(@RequestBody EntitySetRelationDto serviceExecuteDto) {
+    public APIResponse<Object> setRelationEntityCode(@RequestBody EntitySetRelationDto serviceExecuteDto) {
         log.info("Twin execute method setRelationEntityCode [RequestBody={}] start...", serviceExecuteDto);
 
-        APIResponse response = twinService.setRelationEntityCode(serviceExecuteDto);
+        APIResponse<Object> response = twinService.setRelationEntityCode(serviceExecuteDto);
 
         log.info("Twin execute method setRelationEntityCode [Response={}] completed.", response);
 
@@ -114,10 +126,10 @@ public class TwinController {
 
     @ApiOperation(value = "根据关系编码删除实体关系", notes = "根据关系编码删除实体关系")
     @PostMapping("/removeRelationEntityCode")
-    public APIResponse removeRelationEntityCode(@RequestBody EntityRelationDto serviceExecuteDto) {
+    public APIResponse<Object> removeRelationEntityCode(@RequestBody EntityRelationDto serviceExecuteDto) {
         log.info("Twin execute method removeRelationEntityCode [RequestBody={}] start...", serviceExecuteDto);
 
-        APIResponse response = twinService.removeRelationEntityCode(serviceExecuteDto);
+        APIResponse<Object> response = twinService.removeRelationEntityCode(serviceExecuteDto);
 
         log.info("Twin execute method removeRelationEntityCode [Response={}] completed.", response);
 
