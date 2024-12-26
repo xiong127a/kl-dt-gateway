@@ -8,6 +8,7 @@ import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBCommonQueryDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
 import com.zb.kl.service.TwinService;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RestController
 @RequestMapping("/twin")
+@Api(tags = "实体属性、关系操作")
 public class TwinController {
     private final TwinService twinService;
 
