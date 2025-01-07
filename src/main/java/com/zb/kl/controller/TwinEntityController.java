@@ -1,13 +1,13 @@
 package com.zb.kl.controller;
 
 import cn.hutool.core.collection.CollUtil;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
+import com.zb.kl.model.entity.EntityStartMix;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.util.FileUtil;
 import io.swagger.annotations.ApiImplicitParam;
@@ -248,5 +248,15 @@ public class TwinEntityController {
         Object result = entityService.getEntityByOrganization(abilityCode, organizationId, pageNo, pageSize);
         log.info("Twin entity getEntityByOrganization result [{}]", objectMapper.writeValueAsString(result));
         return result;
+    }
+
+    @ApiOperation(value = "组织待融合实体", notes = "查询孪生体实体列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "primaryEntityCode", value = "主实体编码", required = true),
+            @ApiImplicitParam(name = "secondaryEntityCode", value = "副实体编码", required = true)
+    })
+    @GetMapping(value = "/buildWaitMixEntity")
+    public Response<EntityStartMix> buildWaitMixEntity(String primaryEntityCode, String secondaryEntityCode) {
+        return null;
     }
 }

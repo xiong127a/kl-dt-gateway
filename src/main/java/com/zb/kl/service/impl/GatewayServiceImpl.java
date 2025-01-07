@@ -2,12 +2,11 @@ package com.zb.kl.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.CharsetUtil;
 import cn.hutool.http.ContentType;
 import cn.hutool.http.Header;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
-import cn.hutool.core.util.CharsetUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -226,9 +225,9 @@ public class GatewayServiceImpl implements GatewayService {
             }
 
             // 以流的形式返回
-            if(response != null){
+            if (response != null) {
                 String contentType = response.getContentType();
-                if(MediaType.TEXT_PLAIN_VALUE.equals(contentType) || MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(contentType) || MediaType.MULTIPART_FORM_DATA_VALUE.equals(contentType)){
+                if (MediaType.TEXT_PLAIN_VALUE.equals(contentType) || MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(contentType) || MediaType.MULTIPART_FORM_DATA_VALUE.equals(contentType)) {
                     // 发起 HTTP GET 请求
                     HttpResponse res = HttpUtil.createPost(url)
                             .header(Header.ACCEPT, ContentType.TEXT_PLAIN.getValue())
@@ -289,12 +288,13 @@ public class GatewayServiceImpl implements GatewayService {
                         JSONObject data = twinResultJsonObj.getJSONObject("data");
                         //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
                         return APIResponse.success(data);
-                    }else{
+                    } else {
                         Integer code = twinResultJsonObj.getInteger("code");
                         String message = twinResultJsonObj.getString("message");
                         JSONObject data = twinResultJsonObj.getJSONObject("data");
                         //失败时返回：
-                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
+//                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
+                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, "引擎执行失败,结果：" + message);
                     }
                 }
             } catch (Exception e) {
@@ -325,7 +325,7 @@ public class GatewayServiceImpl implements GatewayService {
             String url = PROTOCOL + serverIP + ":7667/kunlun/dt/api/datasource/" + datasourceInstanceId + "/Services/" + serviceCode;
             //调用方法入参
             Map requestParams = new HashMap();
-            if(CollUtil.isNotEmpty(params)){
+            if (CollUtil.isNotEmpty(params)) {
                 requestParams.putAll(params);
             }
             String engineParams = JSON.toJSONString(requestParams);
@@ -436,12 +436,12 @@ public class GatewayServiceImpl implements GatewayService {
                     //判断执行引擎执行结果状态是否成功
                     if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
                         JSONObject twinResultDataObj = twinResultJsonObj.getJSONObject("data");
-                        if(Constant.addOrganizationEntity.equals(servicecode) || Constant.updateOrganizationEntity.equals(servicecode)){
-                            if(twinResultDataObj != null && twinResultDataObj.containsKey("data")){
+                        if (Constant.addOrganizationEntity.equals(servicecode) || Constant.updateOrganizationEntity.equals(servicecode)) {
+                            if (twinResultDataObj != null && twinResultDataObj.containsKey("data")) {
                                 JSONArray dataArray = twinResultDataObj.getJSONArray("data");
-                                if(dataArray != null && !dataArray.isEmpty()){
+                                if (dataArray != null && !dataArray.isEmpty()) {
                                     JSONObject dataObj = dataArray.getJSONObject(0);
-                                    if(!dataObj.getBoolean("status")){
+                                    if (!dataObj.getBoolean("status")) {
                                         return APIResponse.failure(-1, dataObj.getString("message"));
                                     }
                                 }
@@ -544,7 +544,7 @@ public class GatewayServiceImpl implements GatewayService {
         dataSourceParam.put("id", request.getId());
         dataSourceParam.put("dbType", request.getDbType());
         dataSourceParam.put("connectionParams", request.getConnectionParams());
-        IgniteCacheUtil.addHashValue(Const.DIGITAL_SYSTEM+request.getAbilityCode(), request.getId(), dataSourceParam.toString());
+        IgniteCacheUtil.addHashValue(Const.DIGITAL_SYSTEM + request.getAbilityCode(), request.getId(), dataSourceParam.toString());
         return APIResponse.success();
     }
 
@@ -556,7 +556,7 @@ public class GatewayServiceImpl implements GatewayService {
      */
     @Override
     public APIResponse destroyDatasourceService(DataSourceParamDTO request) {
-        IgniteCacheUtil.hashDel(Const.DIGITAL_SYSTEM+request.getAbilityCode(), request.getId());
+        IgniteCacheUtil.hashDel(Const.DIGITAL_SYSTEM + request.getAbilityCode(), request.getId());
         return APIResponse.success();
     }
 
