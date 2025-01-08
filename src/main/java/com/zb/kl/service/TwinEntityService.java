@@ -43,4 +43,6 @@ public interface TwinEntityService {
     Object saveEntityAlias(@RequestBody EntityAlias entityAlias);
 
     Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize);
+
+    Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName);
 }

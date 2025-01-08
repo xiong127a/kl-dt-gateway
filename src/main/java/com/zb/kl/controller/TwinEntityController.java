@@ -7,7 +7,6 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
-import com.zb.kl.model.entity.EntityStartMix;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.util.FileUtil;
 import io.swagger.annotations.ApiImplicitParam;
@@ -225,6 +224,18 @@ public class TwinEntityController {
         return result;
     }
 
+    @ApiOperation(value = "获取领域下除去当前、关联后的所有元素实体", notes = "获取领域下除去当前、关联后的所有元素实体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "currentTwinCode", value = "当前孪生体code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "currentEntityCode", value = "当前实体code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityName", value = "查询实体名称，模糊搜索", dataType = "String")
+    })
+    @GetMapping(value = "/queryOtherEntities")
+    public Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName) {
+        return entityService.queryOtherEntities(abilityCode, currentTwinCode, currentEntityCode, entityName);
+    }
+
     @ApiOperation(value = "保存实体别名",notes = "保存实体别名")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "entityAlias", value = "别名列表", dataType = "json", required = true)
@@ -250,13 +261,4 @@ public class TwinEntityController {
         return result;
     }
 
-    @ApiOperation(value = "组织待融合实体", notes = "查询孪生体实体列表")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "primaryEntityCode", value = "主实体编码", required = true),
-            @ApiImplicitParam(name = "secondaryEntityCode", value = "副实体编码", required = true)
-    })
-    @GetMapping(value = "/buildWaitMixEntity")
-    public Response<EntityStartMix> buildWaitMixEntity(String primaryEntityCode, String secondaryEntityCode) {
-        return null;
-    }
 }

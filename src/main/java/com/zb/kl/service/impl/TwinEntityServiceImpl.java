@@ -258,4 +258,25 @@ public class TwinEntityServiceImpl implements TwinEntityService {
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
     }
+
+    @Override
+    public Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = String.format("http://%s:7667/kunlun/instanceTwin/queryOtherEntities?abilityCode=%s&currentTwinCode=%s&currentEntityCode=%s",
+                engineIp, abilityCode, currentTwinCode, currentEntityCode);
+
+        if (null != entityName && !entityName.isEmpty()){
+            url += "&entityName=" + URLEncoder.encode(entityName, StandardCharsets.UTF_8);
+        }
+
+        try {
+            String responseStr = HttpUtil.get(url);
+
+            return objectMapper.<Map<String, Object>>readValue(responseStr, new TypeReference<>() {
+            });
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
 }
