@@ -44,6 +44,8 @@ public interface TwinEntityService {
 
     Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize);
 
+    Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName);
+
     Object manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String relationCode, String relationName);
 
     Object updateManageCenterEntity(String abilityCode, String entityId, Integer entityType, String organizationIds, String alias);

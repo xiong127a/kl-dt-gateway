@@ -42,7 +42,10 @@ public class CommonServiceImpl implements CommonService {
                         DataType.POINT,
                         DataType.LINESTRING,
                         DataType.POLYGON,
-                        DataType.GEOMETRY).contains(dataType))
+                        DataType.GEOMETRY,
+                        DataType.ENUM,
+                        DataType.ENUM_ARRAY
+                ).contains(dataType))
                 .map(DataType::friendlyName)
                 .collect(Collectors.toList());
     }

@@ -225,6 +225,18 @@ public class TwinEntityController {
         return result;
     }
 
+    @ApiOperation(value = "获取领域下除去当前、关联后的所有元素实体", notes = "获取领域下除去当前、关联后的所有元素实体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "currentTwinCode", value = "当前孪生体code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "currentEntityCode", value = "当前实体code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityName", value = "查询实体名称，模糊搜索", dataType = "String")
+    })
+    @GetMapping(value = "/queryOtherEntities")
+    public Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName) {
+        return entityService.queryOtherEntities(abilityCode, currentTwinCode, currentEntityCode, entityName);
+    }
+
     @ApiOperation(value = "保存实体别名",notes = "保存实体别名")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "entityAlias", value = "别名列表", dataType = "json", required = true)
