@@ -258,4 +258,43 @@ public class TwinEntityServiceImpl implements TwinEntityService {
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
     }
+
+    @Override
+    public Object manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String relationCode, String relationName) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/manageCenterAddEntity?abilityCode="+abilityCode+"&organizationIds="+organizationIds+"&entityIds="+entityIds+"&entityType="+entityType+"&relationCode="+relationCode+"&relationName="+relationName;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object updateManageCenterEntity(String abilityCode, String entityId, Integer entityType, String organizationIds, String alias) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/updateManageCenterEntity?abilityCode="+abilityCode+"&entityId="+entityId+"&entityType="+entityType+"&organizationIds="+organizationIds+"&alias="+alias;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object removeManageCenterEntity(String abilityCode, String entityId) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/removeManageCenterEntity?abilityCode="+abilityCode+"&entityId="+entityId;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
 }

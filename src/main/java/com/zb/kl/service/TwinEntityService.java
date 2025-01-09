@@ -43,4 +43,10 @@ public interface TwinEntityService {
     Object saveEntityAlias(@RequestBody EntityAlias entityAlias);
 
     Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize);
+
+    Object manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String relationCode, String relationName);
+
+    Object updateManageCenterEntity(String abilityCode, String entityId, Integer entityType, String organizationIds, String alias);
+
+    Object removeManageCenterEntity(String abilityCode, String entityId);
 }
