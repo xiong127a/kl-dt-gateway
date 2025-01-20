@@ -117,11 +117,11 @@ public class TwinEntityController {
         }
     }
 
-    @ApiOperation(value = "上传图片",notes = "上传图片")
+    @ApiOperation(value = "上传图片", notes = "上传图片")
     @PostMapping("/upload/{id}")
     public Object filesUpload(@PathVariable("id") String id,
-                                           @RequestBody MultipartFile multipartFile) throws Exception {
-        if(multipartFile == null || multipartFile.isEmpty() || StringUtils.isEmpty(id)){
+                              @RequestBody MultipartFile multipartFile) throws Exception {
+        if (multipartFile == null || multipartFile.isEmpty() || StringUtils.isEmpty(id)) {
             return APIResponse.failure(7, "filesUpload 参数为null");
         }
         String fileName = multipartFile.getOriginalFilename();
@@ -129,14 +129,14 @@ public class TwinEntityController {
         return entityService.filesUpload(id, fileName, file);
     }
 
-    @ApiOperation(value = "上级组织",notes = "根据领域code和孪生体code获取实体")
+    @ApiOperation(value = "上级组织", notes = "根据领域code和孪生体code获取实体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "twinCode", value = "孪生体code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "领域code", dataType = "String", required = true),
     })
     @GetMapping(value = "/getTwinEntityVoList")
-    public Object getTwinEntityVoList(@RequestParam("twinCode")String twinCode, @RequestParam("abilityCode")String abilityCode) throws JsonProcessingException {
-        if(StringUtils.isEmpty(abilityCode) || StringUtils.isEmpty(twinCode)){
+    public Object getTwinEntityVoList(@RequestParam("twinCode") String twinCode, @RequestParam("abilityCode") String abilityCode) throws JsonProcessingException {
+        if (StringUtils.isEmpty(abilityCode) || StringUtils.isEmpty(twinCode)) {
             return APIResponse.failure(7, "getTwinEntityVoList 参数为null");
         }
         Object result = entityService.getTwinEntityVoList(twinCode, abilityCode);
@@ -144,14 +144,14 @@ public class TwinEntityController {
         return result;
     }
 
-    @ApiOperation(value = "组织树",notes = "根据领域code和孪生体code获取实体")
+    @ApiOperation(value = "组织树", notes = "根据领域code和孪生体code获取实体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "领域code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "queryParam", value = "查询参数", dataType = "String"),
     })
     @GetMapping(value = "/organizationTree")
     public Object organizationTree(String abilityCode, String queryParam) throws JsonProcessingException {
-        if(StringUtils.isEmpty(abilityCode)){
+        if (StringUtils.isEmpty(abilityCode)) {
             return Response.failure(7, "organizationTree 参数为null");
         }
         Object result = entityService.organizationTree(abilityCode, queryParam);
@@ -159,7 +159,7 @@ public class TwinEntityController {
         return result;
     }
 
-    @ApiOperation(value = "组织删除",notes = "根据组织id删除组织")
+    @ApiOperation(value = "组织删除", notes = "根据组织id删除组织")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "领域code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "id", value = "组织id", dataType = "String", required = true),
@@ -171,7 +171,7 @@ public class TwinEntityController {
         return result;
     }
 
-    @ApiOperation(value = "实体详情",notes = "实体详情")
+    @ApiOperation(value = "实体详情", notes = "实体详情")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "id", value = "实体id", dataType = "String", required = true)
     })
@@ -182,7 +182,7 @@ public class TwinEntityController {
         return result;
     }
 
-    @ApiOperation(value = "所属孪生体",notes = "获取元素实体下的所有孪生体")
+    @ApiOperation(value = "所属孪生体", notes = "获取元素实体下的所有孪生体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "entityType", value = "实体类型", dataType = "Integer", required = true)
     })
@@ -193,16 +193,16 @@ public class TwinEntityController {
         return result;
     }
 
-    @ApiOperation(value = "实体数量",notes = "根据能力code查询实体数量")
+    @ApiOperation(value = "实体数量", notes = "根据能力code查询实体数量")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true)
     })
     @GetMapping(value = "/countEntityByAbilityCode")
-    public Object countEntityByAbilityCode(String abilityCode){
+    public Object countEntityByAbilityCode(String abilityCode) {
         return entityService.countEntityByAbilityCode(abilityCode);
     }
 
-    @ApiOperation(value = "根据孪生体code获取对应的实体",notes = "根据孪生体code获取对应的实体")
+    @ApiOperation(value = "根据孪生体code获取对应的实体", notes = "根据孪生体code获取对应的实体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "twinCodes", value = "孪生体code列表", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "entityType", value = "实体类型", dataType = "String", required = true)
@@ -214,7 +214,7 @@ public class TwinEntityController {
         return result;
     }
 
-    @ApiOperation(value = "获取领域下的所有实体",notes = "包括组织实体和元素实体")
+    @ApiOperation(value = "获取领域下的所有实体", notes = "包括组织实体和元素实体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true)
     })
@@ -234,10 +234,13 @@ public class TwinEntityController {
     })
     @GetMapping(value = "/queryOtherEntities")
     public Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName) {
+        log.info("Twin entity queryOtherEntities start ... [abilityCode={}] [currentTwinCode={}] [currentEntityCode={}] [entityName={}]",
+                abilityCode, currentTwinCode, currentEntityCode, entityName);
+
         return entityService.queryOtherEntities(abilityCode, currentTwinCode, currentEntityCode, entityName);
     }
 
-    @ApiOperation(value = "保存实体别名",notes = "保存实体别名")
+    @ApiOperation(value = "保存实体别名", notes = "保存实体别名")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "entityAlias", value = "别名列表", dataType = "json", required = true)
     })
@@ -248,7 +251,7 @@ public class TwinEntityController {
         return result;
     }
 
-    @ApiOperation(value = "获取组织节点下所有元素数据（包括了当前节点下所有子节点）",notes = "获取组织节点下所有元素数据（包括了当前节点下所有子节点）")
+    @ApiOperation(value = "获取组织节点下所有元素数据（包括了当前节点下所有子节点）", notes = "获取组织节点下所有元素数据（包括了当前节点下所有子节点）")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "organizationId", value = "组织id", dataType = "String", required = true),
