@@ -246,6 +246,25 @@
     <!-- 分离打包 -->
     <build>
         <finalName>${project.name}</finalName>
+        <resources>
+          <resource>
+            <directory>src/main/resources</directory>
+            <filtering>false</filtering>
+            <includes>
+              <include>config/**</include>
+              <include>mapper/**</include>
+              <include>static/**</include>
+              <include>*.*</include>
+            </includes>
+            <targetPath>${project.build.directory}/config</targetPath> 
+          </resource>
+          <resource>
+            <directory>src/main/scripts</directory>
+            <targetPath>${project.build.directory}/bin</targetPath>
+            <filtering>false</filtering>
+          </resource>
+        </resources>
+
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -305,40 +324,9 @@
                 </executions>
             </plugin>
 
-            <!-- 这个插件是用来复制项目的静态资源-->
-            <plugin>
-                <artifactId>maven-resources-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <!-- 自定义 -->
-                        <id>copy-resources</id>
-                        <phase>package</phase>
-                        <goals>
-                            <!-- 复制静态资源 -->
-                            <goal>copy-resources</goal>
-                        </goals>
-                        <configuration>
-                            <resources>
-                                <resource>
-                                    <!-- 指定静态资源的路径 -->
-                                    <directory>src/main/resources</directory>
-                                    <!-- 指定需要复制的文件 -->
-                                    <includes>
-                                        <include>config/**</include>
-                                        <include>mapper/**</include>
-                                        <include>static/**</include>
-                                        <include>*.*</include>
-                                    </includes>
-                                </resource>
-                            </resources>
-                            <!-- 指定复制到该目录下 -->
-                            <outputDirectory>${project.build.directory}/config</outputDirectory>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
             <!--
                 以上配置后, 打包后的文件目录如下
+                -bin
                 -lib
                 -config
                 -项目名.jar
@@ -354,6 +342,104 @@
                     <skip>true</skip>
                 </configuration>
             </plugin>
+            <plugin>
+              <groupId>org.codehaus.mojo</groupId>
+              <artifactId>rpm-maven-plugin</artifactId>
+              <version>2.3.0</version>
+              <executions>
+                <execution>
+                  <phase>none</phase>
+                  <goals>
+                    <goal>rpm</goal>
+                  </goals>
+                </execution>
+              </executions>
+              <configuration>
+                <license>2025, ZBSK</license>
+                <group>kunlun</group>
+                <description>DigitalTwin gateway for kunlun</description>
+                <!-- 配置 RPM 包的名称 -->
+                <name>${project.artifactId}</name>
+                <!-- 配置 RPM 包的版本-->
+                <version>${project.version}</version>
+                <!-- 配置RPM 包的发布版本 -->
+                <release>0</release>
+                <!--requires>
+                  <require>${rpm.dependency.list}</require>
+                </requires-->
+                <!--postinstallScriptlet>
+                  <scriptFile>src/main/package/rpm/postinstall.sh</scriptFile>
+                  <fileEncoding>utf-8</fileEncoding>
+                </postinstallScriptlet>
+                <preinstallScriptlet>
+                  <scriptFile>src/main/package/rpm/preinstall.sh</scriptFile>
+                  <fileEncoding>utf-8</fileEncoding>
+                </preinstallScriptlet>
+                <preremoveScriptlet>
+                  <scriptFile>src/main/package/rpm/preremove.sh</scriptFile>
+                  <fileEncoding>utf-8</fileEncoding>
+                </preremoveScriptlet>
+                <posttransScriptlet>
+                  <scriptFile>src/main/package/rpm/posttrans_agent.sh</scriptFile>
+                  <fileEncoding>utf-8</fileEncoding>
+                </posttransScriptlet>
+                <postremoveScriptlet>
+                  <scriptFile>src/main/package/rpm/postremove.sh</scriptFile>
+                  <fileEncoding>utf-8</fileEncoding>
+                </postremoveScriptlet-->
+
+                <!--needarch>x86_64</needarch-->
+                <autoRequires>false</autoRequires>
+                <mappings combine.children="append">
+                  <mapping>
+                    <directory>/opt/apps/kl-dt-gateway/lib</directory>
+                    <username>root</username>
+                    <groupname>root</groupname>
+                    <directoryIncluded>true</directoryIncluded>
+                    <sources>
+                      <source>
+                        <location>${project.build.directory}/lib</location>
+                      </source>
+                    </sources>
+                  </mapping>
+                  <mapping>
+                    <directory>/opt/apps/kl-dt-gateway/bin</directory>
+                    <filemode>751</filemode>
+                    <username>root</username>
+                    <groupname>root</groupname>
+                    <directoryIncluded>true</directoryIncluded>
+                    <sources>
+                      <source>
+                        <location>${project.build.directory}/bin</location>
+                      </source>
+                    </sources>
+                  </mapping>
+                  <mapping>
+                    <directory>/opt/apps/kl-dt-gateway/config</directory>
+                    <username>root</username>
+                    <groupname>root</groupname>
+                    <directoryIncluded>true</directoryIncluded>
+                    <sources>
+                      <source>
+                        <location>${project.build.directory}/config</location>
+                      </source>
+                    </sources>
+                  </mapping>
+                  <mapping>
+                    <directory>/opt/apps/kl-dt-gateway/</directory>
+                    <username>root</username>
+                    <groupname>root</groupname>
+                    <directoryIncluded>true</directoryIncluded>
+                    <sources>
+                      <source>
+                        <location>${project.build.directory}/${project.name}.jar</location>
+                      </source>
+                    </sources>
+                  </mapping>
+                </mappings>
+              </configuration>
+            </plugin>
+
         </plugins>
     </build>
 
