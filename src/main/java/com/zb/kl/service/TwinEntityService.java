@@ -30,6 +30,8 @@ public interface TwinEntityService {
 
     Object entityDetails(String id);
 
+    Object entityDetailsByCode(String code);
+
     Object getAllElementTwin(Integer entityType);
 
     Object countEntityByAbilityCode(String abilityCode);
@@ -42,7 +44,7 @@ public interface TwinEntityService {
 
     Object saveEntityAlias(@RequestBody EntityAlias entityAlias);
 
-    Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize);
+    Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize, String entityNameParam);
 
     Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName);
 

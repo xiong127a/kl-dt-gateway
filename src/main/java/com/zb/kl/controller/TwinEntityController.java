@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
@@ -182,6 +183,17 @@ public class TwinEntityController {
         return result;
     }
 
+    @ApiOperation(value = "根据实体code查询实体详情", notes = "根据实体code查询实体详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "code", value = "实体code", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/entityDetailsByCode")
+    public Object entityDetailsByCode(String code) throws JsonProcessingException {
+        Object result = entityService.entityDetailsByCode(code);
+        log.info("Twin entity entityDetailsByCode result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
     @ApiOperation(value = "所属孪生体", notes = "获取元素实体下的所有孪生体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "entityType", value = "实体类型", dataType = "Integer", required = true)
@@ -256,11 +268,12 @@ public class TwinEntityController {
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "organizationId", value = "组织id", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "pageNo", value = "当前页数", dataType = "Long", required = true),
-            @ApiImplicitParam(paramType = "query", name = "pageSize", value = "每页条数", dataType = "Long", required = true)
+            @ApiImplicitParam(paramType = "query", name = "pageSize", value = "每页条数", dataType = "Long", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityNameParam", value = "查询条件，实体名称", dataType = "String")
     })
     @GetMapping(value = "/getEntityByOrganization")
-    public Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize) throws JsonProcessingException {
-        Object result = entityService.getEntityByOrganization(abilityCode, organizationId, pageNo, pageSize);
+    public Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize, String entityNameParam) throws JsonProcessingException {
+        Object result = entityService.getEntityByOrganization(abilityCode, organizationId, pageNo, pageSize, entityNameParam);
         log.info("Twin entity getEntityByOrganization result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
