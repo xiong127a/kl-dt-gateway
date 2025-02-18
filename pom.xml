@@ -246,7 +246,7 @@
     <!-- 分离打包 -->
     <build>
         <finalName>${project.name}</finalName>
-        <resources>
+        <!--<resources>
           <resource>
             <directory>src/main/resources</directory>
             <filtering>false</filtering>
@@ -263,7 +263,7 @@
             <targetPath>${project.build.directory}/bin</targetPath>
             <filtering>false</filtering>
           </resource>
-        </resources>
+        </resources>-->
 
         <plugins>
             <plugin>
