@@ -1,9 +1,11 @@
 package com.zb.kl.controller;
 
 import cn.hutool.core.collection.CollUtil;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
@@ -181,6 +183,17 @@ public class TwinEntityController {
         return result;
     }
 
+    @ApiOperation(value = "根据实体code查询实体详情", notes = "根据实体code查询实体详情")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "code", value = "实体code", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/entityDetailsByCode")
+    public Object entityDetailsByCode(String code) throws JsonProcessingException {
+        Object result = entityService.entityDetailsByCode(code);
+        log.info("Twin entity entityDetailsByCode result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
     @ApiOperation(value = "所属孪生体", notes = "获取元素实体下的所有孪生体")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "entityType", value = "实体类型", dataType = "Integer", required = true)
@@ -255,13 +268,57 @@ public class TwinEntityController {
             @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "organizationId", value = "组织id", dataType = "String", required = true),
             @ApiImplicitParam(paramType = "query", name = "pageNo", value = "当前页数", dataType = "Long", required = true),
-            @ApiImplicitParam(paramType = "query", name = "pageSize", value = "每页条数", dataType = "Long", required = true)
+            @ApiImplicitParam(paramType = "query", name = "pageSize", value = "每页条数", dataType = "Long", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityNameParam", value = "查询条件，实体名称", dataType = "String")
     })
     @GetMapping(value = "/getEntityByOrganization")
-    public Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize) throws JsonProcessingException {
-        Object result = entityService.getEntityByOrganization(abilityCode, organizationId, pageNo, pageSize);
+    public Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize, String entityNameParam) throws JsonProcessingException {
+        Object result = entityService.getEntityByOrganization(abilityCode, organizationId, pageNo, pageSize, entityNameParam);
         log.info("Twin entity getEntityByOrganization result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
 
+
+    @ApiOperation(value = "管理中心实体添加到能力中心",notes = "管理中心实体添加到能力中心")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "organizationIds", value = "组织id，多个以逗号分割", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityIds", value = "管理中心实体id,多个以逗号分割", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityType", value = "实体类型，1：组织实体，2：元素实体", dataType = "int", required = true),
+            @ApiImplicitParam(paramType = "query", name = "relationCode", value = "关系Code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "relationName", value = "关系名称", dataType = "String", required = true),
+    })
+    @GetMapping(value = "/manageCenterAddEntity")
+    public Object manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String relationCode, String relationName) throws JsonProcessingException {
+        Object result = entityService.manageCenterAddEntity(abilityCode, organizationIds, entityIds, entityType, relationCode, relationName);
+        log.info("Twin entity manageCenterAddEntity result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "管理中心实体添加到能力中心",notes = "管理中心实体添加到能力中心")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityId", value = "管理中心实体id", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityType", value = "实体类型，1：组织实体，2：元素实体", dataType = "Integer", required = true),
+            @ApiImplicitParam(paramType = "query", name = "organizationIds", value = "组织id，多个以逗号分割", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "alias", value = "别名，多个以逗号分割", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/updateManageCenterEntity")
+    public Object updateManageCenterEntity(String abilityCode, String entityId, Integer entityType, String organizationIds, String alias) throws JsonProcessingException {
+        Object result = entityService.updateManageCenterEntity(abilityCode, entityId, entityType, organizationIds, alias);
+        log.info("Twin entity updateManageCenterEntity result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "删除管理中心实体",notes = "从能力中心删除管理中心实体")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "abilityCode", value = "能力code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "entityId", value = "组织id", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/removeManageCenterEntity")
+    public Object removeManageCenterEntity(String abilityCode, String entityId) throws JsonProcessingException {
+        Object result = entityService.removeManageCenterEntity(abilityCode, entityId);
+        log.info("Twin entity removeManageCenterEntity result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
 }
