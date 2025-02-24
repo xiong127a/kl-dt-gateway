@@ -107,7 +107,7 @@ public class MinioComponent {
      */
     public void createFile(String fileName) {
         try {
-            if (bucketExists("test")) {
+            if (!bucketExists("test")) {
                 //minio服务器创建桶
                 makeBucket("test");
             }
@@ -264,10 +264,12 @@ public class MinioComponent {
      */
     @SneakyThrows
     public InputStream getObject(String bucketName, String objectName) {
-        if (bucketExists(bucketName)) {
+        if (!bucketExists(bucketName)) {
             return null;
         }
         StatObjectResponse resp = statObject(bucketName, objectName);
+
+        String string = resp.contentType();
 
         return resp == null
                 ? null
@@ -288,8 +290,8 @@ public class MinioComponent {
     @SneakyThrows
     public StatObjectResponse statObject(String bucketName, String objectName) {
         return bucketExists(bucketName)
-                ? null
-                : minioClient.statObject(StatObjectArgs.builder().bucket(bucketName).object(objectName).build());
+                ? minioClient.statObject(StatObjectArgs.builder().bucket(bucketName).object(objectName).build())
+                : null;
     }
 
     /**
