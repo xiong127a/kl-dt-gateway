@@ -76,7 +76,8 @@ public class CommonServiceImpl implements CommonService {
                     String line = matcher.group(1);
                     String offset = matcher.group(2);
 
-                    data.remove("message");
+                    // message信息带上，给出的提示更加明确
+//                    data.remove("message");
                     data.put("line", Integer.parseInt(line));
                     data.put("offset", Integer.parseInt(offset));
                 }
