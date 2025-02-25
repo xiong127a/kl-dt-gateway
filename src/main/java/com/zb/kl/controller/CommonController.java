@@ -2,6 +2,8 @@ package com.zb.kl.controller;
 
 import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.service.CommonService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +18,7 @@ import java.util.Map;
  * @version 1.0
  * @description
  **/
+@Api(tags = "通用控制器")
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -23,31 +26,33 @@ import java.util.Map;
 public class CommonController {
     private final CommonService commonService;
 
-    @ApiOperation(value = "获取所有字段类型",notes = "获取所有字段类型")
+    @ApiImplicitParam(name = "type", value = "类型", required = true, dataType = "Integer")
+    @ApiOperation(value = "获取所有字段类型", notes = "获取所有字段类型")
     @GetMapping("/getAllDataType")
-    public Response<List<String>> getAllDataType(Integer type){
+    public Response<List<String>> getAllDataType(Integer type) {
         log.info("Gets all field types start...");
 
         List<String> result = commonService.getAllDataType(type);
 
-        log.info("Gets all field types completed[result={}].",result);
+        log.info("Gets all field types completed[result={}].", result);
 
         return Response.success(result);
     }
 
-    @ApiOperation(value = "校验js脚本语法错误",notes = "校验js脚本语法错误")
+    @ApiImplicitParam(name = "script", value = "脚本", required = true, dataType = "String")
+    @ApiOperation(value = "校验js脚本语法错误", notes = "校验js脚本语法错误")
     @PostMapping("/validate")
-    public Response<Map<String,Object>> validateStrict(@RequestBody String script){
+    public Response<Map<String, Object>> validateStrict(@RequestBody String script) {
         try {
-            log.info("ValidateStrict[script={}] start...",script);
+            log.info("ValidateStrict[script={}] start...", script);
 
-            Map<String,Object> result = commonService.validateStrict(script);
+            Map<String, Object> result = commonService.validateStrict(script);
 
-            log.info("ValidateStrict completed[result={}].",result);
+            log.info("ValidateStrict completed[result={}].", result);
 
             return Response.success(result);
-        }catch (Exception e){
-            log.error("ValidateStrict error",e);
+        } catch (Exception e) {
+            log.error("ValidateStrict error", e);
 
             return Response.failure(e.getMessage());
         }
