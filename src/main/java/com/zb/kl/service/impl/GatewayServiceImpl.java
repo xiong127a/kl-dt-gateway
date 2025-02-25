@@ -11,6 +11,7 @@ import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.Const;
@@ -46,6 +47,9 @@ import java.util.concurrent.TimeoutException;
 public class GatewayServiceImpl implements GatewayService {
 
     public static final String PROTOCOL = "http://";
+
+    @Resource
+    private ObjectMapper objectMapper;
     @Resource
     private OkHttpCli okHttpCli;
     @Resource
@@ -287,7 +291,7 @@ public class GatewayServiceImpl implements GatewayService {
                     if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
                         JSONObject data = twinResultJsonObj.getJSONObject("data");
                         //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
-                        if("dataQueryList".equals(servicecode)){
+                        if("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode)){
                             return APIResponse.success(analysis(data));
                         }
                         return APIResponse.success(data);
@@ -311,15 +315,37 @@ public class GatewayServiceImpl implements GatewayService {
         }
     }
 
-    public JSONArray analysis(JSONObject data){
+    /**
+     * 解析孪生体出参
+     * @param data
+     * @return
+     */
+    public Object analysis(JSONObject data){
+        Object obj = null;
         JSONArray jsonArray = data.getJSONArray("data");
         if(jsonArray != null && !jsonArray.isEmpty()){
             String result = jsonArray.getJSONObject(0).getString("result");
-            if(result != null && !result.isEmpty()){
-                jsonArray = JSON.parseArray(result);
+            if(result != null && !result.isEmpty() && isValidJson(result)){
+                obj = JSON.parse(result);
+            }else{
+                obj = result;
             }
         }
-        return jsonArray;
+        return obj;
+    }
+
+    /**
+     *  判断字符串是否为json格式
+     * @param test
+     * @return
+     */
+    public boolean isValidJson(String test){
+        try {
+            objectMapper.readTree(test);
+        } catch (Exception e) {
+            return false;
+        }
+        return true;
     }
 
     /**
