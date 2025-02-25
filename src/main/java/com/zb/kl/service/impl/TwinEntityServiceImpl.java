@@ -262,7 +262,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     public Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize, String entityNameParam) {
         String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByOrganization?abilityCode="+abilityCode+"&organizationId="+organizationId+"&pageNo="+pageNo+"&pageSize="+pageSize+"&entityNameParam="+entityNameParam;
-
+        log.info("getEntityByOrganization url = {}", url);
         try {
             return HttpUtil.get(url);
         } catch (Exception e) {

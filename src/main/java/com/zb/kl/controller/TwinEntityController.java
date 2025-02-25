@@ -273,6 +273,7 @@ public class TwinEntityController {
     })
     @GetMapping(value = "/getEntityByOrganization")
     public Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize, String entityNameParam) throws JsonProcessingException {
+        log.info("getEntityByOrganization abilityCode={}, organizationId={}, pageNo={}, pageSize={}, entityNameParam={}", abilityCode, organizationId, pageNo, pageSize, entityNameParam);
         Object result = entityService.getEntityByOrganization(abilityCode, organizationId, pageNo, pageSize, entityNameParam);
         log.info("Twin entity getEntityByOrganization result [{}]", objectMapper.writeValueAsString(result));
         return result;
