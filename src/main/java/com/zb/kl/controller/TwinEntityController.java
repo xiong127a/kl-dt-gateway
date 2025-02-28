@@ -5,7 +5,6 @@ import cn.hutool.core.collection.CollUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
@@ -320,6 +319,18 @@ public class TwinEntityController {
     public Object removeManageCenterEntity(String abilityCode, String entityId) throws JsonProcessingException {
         Object result = entityService.removeManageCenterEntity(abilityCode, entityId);
         log.info("Twin entity removeManageCenterEntity result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "删除数据表", notes = "删除数据表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "twinCode", value = "孪生体code", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "propCodes", value = "属性code，多个以逗号分割", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/deleteDataTable")
+    public Object deleteDataTable(String twinCode, String propCodes) throws JsonProcessingException {
+        Object result = entityService.deleteDataTable(twinCode, propCodes);
+        log.info("Twin deleteDataTable result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
 }

@@ -53,4 +53,6 @@ public interface TwinEntityService {
     Object updateManageCenterEntity(String abilityCode, String entityId, Integer entityType, String organizationIds, String alias);
 
     Object removeManageCenterEntity(String abilityCode, String entityId);
+
+    Object deleteDataTable(String twinCode, String propCodes);
 }
