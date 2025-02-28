@@ -198,9 +198,9 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     }
 
     @Override
-    public Object getAllElementTwin(Integer entityType) {
+    public Object getAllElementTwin(String abilityCode) {
         String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getAllElementTwin?entityType="+entityType;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getAllElementTwin?abilityCode="+abilityCode;
         try {
             return HttpUtil.get(url);
         } catch (Exception e) {

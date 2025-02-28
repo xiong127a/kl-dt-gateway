@@ -32,7 +32,7 @@ public interface TwinEntityService {
 
     Object entityDetailsByCode(String code);
 
-    Object getAllElementTwin(Integer entityType);
+    Object getAllElementTwin(String abilityCode);
 
     Object countEntityByAbilityCode(String abilityCode);
 
