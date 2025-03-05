@@ -36,6 +36,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
 
@@ -582,7 +583,7 @@ public class GatewayServiceImpl implements GatewayService {
          */
         JSONObject dataSourceParam = new JSONObject();
         dataSourceParam.put("id", request.getId());
-        dataSourceParam.put("dbType", request.getDbType());
+        dataSourceParam.put("dbType", request.getDbType().toUpperCase(Locale.ROOT));
         dataSourceParam.put("connectionParams", request.getConnectionParams());
         IgniteCacheUtil.addHashValue(Const.DIGITAL_SYSTEM + request.getAbilityCode(), request.getId(), dataSourceParam.toString());
         return APIResponse.success();
