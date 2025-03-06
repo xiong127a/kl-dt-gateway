@@ -1,8 +1,10 @@
 package com.zb.kl.util;
 
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.Const;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -77,7 +79,9 @@ public class OkHttpCli {
         } else if (headers != null) {
             log.warn("headers's length[{}] is not even.", headers.length);
         }
-        Request request = requestBuilder.build();
+        Request request = requestBuilder
+                .build();
+        addExtraHeaders(requestBuilder);
         log.info("do get request and url[{}]", request.url().toString());
         return execute(request);
     }
@@ -96,10 +100,18 @@ public class OkHttpCli {
                 builder.add(key, params.get(key));
             }
         }
-        Request request = new Request.Builder().url(url).post(builder.build()).build();
+//        Request request = new Request.Builder()
+//                .url(url)
+//                .post(builder.build())
+//                .build();
+
+        Request.Builder requestBuilder = new Request.Builder()
+                .url(url)
+                .post(builder.build());
+        addExtraHeaders(requestBuilder);
         log.info("do post request and url[{}]", url);
 
-        return execute(request);
+        return execute(requestBuilder.build());
     }
 
 
@@ -133,19 +145,32 @@ public class OkHttpCli {
                 builder.addFormDataPart(entry.getKey(), entry.getValue());
             }
         }
-        Request request = new Request.Builder()
+//        Request request = new Request.Builder()
+//                .url(url)
+//                .post(builder.build())
+//                .build();
+
+        Request.Builder requestBuilder = new Request.Builder()
                 .url(url)
-                .post(builder.build())
-                .build();
-        return execute(request);
+                .post(builder.build());
+        addExtraHeaders(requestBuilder);
+
+        return execute(requestBuilder.build());
     }
 
 
     private APIResponse exectePost(String url, String data, MediaType contentType) throws Exception {
         RequestBody requestBody = RequestBody.create(contentType, data);
-        Request request = new Request.Builder().url(url).post(requestBody).build();
+//        Request request = new Request.Builder()
+//                .url(url)
+//                .post(requestBody)
+//                .build();
 
-        return execute(request);
+        Request.Builder builder = new Request.Builder()
+                .url(url)
+                .post(requestBody);
+        addExtraHeaders(builder);
+        return execute(builder.build());
     }
 
     private APIResponse execute(Request request) {
@@ -155,17 +180,35 @@ public class OkHttpCli {
             if (response.isSuccessful()) {
                 //成功时返回0
                 return APIResponse.success(response.body().string());
-            }else{
+            } else {
                 //失败时返回具体code:404,500那些
                 return APIResponse.failure(response.code(), response.body().string());
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("网关调用异常,e={}", e);
             return APIResponse.failure(1, e.toString());
-        }finally {
+        } finally {
             if (response != null) {
                 response.close();
             }
+        }
+    }
+
+    private void addExtraHeaders(Request.Builder builder) {
+        if (null != MDC.get("traceId")){
+            builder.addHeader(Const.TRACE_ID, MDC.get("traceId"));
+        }
+        if (null != MDC.get("abilityCode")){
+            builder.addHeader(Const.ABILITY_CODE, MDC.get("abilityCode"));
+        }
+        if (null != MDC.get("twinCode")){
+            builder.addHeader(Const.TWIN_CODE, MDC.get("twinCode"));
+        }
+        if (null != MDC.get("entityCode")){
+            builder.addHeader(Const.ENTITY_CODE, MDC.get("entityCode"));
+        }
+        if (null != MDC.get("serviceCode")){
+            builder.addHeader(Const.SERVICE_CODE, MDC.get("serviceCode"));
         }
     }
 

@@ -1,5 +1,6 @@
 package com.zb.kl.interceptor;
 
+import com.zb.kl.common.Const;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.MDC;
@@ -20,7 +21,7 @@ public class TraceInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         // 优先从请求头获取traceId（用于跨服务传递）
-        String traceId = request.getHeader("X-Trace-Id");
+        String traceId = request.getHeader(Const.TRACE_ID);
         if (StringUtils.isBlank(traceId))  {
             traceId = UUID.randomUUID().toString();  // 生成唯一ID
         }
@@ -30,6 +31,6 @@ public class TraceInterceptor implements HandlerInterceptor {
 
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
-        MDC.remove("traceId");  // 请求完成后清理
+        MDC.clear();  // 请求完成后清理
     }
 }

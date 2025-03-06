@@ -28,6 +28,7 @@ import com.zb.kl.service.TwinServiceRoundRobinService;
 import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
@@ -200,6 +201,11 @@ public class GatewayServiceImpl implements GatewayService {
     public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, HttpServletResponse response) {
         String resultStr = null;
         try {
+            MDC.put("abilityCode", abilitycode);
+            MDC.put("twinCode", twincode);
+            MDC.put("entityCode", entitycode);
+            MDC.put("serviceCode", servicecode);
+
             params.put("abilityCode", abilitycode);
             params.put("entityCode", entitycode);
             //轮询获取服务器IP
@@ -360,6 +366,9 @@ public class GatewayServiceImpl implements GatewayService {
     @Override
     public APIResponse executeDataSourceService(String datasourceInstanceId, String serviceCode, Map<String, Object> params) {
         try {
+            MDC.put("entityCode",datasourceInstanceId);
+            MDC.put("serviceCode",serviceCode);
+
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.DATASOURCE_SERVICE_ROUND_ROBIN);
             String serverIP = loadService.getDatasourceServiceServerIP(datasourceInstanceId);
@@ -434,6 +443,9 @@ public class GatewayServiceImpl implements GatewayService {
     @Override
     public APIResponse executeResources(String resourcecode, String servicecode, Map<String, Object> params) {
         try {
+            MDC.put("entityCode",resourcecode);
+            MDC.put("serviceCode",servicecode);
+
             //轮询获取服务器IP
             LoadService loadService = LoadStrategyEnum.getByType(Const.RESOURCES_SERVICE_ROUND_ROBIN);
             String serverIP = loadService.getResourceServiceServerIP();
