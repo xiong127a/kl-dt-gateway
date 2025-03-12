@@ -2,11 +2,6 @@ package com.zb.kl.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.CharsetUtil;
-import cn.hutool.http.ContentType;
-import cn.hutool.http.Header;
-import cn.hutool.http.HttpResponse;
-import cn.hutool.http.HttpUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -28,13 +23,14 @@ import com.zb.kl.service.TwinServiceRoundRobinService;
 import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
+import okhttp3.*;
+import okio.BufferedSource;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeoutException;
@@ -54,6 +50,8 @@ public class GatewayServiceImpl implements GatewayService {
     private OkHttpCli okHttpCli;
     @Resource
     private TwinServiceRoundRobinService roundRobinService;
+    @Resource
+    private OkHttpClient okHttpClient;
     //接口调用最大次数限制
     private static int maxRetries = 2;
 
@@ -192,11 +190,11 @@ public class GatewayServiceImpl implements GatewayService {
      */
     @Override
     public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
-        return executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, null);
+        return executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, null, null);
     }
 
     @Override
-    public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, HttpServletResponse response) {
+    public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, HttpServletRequest request, HttpServletResponse response) {
         String resultStr = null;
         try {
             params.put("abilityCode", abilitycode);
@@ -229,26 +227,36 @@ public class GatewayServiceImpl implements GatewayService {
             }
 
             // 以流的形式返回
-            if (response != null) {
-                String contentType = response.getContentType();
-                if (MediaType.TEXT_PLAIN_VALUE.equals(contentType) || MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(contentType) || MediaType.MULTIPART_FORM_DATA_VALUE.equals(contentType)) {
-                    // 发起 HTTP GET 请求
-                    HttpResponse res = HttpUtil.createPost(url)
-                            .header(Header.ACCEPT, ContentType.TEXT_PLAIN.getValue())
-                            .body(JSONUtil.toJsonStr(params)).charset(CharsetUtil.CHARSET_UTF_8)
-                            .setConnectionTimeout(1000 * 60 * 5).setReadTimeout(1000 * 60 * 5).executeAsync(); // 异步执行请求
-                    // 读取响应流
-                    response.setContentType(contentType);
-                    response.setCharacterEncoding("UTF-8");
-                    try (var reader = new BufferedReader(new InputStreamReader(res.bodyStream())); var outputStream = response.getOutputStream()) {
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            line += "\n";
-                            outputStream.write(line.getBytes());
-                            outputStream.flush();
+            if (request != null) {
+                String acceptHeader = request.getHeader("Accept");
+                if (MediaType.TEXT_PLAIN_VALUE.equals(acceptHeader) || MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(acceptHeader) || MediaType.MULTIPART_FORM_DATA_VALUE.equals(acceptHeader)) {
+                    Request httpRequest = createLlmRequest(url, acceptHeader, JSONUtil.toJsonStr(params));
+                    if (httpRequest == null) {
+                        throw new RuntimeException("httpRequest is null");
+                    }
+                    try (Response httpRes = okHttpClient.newCall(httpRequest).execute(); var outputStream = response.getOutputStream()) {
+                        if (httpRes.isSuccessful()) {
+                            response.setContentType(acceptHeader);
+                            response.setCharacterEncoding("UTF-8");
+                            StringBuilder sb = new StringBuilder();
+                            ResponseBody responseBody = httpRes.body();
+                            if (responseBody != null) {
+                                BufferedSource source = responseBody.source();
+                                while (!source.exhausted()) {
+                                    String line = source.readUtf8Line();
+                                    if (line != null){
+                                        System.out.println(line);
+                                        sb.append(line);
+                                        outputStream.write(line.getBytes());
+                                        outputStream.flush();
+                                    }
+                                }
+                            }
+                        } else {
+                            throw new RuntimeException("请求失败,状态码为"+httpRes.code()+",错误信息为"+httpRes.body().string());
                         }
-                    } catch (Exception e) {
-                        e.printStackTrace();
+                    }catch (Exception e){
+                        log.error("调用外部接口异常,e={}", e.getMessage());
                     }
                     return null;
                 }
@@ -312,6 +320,22 @@ public class GatewayServiceImpl implements GatewayService {
 
         } catch (Exception e) {
             return APIResponse.failure(-1, "执行失败,原因为：" + resultStr);
+        }
+    }
+
+    private Request createLlmRequest(String urlString, String accept, String content) {
+        try {
+            okhttp3.MediaType mediaType = okhttp3.MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(content, mediaType);
+            return new Request.Builder()
+                    .url(urlString)
+                    .post(body)
+                    .addHeader("Content-Type", "application/json")
+                    .addHeader("Accept", accept)
+                    .build();
+        } catch (Exception e) {
+            log.error("createLlmRequest error,e={}", e);
+            return null;
         }
     }
 
