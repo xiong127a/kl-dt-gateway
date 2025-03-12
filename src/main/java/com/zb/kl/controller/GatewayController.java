@@ -11,12 +11,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Map;
 
 @Slf4j
 @Api(value = "网关接口",tags = "网关接口")
 @RestController
+@CrossOrigin(origins = "*", allowedHeaders = "*", methods = {RequestMethod.POST})
 @RequestMapping("/gateway")
 public class GatewayController {
 
@@ -46,8 +48,8 @@ public class GatewayController {
     @PostMapping("/{abilitycode}/twin/{twincode}/entity/{entitycode}/service/{servicecode}")
     public APIResponse executeTwinBody(@PathVariable("abilitycode") String abilitycode, @PathVariable("twincode") String twincode,
                                        @PathVariable("entitycode") String entitycode, @PathVariable("servicecode") String servicecode,
-                                       @RequestBody Map<String, Object> params, HttpServletResponse response) {
-        return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, response);
+                                       @RequestBody Map<String, Object> params, HttpServletRequest request, HttpServletResponse response) {
+        return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, request, response);
     }
 
     /**
