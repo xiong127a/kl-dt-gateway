@@ -298,7 +298,7 @@ public class GatewayServiceImpl implements GatewayService {
                     if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
                         JSONObject data = twinResultJsonObj.getJSONObject("data");
                         //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
-                        if("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode)){
+                        if ("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode)) {
                             return APIResponse.success(analysis(data));
                         }
                         return APIResponse.success(data);
@@ -327,14 +327,14 @@ public class GatewayServiceImpl implements GatewayService {
      * @param data
      * @return
      */
-    public Object analysis(JSONObject data){
+    public Object analysis(JSONObject data) {
         Object obj = null;
         JSONArray jsonArray = data.getJSONArray("data");
-        if(jsonArray != null && !jsonArray.isEmpty()){
+        if (jsonArray != null && !jsonArray.isEmpty()) {
             String result = jsonArray.getJSONObject(0).getString("result");
-            if(result != null && !result.isEmpty() && isValidJson(result)){
+            if (result != null && !result.isEmpty() && isValidJson(result)) {
                 obj = JSON.parse(result);
-            }else{
+            } else {
                 obj = result;
             }
         }
@@ -346,7 +346,7 @@ public class GatewayServiceImpl implements GatewayService {
      * @param test
      * @return
      */
-    public boolean isValidJson(String test){
+    public boolean isValidJson(String test) {
         try {
             objectMapper.readTree(test);
         } catch (Exception e) {
@@ -589,15 +589,14 @@ public class GatewayServiceImpl implements GatewayService {
     public APIResponse initDatasourceService(DataSourceParamDTO request) {
         /**
          * 添加缓存
-         * key：DIGITAL:SYSTEM:【能力中心code】
-         * hashKey：【数据源id】
-         * hashValue：【数据源参数】,如：{\"connectionParams\": \"{\\\"user\\\":\\\"root\\\",\\\"password\\\":\\\"Jd2019\\\",\\\"address\\\":\\\"jdbc:mysql://192.168.5.163:3306\\\",\\\"database\\\":\\\"kl_dt_builder\\\",\\\"jdbcUrl\\\":\\\"jdbc:mysql://192.168.5.163:3306/kl_dt_builder\\\",\\\"driverClassName\\\":\\\"com.mysql.cj.jdbc.Driver\\\",\\\"validationQuery\\\":\\\"select 1\\\"}\",         \"dbType\": \"MYSQL\",         \"id\": \"39\"       }
+         * key：DIGITAL:SYSTEM:【能力中心code】:【数据源id】
+         * value：【数据源参数】,如：{"connectionParams":"{\"other\":{\"aa\":\"aa222\"},\"model\":\"deepseek-r1-distill-qwen\",\"host\":\"192.168.20.67\",\"path\":\"v1/chat/completions\",\"port\":3000,\"secretKey\":\"Bearer sk-f11Yuhk0kymwzVBy15Ba991b77A343B684744c4d775e0d95\",\"temperature\":\"0.6\",\"topP\":\"0.95\",\"maxTokens\":\"8000\"}","dbType":"vllm","id":"89"}
          */
-        JSONObject dataSourceParam = new JSONObject();
+        Map<String, Object> dataSourceParam = new HashMap<>();
         dataSourceParam.put("id", request.getId());
         dataSourceParam.put("dbType", request.getDbType().toUpperCase(Locale.ROOT));
         dataSourceParam.put("connectionParams", request.getConnectionParams());
-        IgniteCacheUtil.addHashValue(Const.DIGITAL_SYSTEM + request.getAbilityCode(), request.getId(), dataSourceParam.toString());
+        IgniteCacheUtil.addObjValue(Const.DIGITAL_SYSTEM + request.getAbilityCode() + ":" + request.getId(), dataSourceParam);
         return APIResponse.success();
     }
 
@@ -609,7 +608,7 @@ public class GatewayServiceImpl implements GatewayService {
      */
     @Override
     public APIResponse destroyDatasourceService(DataSourceParamDTO request) {
-        IgniteCacheUtil.hashDel(Const.DIGITAL_SYSTEM + request.getAbilityCode(), request.getId());
+        IgniteCacheUtil.delKey(Const.DIGITAL_SYSTEM + request.getAbilityCode() + ":" + request.getId());
         return APIResponse.success();
     }
 
