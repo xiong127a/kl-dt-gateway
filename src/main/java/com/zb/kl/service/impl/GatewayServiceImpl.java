@@ -239,7 +239,7 @@ public class GatewayServiceImpl implements GatewayService {
             // 以流的形式返回
             if (request != null) {
                 String acceptHeader = request.getHeader("Accept");
-                if (MediaType.TEXT_PLAIN_VALUE.equals(acceptHeader) || MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(acceptHeader) || MediaType.MULTIPART_FORM_DATA_VALUE.equals(acceptHeader)) {
+                if (MediaType.APPLICATION_OCTET_STREAM_VALUE.equals(acceptHeader)) {
                     Request httpRequest = createLlmRequest(url, acceptHeader, JSONUtil.toJsonStr(params));
                     if (httpRequest == null) {
                         throw new RuntimeException("httpRequest is null");
@@ -248,15 +248,13 @@ public class GatewayServiceImpl implements GatewayService {
                         if (httpRes.isSuccessful()) {
                             response.setContentType(acceptHeader);
                             response.setCharacterEncoding("UTF-8");
-                            StringBuilder sb = new StringBuilder();
                             ResponseBody responseBody = httpRes.body();
                             if (responseBody != null) {
                                 BufferedSource source = responseBody.source();
                                 while (!source.exhausted()) {
                                     String line = source.readUtf8Line();
                                     if (line != null){
-                                        System.out.println(line);
-                                        sb.append(line);
+//                                        System.out.println(line);
                                         outputStream.write(line.getBytes());
                                         outputStream.flush();
                                     }
