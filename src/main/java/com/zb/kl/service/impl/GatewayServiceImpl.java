@@ -23,14 +23,14 @@ import com.zb.kl.service.TwinServiceRoundRobinService;
 import com.zb.kl.util.IgniteCacheUtil;
 import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
-import org.springframework.http.HttpStatus;
 import okhttp3.*;
 import okio.BufferedSource;
+import org.slf4j.MDC;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Flux;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -253,7 +253,7 @@ public class GatewayServiceImpl implements GatewayService {
                                 BufferedSource source = responseBody.source();
                                 while (!source.exhausted()) {
                                     String line = source.readUtf8Line();
-                                    if (line != null){
+                                    if (line != null) {
 //                                        System.out.println(line);
                                         outputStream.write(line.getBytes());
                                         outputStream.flush();
@@ -261,9 +261,9 @@ public class GatewayServiceImpl implements GatewayService {
                                 }
                             }
                         } else {
-                            throw new RuntimeException("请求失败,状态码为"+httpRes.code()+",错误信息为"+httpRes.body().string());
+                            throw new RuntimeException("请求失败,状态码为" + httpRes.code() + ",错误信息为" + httpRes.body().string());
                         }
-                    }catch (Exception e){
+                    } catch (Exception e) {
                         log.error("调用外部接口异常,e={}", e.getMessage());
                     }
                     return null;
@@ -638,7 +638,7 @@ public class GatewayServiceImpl implements GatewayService {
     }
 
     @Override
-    public APIResponse executeModelCommonService(String abilitycode, String twincode, String entitycode, String propCode, String function, Map<String, Object> params) {
+    public Object executeModelService(String abilitycode, String twincode, String entitycode, String propCode, String function, Map<String, Object> params, String accept) {
         String resultStr = null;
         try {
             MDC.put("abilityCode", abilitycode);
@@ -655,6 +655,21 @@ public class GatewayServiceImpl implements GatewayService {
 
             String url = String.format("http://%s:7667/kunlun/%s/twin/%s/entity/%s/prop/%s/function/%s",
                     serverIP, abilitycode, twincode, entitycode, propCode, function);
+
+            if (MediaType.TEXT_EVENT_STREAM_VALUE.equals(accept)) {
+                return WebClient.create()
+                        .post()
+                        .uri(url)
+                        .header(Const.TRACE_ID, MDC.get("traceId") == null ? "" : MDC.get("traceId"))
+                        .header(HttpHeaders.ACCEPT, MediaType.TEXT_EVENT_STREAM_VALUE)
+                        .bodyValue(params)
+                        .retrieve()
+                        .onStatus(HttpStatus::is4xxClientError, response ->
+                                response.bodyToMono(String.class).map(body ->
+                                        new RuntimeException("Client error: " + body))
+                        )
+                        .bodyToFlux(String.class);
+            }
 
             //当前重试次数
             int currentRetry = 0;
@@ -713,41 +728,5 @@ public class GatewayServiceImpl implements GatewayService {
             return APIResponse.failure(-1, "执行失败,原因为：" + resultStr);
         }
 
-    }
-
-    @Override
-    public Flux<String> executeModelStreamService(String abilitycode, String twincode, String entitycode, String propCode, String function, Map<String, Object> params) {
-        String url = "";
-        try {
-            MDC.put("abilityCode", abilitycode);
-            MDC.put("twinCode", twincode);
-            MDC.put("entityCode", entitycode);
-            MDC.put("serviceCode", function);
-
-            //轮询获取服务器IP
-            LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN);
-            //通过能力中心id和孪生体名字查询服务IP
-            RequestParamDto requestParamDto = new RequestParamDto();
-            requestParamDto.setTwinCode(twincode);
-            String serverIP = loadService.getServerIP(requestParamDto);
-
-            url = String.format("http://%s:7667/kunlun/stream/%s/twin/%s/entity/%s/prop/%s/function/%s",
-                    serverIP, abilitycode, twincode, entitycode, propCode, function);
-
-            return WebClient.create()
-                    .post()
-                    .uri(url)
-                    .bodyValue(params)
-                    .retrieve()
-                    .onStatus(HttpStatus::is4xxClientError, response ->
-                            response.bodyToMono(String.class).map(body ->
-                                    new RuntimeException("Client error: " + body))
-                    )
-                    .bodyToFlux(String.class);  // 直接转发流式响应
-
-        } catch (Exception e) {
-            log.error("调用外部接口异常,url={},入参={},e={}", url, JSON.toJSON(params), e);
-            return Flux.just("调用外部接口异常,url=" + url + ",入参=" + JSON.toJSON(params) + ",原因=" + e.getMessage());
-        }
     }
 }

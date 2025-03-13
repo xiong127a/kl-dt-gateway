@@ -4,7 +4,6 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.model.dto.DataSourceParamDTO;
-import reactor.core.publisher.Flux;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -66,7 +65,5 @@ public interface GatewayService {
      */
     APIResponse destroyDatasourceService(DataSourceParamDTO request);
 
-    Flux<String> executeModelStreamService(String abilitycode, String twincode, String entitycode, String propCode, String function, Map<String, Object> params);
-
-    APIResponse executeModelCommonService(String abilitycode, String twincode, String entitycode, String propCode, String function, Map<String, Object> params);
+    Object executeModelService(String abilitycode, String twincode, String entitycode, String propCode, String function, Map<String, Object> params,String accept);
 }

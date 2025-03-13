@@ -10,9 +10,7 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
-import reactor.core.publisher.Flux;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -56,42 +54,25 @@ public class GatewayController {
         return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, request, response);
     }
 
-    @ApiOperation(value = "模型普通服务接口")
+    @ApiOperation(value = "调用模型服务接口")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "params", value = "服务执行参数", required = true, paramType = "body"),
             @ApiImplicitParam(name = "abilitycode", value = "能力中心编码", paramType = "path"),
             @ApiImplicitParam(name = "twincode", value = "孪生体编码", paramType = "path"),
             @ApiImplicitParam(name = "entitycode", value = "实体编码", paramType = "path"),
             @ApiImplicitParam(name = "propcode", value = "孪生体属性编码", paramType = "path"),
-            @ApiImplicitParam(name = "function", value = "服务编码", paramType = "path")
+            @ApiImplicitParam(name = "function", value = "服务编码", paramType = "path"),
+            @ApiImplicitParam(name = "Accept", value = "请求头", paramType = "header", example = "text/event-stream"),
     })
     @PostMapping("/{abilitycode}/twin/{twincode}/entity/{entitycode}/prop/{propcode}/function/{function}")
-    public APIResponse executeModelCommonService(@PathVariable("abilitycode") String abilitycode,
+    public Object executeModelService(@PathVariable("abilitycode") String abilitycode,
                                                  @PathVariable("twincode") String twincode,
                                                  @PathVariable("entitycode") String entitycode,
                                                  @PathVariable("propcode") String propCode,
                                                  @PathVariable("function") String function,
-                                                 @RequestBody Map<String, Object> params) {
-        return gatewayService.executeModelCommonService(abilitycode, twincode, entitycode,propCode, function, params);
-    }
-
-    @ApiOperation(value = "调用模型流式服务", notes = "调用模型流式服务")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = "params", value = "服务执行参数", required = true, paramType = "body"),
-            @ApiImplicitParam(name = "abilitycode", value = "能力中心编码", paramType = "path"),
-            @ApiImplicitParam(name = "twincode", value = "孪生体编码", paramType = "path"),
-            @ApiImplicitParam(name = "entitycode", value = "实体编码", paramType = "path"),
-            @ApiImplicitParam(name = "propcode", value = "孪生体属性编码", paramType = "path"),
-            @ApiImplicitParam(name = "function", value = "服务编码", paramType = "path")
-    })
-    @PostMapping(value = "/stream/{abilitycode}/twin/{twincode}/entity/{entitycode}/prop/{propcode}/function/{function}",produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> executeModelStreamService(@PathVariable("abilitycode") String abilitycode,
-                                                  @PathVariable("twincode") String twincode,
-                                                  @PathVariable("entitycode") String entitycode,
-                                                  @PathVariable("propcode") String propCode,
-                                                  @PathVariable("function") String function,
-                                                  @RequestBody Map<String, Object> params) {
-        return gatewayService.executeModelStreamService(abilitycode, twincode, entitycode,propCode, function, params);
+                                                 @RequestBody Map<String, Object> params,
+                                                 @RequestHeader(name = "Accept", required = false) String accept) {
+        return gatewayService.executeModelService(abilitycode, twincode, entitycode,propCode, function, params,accept);
     }
 
     /**
