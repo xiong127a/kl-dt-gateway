@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
@@ -331,6 +332,37 @@ public class TwinEntityController {
     public Object deleteDataTable(String twinCode, String propCodes) throws JsonProcessingException {
         Object result = entityService.deleteDataTable(twinCode, propCodes);
         log.info("Twin deleteDataTable result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+
+    @ApiOperation(value = "获取用户会话列表", notes = "获取用户会话列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "userId", value = "用户id", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/getLLMChatList")
+    public Object getLLMChatList(String userId) throws JsonProcessingException {
+        Object result = entityService.getLLMChatList(userId);
+        log.info("Twin getLLMChatList result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "根据id删除会话", notes = "根据id删除会话")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "id", value = "会话id", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/deleteLLMChat")
+    public Object deleteLLMChat(String id) throws JsonProcessingException {
+        Object result = entityService.deleteLLMChat(id);
+        log.info("Twin deleteLLMChat result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "更新会话信息", notes = "更新会话信息")
+    @PostMapping(value = "/updateLLMChat")
+    public Object updateLLMChat(@RequestBody LLMChat llmChat) throws JsonProcessingException {
+        Object result = entityService.updateLLMChat(llmChat);
+        log.info("Twin updateLLMChat result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
 }

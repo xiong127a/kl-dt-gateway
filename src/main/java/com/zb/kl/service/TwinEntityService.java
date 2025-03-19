@@ -1,5 +1,6 @@
 package com.zb.kl.service;
 
+import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -55,4 +56,9 @@ public interface TwinEntityService {
     Object removeManageCenterEntity(String abilityCode, String entityId);
 
     Object deleteDataTable(String twinCode, String propCodes);
+
+    Object getLLMChatList(String userId);
+    Object deleteLLMChat(String id);
+
+    Object updateLLMChat(LLMChat llmChat);
 }
