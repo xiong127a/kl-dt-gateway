@@ -30,7 +30,7 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
          * 对于山哥智能体是没有code的，自己生成一个
          */
         if (StrUtil.isEmpty(magicAgentUserTools.getToolCode())){
-            magicAgentUserTools.setToolCode(UUID.randomUUID().toString());
+            magicAgentUserTools.setToolCode("magicAgentTool_"+ UUID.randomUUID());
         }
         save(magicAgentUserTools);
     }
