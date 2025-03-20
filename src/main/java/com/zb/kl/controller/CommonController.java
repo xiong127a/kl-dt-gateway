@@ -7,10 +7,16 @@ import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
  * @date 2024/11/8 11:20
@@ -56,5 +62,48 @@ public class CommonController {
 
             return Response.failure(e.getMessage());
         }
+    }
+
+    @GetMapping(value = "/dynamic-stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> dynamicStream() {
+        /*List<Supplier<String>> methods = Arrays.asList(
+                () -> { *//* 方法1逻辑 *//*
+                    return "Result1";
+                },
+                () -> { *//* 方法2逻辑 *//*
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                    return "Result2";
+                },
+                () -> { *//* 方法3逻辑 *//*
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException e) {
+                        e.printStackTrace();
+                    }
+                    return "Result3";
+                }
+        );*/
+
+        List<Supplier<String>> methods = new ArrayList<>();
+
+        for (int i = 0; i < 5; i++) {
+            final int i1 = i;
+            methods.add(new Supplier<String>() {
+                @Override
+                public String get() {
+                    return i1 + "";
+                }
+            });
+        }
+
+        return Flux.fromIterable(methods)
+                .concatMap(method -> Mono.fromCallable(method::get)
+                        .subscribeOn(Schedulers.parallel())
+                        .doOnNext(res -> log.info(" 执行完毕: {}", res))
+                );
     }
 }
