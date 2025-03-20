@@ -1,5 +1,6 @@
 package com.zb.kl.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.mapper.MagicAgentUserToolsMapper;
@@ -24,6 +25,13 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
         magicAgentUserTools.setId(UUID.randomUUID().toString());
         magicAgentUserTools.setCreateTime(java.time.LocalDateTime.now());
         magicAgentUserTools.setToolState("1");//新建时为启用
+        /**
+         * 自定义工具的code为空时，自动生成
+         * 对于山哥智能体是没有code的，自己生成一个
+         */
+        if (StrUtil.isEmpty(magicAgentUserTools.getToolCode())){
+            magicAgentUserTools.setToolCode("magicAgentTool_"+ UUID.randomUUID());
+        }
         save(magicAgentUserTools);
     }
 
