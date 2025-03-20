@@ -3,7 +3,7 @@ package com.zb.kl.controller;
 import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
-import com.zb.kl.kldtcommons.utils.response.Response;
+import com.zb.kl.common.PageInfo;
 import com.zb.kl.model.entity.MagicAgentUserTools;
 import com.zb.kl.model.vo.MagicAgentUserToolsVo;
 import com.zb.kl.service.IMagicAgentUserToolsService;
@@ -33,14 +33,14 @@ public class MagicAgentUserToolsController {
 
 
     @ApiOperation(value = "查询工具集列表", notes = "查询工具集列表")
-    @GetMapping(value = "/findPage")
-    public Object findPage(MagicAgentUserToolsVo magicAgentUserToolsVo) {
+    @PostMapping(value = "/findPage")
+    public APIResponse<PageInfo<MagicAgentUserTools>> findPage(@RequestBody MagicAgentUserToolsVo magicAgentUserToolsVo){
         try {
             log.info("MagicAgentUserToolsController.findPage Query : [{}]", objectMapper.writeValueAsString(magicAgentUserToolsVo));
-            return magicAgentUserToolsService.findPage(magicAgentUserToolsVo);
+            return APIResponse.success(magicAgentUserToolsService.findPage(magicAgentUserToolsVo));
         } catch (Exception e) {
             log.error("MagicAgentUserToolsController.findPage error,e={}", e);
-            return Response.failure(String.format("MagicAgentUserToolsController.findPage error. Error reason is [%s]", e.getMessage()));
+            return APIResponse.failure(-1, String.format("MagicAgentUserToolsController.findPage error. Error reason is [%s]", e.getMessage()));
         }
     }
 

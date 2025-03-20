@@ -3,6 +3,7 @@ package com.zb.kl.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
 import com.zb.kl.model.entity.MagicAgentUserTools;
 import com.zb.kl.model.vo.MagicAgentUserToolsVo;
 
@@ -27,5 +28,5 @@ public interface IMagicAgentUserToolsService extends IService<MagicAgentUserTool
 
     APIResponse<String> updateMagicAgentUserTool(MagicAgentUserTools vo);
 
-    Object findPage(MagicAgentUserToolsVo magicAgentUserToolsVo);
+    PageInfo<MagicAgentUserTools> findPage(MagicAgentUserToolsVo magicAgentUserToolsVo);
 }

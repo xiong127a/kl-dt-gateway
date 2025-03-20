@@ -70,7 +70,7 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
     }
 
     @Override
-    public Object findPage(MagicAgentUserToolsVo magicAgentUserToolsVo) {
+    public PageInfo<MagicAgentUserTools> findPage(MagicAgentUserToolsVo magicAgentUserToolsVo) {
         LambdaQueryWrapper<MagicAgentUserTools> wrapper = new LambdaQueryWrapper<>();
 
         return PageInfo.page(this.page(new Page<>(magicAgentUserToolsVo.getPageNo(), magicAgentUserToolsVo.getPageSize()), wrapper));
