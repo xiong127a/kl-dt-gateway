@@ -1,0 +1,28 @@
+package com.zb.kl.service;
+
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.zb.kl.common.APIResponse;
+import com.zb.kl.model.entity.MagicAgentUserTools;
+
+import java.util.List;
+
+/**
+ * <p>
+ * magic agent智能体工具集 服务类
+ * </p>
+ */
+public interface IMagicAgentUserToolsService extends IService<MagicAgentUserTools> {
+
+    void saveMagicAgentUserTool(MagicAgentUserTools magicAgentUserTools);
+
+    List<MagicAgentUserTools> getMagicAgentUserToolsByIds(List<String> ids);
+
+    void deleteMagicAgentUserToolsById(String id);
+
+    void updateToolState(String id, String toolState);
+
+    List<MagicAgentUserTools> getMagicAgentUserToolsByToolCodesAndUserId(List<String> toolCodes, String userId);
+
+    APIResponse<String> updateMagicAgentUserTool(MagicAgentUserTools vo);
+}
