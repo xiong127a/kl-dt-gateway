@@ -1,8 +1,11 @@
 package com.zb.kl.controller;
 
 import com.alibaba.fastjson.JSON;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
 import com.zb.kl.model.entity.MagicAgentUserTools;
+import com.zb.kl.model.vo.MagicAgentUserToolsVo;
 import com.zb.kl.service.IMagicAgentUserToolsService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -22,7 +25,24 @@ import java.util.List;
 public class MagicAgentUserToolsController {
 
     @Resource
+    private ObjectMapper objectMapper;
+
+    @Resource
     private IMagicAgentUserToolsService magicAgentUserToolsService;
+
+
+
+    @ApiOperation(value = "查询工具集列表", notes = "查询工具集列表")
+    @PostMapping(value = "/findPage")
+    public APIResponse<PageInfo<MagicAgentUserTools>> findPage(@RequestBody MagicAgentUserToolsVo magicAgentUserToolsVo){
+        try {
+            log.info("MagicAgentUserToolsController.findPage Query : [{}]", objectMapper.writeValueAsString(magicAgentUserToolsVo));
+            return APIResponse.success(magicAgentUserToolsService.findPage(magicAgentUserToolsVo));
+        } catch (Exception e) {
+            log.error("MagicAgentUserToolsController.findPage error,e={}", e);
+            return APIResponse.failure(-1, String.format("MagicAgentUserToolsController.findPage error. Error reason is [%s]", e.getMessage()));
+        }
+    }
 
     @ApiOperation(value = "保存用户制作的工具集", notes = "保存用户制作的工具集")
     @PostMapping(value = "/saveMagicAgentUserTool")
