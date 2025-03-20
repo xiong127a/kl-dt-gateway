@@ -1,10 +1,14 @@
 package com.zb.kl.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.PageInfo;
 import com.zb.kl.mapper.MagicAgentUserToolsMapper;
 import com.zb.kl.model.entity.MagicAgentUserTools;
+import com.zb.kl.model.vo.MagicAgentUserToolsVo;
 import com.zb.kl.service.IMagicAgentUserToolsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -63,6 +67,13 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
     public APIResponse<String> updateMagicAgentUserTool(MagicAgentUserTools vo) {
         magicAgentUserToolsMapper.updateById(vo);
         return APIResponse.success("更新成功!");
+    }
+
+    @Override
+    public Object findPage(MagicAgentUserToolsVo magicAgentUserToolsVo) {
+        LambdaQueryWrapper<MagicAgentUserTools> wrapper = new LambdaQueryWrapper<>();
+
+        return PageInfo.page(this.page(new Page<>(magicAgentUserToolsVo.getPageNo(), magicAgentUserToolsVo.getPageSize()), wrapper));
     }
 
 }
