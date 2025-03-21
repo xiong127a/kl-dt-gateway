@@ -76,4 +76,13 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
         return PageInfo.page(this.page(new Page<>(magicAgentUserToolsVo.getPageNo(), magicAgentUserToolsVo.getPageSize()), wrapper));
     }
 
+    @Override
+    public PageInfo<MagicAgentUserTools> findToolsPageByToolCodesAndUserId(List<String> toolCodes, String userId, Long pageNo, Long pageSize) {
+        LambdaQueryWrapper<MagicAgentUserTools> wrapper = new LambdaQueryWrapper<>();
+        //通过toolCodes、userId查询
+        wrapper.in(MagicAgentUserTools::getToolCode, toolCodes)
+                .eq(MagicAgentUserTools::getUserId, userId);
+        return PageInfo.page(this.page(new Page<>(pageNo, pageSize), wrapper));
+    }
+
 }
