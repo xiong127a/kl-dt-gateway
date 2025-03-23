@@ -25,7 +25,7 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
     private final MagicAgentUserToolsMapper magicAgentUserToolsMapper;
 
     @Override
-    public void saveMagicAgentUserTool(MagicAgentUserTools magicAgentUserTools) {
+    public APIResponse saveMagicAgentUserTool(MagicAgentUserTools magicAgentUserTools) {
         magicAgentUserTools.setId(UUID.randomUUID().toString());
         magicAgentUserTools.setCreateTime(java.time.LocalDateTime.now());
         magicAgentUserTools.setToolState("1");//新建时为启用
@@ -33,10 +33,18 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
          * 自定义工具的code为空时，自动生成
          * 对于山哥智能体是没有code的，自己生成一个
          */
-        if (StrUtil.isEmpty(magicAgentUserTools.getToolCode())){
-            magicAgentUserTools.setToolCode("magicAgentTool_"+ UUID.randomUUID());
+        String toolCode = null;
+        if (StrUtil.isEmpty(magicAgentUserTools.getToolCode())) {
+            toolCode = "magicAgentTool_" + UUID.randomUUID();
+        }else{
+            toolCode = magicAgentUserTools.getToolCode();
         }
-        save(magicAgentUserTools);
+        magicAgentUserTools.setToolCode(toolCode);
+        if (save(magicAgentUserTools)) {
+            return APIResponse.success(toolCode);
+        } else {
+            return APIResponse.failure(-1, "添加失败！");
+        }
     }
 
     @Override

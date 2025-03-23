@@ -16,7 +16,7 @@ import java.util.List;
  */
 public interface IMagicAgentUserToolsService extends IService<MagicAgentUserTools> {
 
-    void saveMagicAgentUserTool(MagicAgentUserTools magicAgentUserTools);
+    APIResponse saveMagicAgentUserTool(MagicAgentUserTools magicAgentUserTools);
 
     List<MagicAgentUserTools> getMagicAgentUserToolsByIds(List<String> ids);
 

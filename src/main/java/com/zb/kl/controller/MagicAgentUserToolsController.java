@@ -60,8 +60,7 @@ public class MagicAgentUserToolsController {
     @PostMapping(value = "/saveMagicAgentUserTool")
     public APIResponse<String> saveMagicAgentUserTool(@RequestBody MagicAgentUserTools vo) {
         log.info("MagicAgentUserToolsController.saveMagicAgentUserTool:保存MagicAgentUserTools的请求参数为:{}", JSON.toJSON(vo));
-        magicAgentUserToolsService.saveMagicAgentUserTool(vo);
-        return APIResponse.success("保存成功!");
+        return magicAgentUserToolsService.saveMagicAgentUserTool(vo);
     }
 
     @ApiOperation(value = "编辑工具", notes = "编辑工具")
