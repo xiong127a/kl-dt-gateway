@@ -326,7 +326,7 @@ public class GatewayServiceImpl implements GatewayService {
     private Request createLlmRequest(String urlString, String accept, String content) {
         try {
             okhttp3.MediaType mediaType = okhttp3.MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(content, mediaType);
+            RequestBody body = RequestBody.create(mediaType, content);
             return new Request.Builder()
                     .url(urlString)
                     .post(body)

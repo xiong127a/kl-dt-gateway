@@ -69,7 +69,7 @@
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp</artifactId>
-            <version>3.12.0</version>
+            <version>4.8.1</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.kafka</groupId>
@@ -332,6 +332,39 @@
                 -项目名.jar
              -->
 
+            <!-- 这个插件是用来复制项目的静态资源-->
+            <plugin>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <!-- 自定义 -->
+                        <id>copy-resources</id>
+                        <phase>package</phase>
+                        <goals>
+                            <!-- 复制静态资源 -->
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <resources>
+                                <resource>
+                                    <!-- 指定静态资源的路径 -->
+                                    <directory>src/main/resources</directory>
+                                    <!-- 指定需要复制的文件 -->
+                                    <includes>
+                                        <include>config/**</include>
+                                        <include>mapper/**</include>
+                                        <include>static/**</include>
+                                        <include>*.*</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                            <!-- 指定复制到该目录下 -->
+                            <outputDirectory>${project.build.directory}/config</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- Maven打包时跳过测试 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -439,7 +472,6 @@
                 </mappings>
               </configuration>
             </plugin>
-
         </plugins>
     </build>
 
