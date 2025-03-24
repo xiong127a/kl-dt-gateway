@@ -30,8 +30,6 @@ public class MagicAgentUserToolsController {
     @Resource
     private IMagicAgentUserToolsService magicAgentUserToolsService;
 
-
-
     @ApiOperation(value = "查询工具集列表", notes = "查询工具集列表")
     @PostMapping(value = "/findPage")
     public APIResponse<PageInfo<MagicAgentUserTools>> findPage(@RequestBody MagicAgentUserToolsVo magicAgentUserToolsVo){
@@ -63,13 +61,21 @@ public class MagicAgentUserToolsController {
         return magicAgentUserToolsService.saveMagicAgentUserTool(vo);
     }
 
-    @ApiOperation(value = "编辑工具", notes = "编辑工具")
-    @PostMapping(value = "/updateMagicAgentUserTool")
-    public APIResponse<String> updateMagicAgentUserTool(@RequestBody MagicAgentUserTools vo) {
-        log.info("MagicAgentUserToolsController.updateMagicAgentUserTool: 更新MagicAgentUserTools的请求参数为:{]", JSON.toJSON(vo));
-        return magicAgentUserToolsService.updateMagicAgentUserTool(vo);
+    @ApiOperation(value = "通过工具集code更新工具", notes = "通过工具集code更新工具")
+    @PostMapping(value = "/updateMagicAgentUserToolByToolCode")
+    public APIResponse<String> updateMagicAgentUserToolByToolCode(@RequestBody MagicAgentUserTools vo) {
+        log.info("MagicAgentUserToolsController.updateMagicAgentUserToolByToolCode: 更新MagicAgentUserTools的请求参数为:{]", JSON.toJSON(vo));
+        return magicAgentUserToolsService.updateMagicAgentUserToolByToolCode(vo);
     }
 
+    @ApiOperation(value = "通过工具code集合删除工具集", notes = "通过工具code集合删除工具集")
+    @PostMapping(value = "/deleteMagicAgentUserToolsByToolCodes")
+    public APIResponse<String> deleteMagicAgentUserToolsByToolCodes(@RequestBody List<String> toolCodes) {
+        log.info("MagicAgentUserToolsController.deleteMagicAgentUserToolsByToolCodes: 删除MagicAgentUserTools的请求参数为: toolCodes={}", toolCodes);
+        return magicAgentUserToolsService.deleteMagicAgentUserToolsByToolCodes(toolCodes);
+    }
+
+    /*********************************************以下为备用************************************************************/
     @ApiOperation(value = "通过多个ID查询工具集列表", notes = "通过多个ID查询工具集列表")
     @PostMapping(value = "/getMagicAgentUserToolsByIds")
     public APIResponse<List<MagicAgentUserTools>> getMagicAgentUserToolsByIds(@RequestBody List<String> ids) {
@@ -84,14 +90,6 @@ public class MagicAgentUserToolsController {
         log.info("MagicAgentUserToolsController.deleteMagicAgentUserToolsById: 删除MagicAgentUserTools的请求参数为: id={}", id);
         magicAgentUserToolsService.deleteMagicAgentUserToolsById(id);
         return APIResponse.success("删除成功");
-    }
-
-    @ApiOperation(value = "更新工具状态", notes = "更新工具状态")
-    @PostMapping(value = "/updateToolState")
-    public APIResponse<String> updateToolState(@RequestParam String id, @RequestParam String toolState) {
-        log.info("MagicAgentUserToolsController.updateToolState: 更新MagicAgentUserTools的请求参数为: id={}, toolState={}", id, toolState);
-        magicAgentUserToolsService.updateToolState(id, toolState);
-        return APIResponse.success("更新成功");
     }
 
 }

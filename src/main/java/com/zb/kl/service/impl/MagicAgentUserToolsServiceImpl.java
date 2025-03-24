@@ -58,22 +58,14 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
     }
 
     @Override
-    public void updateToolState(String id, String toolState) {
-        MagicAgentUserTools magicAgentUserTools = getById(id);
-        if (magicAgentUserTools != null) {
-            magicAgentUserTools.setToolState(toolState);
-            updateById(magicAgentUserTools);
-        }
+    public APIResponse deleteMagicAgentUserToolsByToolCodes(List<String> toolCodes) {
+        magicAgentUserToolsMapper.deleteByToolCodes(toolCodes);
+        return APIResponse.success("删除成功！");
     }
 
     @Override
-    public List<MagicAgentUserTools> getMagicAgentUserToolsByToolCodesAndUserId(List<String> toolCodes, String userId) {
-        return magicAgentUserToolsMapper.selectByToolCodesAndUserId(toolCodes, userId);
-    }
-
-    @Override
-    public APIResponse<String> updateMagicAgentUserTool(MagicAgentUserTools vo) {
-        magicAgentUserToolsMapper.updateById(vo);
+    public APIResponse<String> updateMagicAgentUserToolByToolCode(MagicAgentUserTools vo) {
+        magicAgentUserToolsMapper.updateByToolCode(vo);
         return APIResponse.success("更新成功!");
     }
 

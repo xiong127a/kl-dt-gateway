@@ -1,6 +1,5 @@
 package com.zb.kl.service;
 
-
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
@@ -22,13 +21,12 @@ public interface IMagicAgentUserToolsService extends IService<MagicAgentUserTool
 
     void deleteMagicAgentUserToolsById(String id);
 
-    void updateToolState(String id, String toolState);
-
-    List<MagicAgentUserTools> getMagicAgentUserToolsByToolCodesAndUserId(List<String> toolCodes, String userId);
-
-    APIResponse<String> updateMagicAgentUserTool(MagicAgentUserTools vo);
+    APIResponse<String> updateMagicAgentUserToolByToolCode(MagicAgentUserTools vo);
 
     PageInfo<MagicAgentUserTools> findPage(MagicAgentUserToolsVo magicAgentUserToolsVo);
 
     PageInfo<MagicAgentUserTools> findToolsPageByToolCodesAndUserId(List<String> toolCodes, String userId, Long pageNo, Long pageSize);
+
+    APIResponse deleteMagicAgentUserToolsByToolCodes(List<String> toolCodes);
+
 }
