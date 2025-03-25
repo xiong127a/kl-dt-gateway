@@ -26,6 +26,11 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
 
     @Override
     public APIResponse saveMagicAgentUserTool(MagicAgentUserTools magicAgentUserTools) {
+        // 检查同一用户下是否存在相同的工具名称
+        if (existsByUserIdAndToolName(magicAgentUserTools.getUserId(), magicAgentUserTools.getToolName())) {
+            return APIResponse.failure(-1, "同一用户下工具名称不能重复");
+        }
+
         magicAgentUserTools.setId(UUID.randomUUID().toString());
         magicAgentUserTools.setCreateTime(java.time.LocalDateTime.now());
         magicAgentUserTools.setToolState("1");//新建时为启用
@@ -67,6 +72,13 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
     public APIResponse<String> updateMagicAgentUserToolByToolCode(MagicAgentUserTools vo) {
         magicAgentUserToolsMapper.updateByToolCode(vo);
         return APIResponse.success("更新成功!");
+    }
+
+    public boolean existsByUserIdAndToolName(String userId, String toolName) {
+        LambdaQueryWrapper<MagicAgentUserTools> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(MagicAgentUserTools::getUserId, userId)
+               .eq(MagicAgentUserTools::getToolName, toolName);
+        return count(wrapper) > 0;
     }
 
     @Override
