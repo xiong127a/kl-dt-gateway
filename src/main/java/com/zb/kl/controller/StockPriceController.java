@@ -1,6 +1,5 @@
 package com.zb.kl.controller;
 
-import org.apache.commons.text.StringEscapeUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
@@ -89,11 +88,12 @@ public class StockPriceController {
     // 创建一个接口来提供实时股票价格流
     @GetMapping("/realtime-stock-prices")
     public Flux<String> getRealtimeStockPrices() {
-        Sinks.Many<String> stockPriceSink = Sinks.many().replay().latest();
+        Sinks.Many<String> stockPriceSink = Sinks.many().unicast().onBackpressureBuffer();
+//        Sinks.Many<String> stockPriceSink = Sinks.many().replay().latest();
 
         threadPoolExecutor.submit(() -> {
             for (int i = 0; i < 5; i++) {
-                stockPriceSink.tryEmitNext(StringEscapeUtils.escapeHtml4(string.replace("\n","")));
+                stockPriceSink.tryEmitNext(string.replace("\n","\\n"));
                 try {
                     Thread.sleep(5000);
                 } catch (InterruptedException e) {
