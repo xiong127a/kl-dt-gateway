@@ -44,8 +44,8 @@ public class MagicAgentUserToolsController {
 
     @ApiOperation(value = "通过工具code集合和用户id查询工具集列表", notes = "通过工具code集合和用户id查询工具集列表")
     @PostMapping(value = "/findToolsPageByToolCodesAndUserId")
-    public APIResponse<PageInfo<MagicAgentUserTools>> findToolsPageByToolCodesAndUserId(@RequestParam List<String> toolCodes, @RequestParam String userId,
-                                                                                        @RequestParam Long pageNo, @RequestParam Long pageSize){
+    public APIResponse<PageInfo<MagicAgentUserToolsVo>> findToolsPageByToolCodesAndUserId(@RequestParam List<String> toolCodes, @RequestParam String userId,
+                                                                                       @RequestParam Long pageNo, @RequestParam Long pageSize){
         try {
             return APIResponse.success(magicAgentUserToolsService.findToolsPageByToolCodesAndUserId(toolCodes, userId, pageNo, pageSize));
         } catch (Exception e) {

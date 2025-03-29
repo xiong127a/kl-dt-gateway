@@ -4,6 +4,8 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.mapper.MagicAgentUserToolsMapper;
@@ -14,8 +16,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -89,12 +93,57 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
     }
 
     @Override
-    public PageInfo<MagicAgentUserTools> findToolsPageByToolCodesAndUserId(List<String> toolCodes, String userId, Long pageNo, Long pageSize) {
+    public PageInfo<MagicAgentUserToolsVo> findToolsPageByToolCodesAndUserId(List<String> toolCodes, String userId, Long pageNo, Long pageSize) {
         LambdaQueryWrapper<MagicAgentUserTools> wrapper = new LambdaQueryWrapper<>();
-        //通过toolCodes、userId查询
+        // 通过toolCodes、userId查询
         wrapper.in(MagicAgentUserTools::getToolCode, toolCodes)
-                .eq(MagicAgentUserTools::getUserId, userId);
-        return PageInfo.page(this.page(new Page<>(pageNo, pageSize), wrapper));
+               .eq(MagicAgentUserTools::getUserId, userId);
+
+        Page<MagicAgentUserTools> pageResult = this.page(new Page<>(pageNo, pageSize), wrapper);
+
+        // 转换结果为MagicAgentUserToolsVo
+        List<MagicAgentUserToolsVo> voList = pageResult.getRecords().stream()
+            .map(this::convertToVo)
+            .collect(Collectors.toList());
+
+        // 手动构造PageInfo对象
+        PageInfo<MagicAgentUserToolsVo> pageInfo = new PageInfo<>();
+        pageInfo.setTotal(pageResult.getTotal());
+        pageInfo.setCurrentPage(pageNo);
+        pageInfo.setPageSize(pageSize);
+        pageInfo.setTotalList(voList);
+
+        return pageInfo;
     }
 
+    private MagicAgentUserToolsVo convertToVo(MagicAgentUserTools entity) {
+        MagicAgentUserToolsVo vo = new MagicAgentUserToolsVo();
+        // 复制基础字段
+        vo.setId(entity.getId());
+        vo.setUserId(entity.getUserId());
+        vo.setCreateTime(entity.getCreateTime());
+        vo.setToolType(entity.getToolType());
+        vo.setServiceType(entity.getServiceType());
+        vo.setToolCode(entity.getToolCode());
+        vo.setToolId(entity.getToolId());
+        vo.setToolName(entity.getToolName());
+        vo.setToolDesc(entity.getToolDesc());
+        vo.setToolState(entity.getToolState());
+        vo.setToolCategory(entity.getToolCategory());
+
+        // 将toolParms转为List<Map>
+        if (StrUtil.isNotEmpty(entity.getToolParms())) {
+            try {
+                ObjectMapper objectMapper = new ObjectMapper();
+                vo.setToolParmsList(objectMapper.readValue(entity.getToolParms(), new TypeReference<>() {}));
+            } catch (Exception e) {
+                log.error("Failed to parse toolParms: {}", entity.getToolParms(), e);
+                vo.setToolParmsList(Collections.emptyList());
+            }
+        } else {
+            vo.setToolParmsList(Collections.emptyList());
+        }
+
+        return vo;
+    }
 }
