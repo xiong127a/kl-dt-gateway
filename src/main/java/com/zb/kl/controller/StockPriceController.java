@@ -1,5 +1,6 @@
 package com.zb.kl.controller;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Flux;
@@ -9,8 +10,10 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @RestController
 public class StockPriceController {
+    private static final String resultPattern = "</think>";
     private final ThreadPoolExecutor threadPoolExecutor = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>());
     // 创建一个 Sink，用于生成实时数据流
 //    private final Sinks.Many<String> stockPriceSink = Sinks.many().replay().latest();
@@ -25,6 +28,41 @@ public class StockPriceController {
                 .subscribe();
     }*/
 
+    public static void main(String[] args) {
+       try {
+           test();
+       }catch (Exception e){
+           e.printStackTrace();
+       }
+
+        System.out.println(1);
+
+//        String r = "ABc";
+//        String replace = r.replace("c", "C");
+//        System.out.println();
+//
+//
+//        String content = "<think>\n好的，我现在需要处理用户的请求：“介绍一下自己”。首先，用户希望我自我介绍，作为MagicAIAgent，我需要说明自己的功能和能力。让我仔细分析需要使用哪些工具。\n\n首先，用户提到的工具包括magicAgentTool、fileSaver、browserUse、baiduSearch和terminate。不过当前可用的工具里没有magicAgentTool，可能是一个笔误或者用户提到的其他工具？看提供的tools列表，主要有browserUse、fileSaver、baiduSearch和terminate。所以可能用户想让我用这些工具来辅助介绍自己？\n\n不过自我介绍一般不需要调用外部工具，除非需要展示特定功能。例如，如果用户要求我介绍时展示保存文件或浏览器操作的例子，可能需要调用工具。但当前用户的请求比较笼统，只是“介绍一下自己”，所以可能不需要立即使用工具，而是直接生成回答。\n\n不过，我需要确保回答中准确描述我的功能和可用的工具。例如，我可以提到能够使用browserUse来浏览网页，fileSaver保存文件，baiduSearch进行搜索等。但不需要实际调用这些工具，除非用户要求具体的演示。\n\n因此，正确的做法是直接生成自我介绍的文本，说明我的能力和可用工具，而不需要调用任何函数。检查是否有可能需要使用工具的情况，比如如果介绍需要动态信息，但通常自我介绍是静态的，所以不需要。因此，接下来应该用terminate工具结束交互，并返回自我介绍的内容。\n</think>\n\n";
+//        String[] split = content.split("\n</think>\n\n");
+//
+//        if (split.length > 1) {
+//            String replaced = split[1].replace("\n", "\\n");
+//            String result = new StringBuilder()
+//                    .append("<result>")
+//                    .append(replaced)
+//                    .append("</result>")
+//                    .toString();
+//            System.out.println(result);
+//        }
+    }
+
+    private static void test() {
+        try {
+            int i = 1/0;
+        } finally {
+            log.error("组装工具信息、记忆信息失败1111");
+        }
+    }
     String string2 = "好的，我现在遇到了一个问题，用户让我通过百度搜索北京今天的天气并返回气温值。我之前尝试使用browserUse工具来导航到百度首页，然后输入搜索词“北京今天的天气”，但遇到了错误。现在需要分析问题并继续处理。";
     String string = "<think>\n" +
             "好的，我现在遇到了一个问题，用户让我通过百度搜索北京今天的天气并返回气温值。我之前尝试使用browserUse工具来导航到百度首页，然后输入搜索词“北京今天的天气”，但遇到了错误。现在需要分析问题并继续处理。\n" +
@@ -93,13 +131,13 @@ public class StockPriceController {
 
         threadPoolExecutor.submit(() -> {
             for (int i = 0; i < 5; i++) {
-                stockPriceSink.tryEmitNext(string.replace("\n","\\n"));
+                stockPriceSink.tryEmitNext(string.replace("\n", "\\n"));
                 try {
                     Thread.sleep(5000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
-                if (i == 4){
+                if (i == 4) {
                     stockPriceSink.tryEmitComplete();
                 }
             }
@@ -108,4 +146,6 @@ public class StockPriceController {
         return stockPriceSink.asFlux();
         // 订阅Sink，获取实时数据流
     }
+
+
 }
