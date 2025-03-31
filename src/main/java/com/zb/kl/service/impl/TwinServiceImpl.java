@@ -45,7 +45,7 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse<Object> getAllValues(EntityServiceExecuteDto serviceExecuteDto) {
         Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
 
-        APIResponse<Object> response = gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
+        APIResponse<Object> response = (APIResponse<Object>) gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
                 serviceExecuteDto.getEntityCode(), "getAllValues", requestRequestParams);
 
         if (response.getData() != null) {
@@ -126,7 +126,7 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse<Object> getRelationEntityCode(EntityServiceExecuteDto serviceExecuteDto) {
         Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
 
-        APIResponse<Object> response = gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
+        APIResponse<Object> response = (APIResponse<Object>) gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
                 serviceExecuteDto.getEntityCode(), "getRelationEntityCode", requestRequestParams);
 
         NodeView nodeView = NodeView.builder()
@@ -203,7 +203,7 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse<Object> setPropertyValues(EntitySetPropertyValuesDto serviceExecuteDto) {
         Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
 
-        return gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
+        return (APIResponse<Object>) gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
                 serviceExecuteDto.getEntityCode(), "setPropertyValues", requestRequestParams);
     }
 
@@ -211,7 +211,7 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse<Object> setRelationEntityCode(EntitySetRelationDto serviceExecuteDto) {
         Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
 
-        return gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
+        return (APIResponse<Object>) gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
                 serviceExecuteDto.getEntityCode(), "setRelationEntityCode", requestRequestParams);
     }
 
@@ -219,7 +219,7 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse<Object> removeRelationEntityCode(EntityRelationDto serviceExecuteDto) {
         Map<String, Object> requestRequestParams = BeanUtil.copyProperties(serviceExecuteDto, Map.class);
 
-        return gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
+        return (APIResponse<Object>) gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
                 serviceExecuteDto.getEntityCode(), "removeRelationEntityCode", requestRequestParams);
     }
 
@@ -227,7 +227,7 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse<Object> getAspectPropertiesValueHis(TSDBSingleAspectQueryDto tsdbSingleAspectQueryDto) {
         Map<String, Object> requestRequestParams = BeanUtil.copyProperties(tsdbSingleAspectQueryDto, Map.class);
 
-        return gatewayService.executeTwinBody(tsdbSingleAspectQueryDto.getAbilityCode(), tsdbSingleAspectQueryDto.getTwinCode(),
+        return (APIResponse<Object>) gatewayService.executeTwinBody(tsdbSingleAspectQueryDto.getAbilityCode(), tsdbSingleAspectQueryDto.getTwinCode(),
                 tsdbSingleAspectQueryDto.getEntityCode(), "getAspectPropertiesValueHis", requestRequestParams);
     }
 
@@ -235,7 +235,7 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse<Object> getPropertiesValueHis(TSDBCommonQueryDto tsdbCommonQueryDto) {
         Map<String, Object> requestRequestParams = BeanUtil.copyProperties(tsdbCommonQueryDto, Map.class);
 
-        APIResponse<Object> response = gatewayService.executeTwinBody(tsdbCommonQueryDto.getAbilityCode(), tsdbCommonQueryDto.getTwinCode(),
+        APIResponse<Object> response = (APIResponse<Object>) gatewayService.executeTwinBody(tsdbCommonQueryDto.getAbilityCode(), tsdbCommonQueryDto.getTwinCode(),
                 tsdbCommonQueryDto.getEntityCode(), "getPropertiesValueHis", requestRequestParams);
 
         if (response.getCode().equals(0)) {

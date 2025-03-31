@@ -31,6 +31,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Flux;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -194,12 +195,13 @@ public class GatewayServiceImpl implements GatewayService {
      * @return
      */
     @Override
-    public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
+    public Object executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
         return executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, null, null);
     }
 
     @Override
-    public APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, HttpServletRequest request, HttpServletResponse response) {
+    public Object executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode,
+                                       Map<String, Object> params, HttpServletRequest request, HttpServletResponse response) {
         String resultStr = null;
         try {
             MDC.put("abilityCode", abilitycode);
@@ -267,6 +269,29 @@ public class GatewayServiceImpl implements GatewayService {
                         log.error("调用外部接口异常,e={}", e.getMessage());
                     }
                     return null;
+                } else if (MediaType.TEXT_EVENT_STREAM_VALUE.equals(acceptHeader)) {
+                    Request httpRequest = createLlmRequest(url, acceptHeader, JSONUtil.toJsonStr(params));
+                    if (httpRequest == null) {
+                        throw new RuntimeException("httpRequest is null");
+                    }
+                    try {
+                        Flux<String> flux = WebClient.create()
+                                .post()
+                                .uri(url)
+                                .header(Const.TRACE_ID, MDC.get("traceId") == null ? "" : MDC.get("traceId"))
+                                .header(HttpHeaders.ACCEPT, MediaType.TEXT_EVENT_STREAM_VALUE)
+                                .bodyValue(params)
+                                .retrieve()
+                                .onStatus(HttpStatus::is4xxClientError, r ->
+                                        r.bodyToMono(String.class).map(body ->
+                                                new RuntimeException("Client error: " + body))
+                                )
+                                .bodyToFlux(String.class);
+
+                        return flux;
+                    } catch (Exception e) {
+                        log.error("调用外部接口异常,e={}", e.getMessage());
+                    }
                 }
             }
 

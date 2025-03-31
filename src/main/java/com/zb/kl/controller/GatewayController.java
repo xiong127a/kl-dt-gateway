@@ -48,7 +48,7 @@ public class GatewayController {
      */
     @ApiOperation(value = "调用孪生体实体服务", notes = "调用孪生体实体服务")
     @PostMapping("/{abilitycode}/twin/{twincode}/entity/{entitycode}/service/{servicecode}")
-    public APIResponse executeTwinBody(@PathVariable("abilitycode") String abilitycode, @PathVariable("twincode") String twincode,
+    public Object executeTwinBody(@PathVariable("abilitycode") String abilitycode, @PathVariable("twincode") String twincode,
                                        @PathVariable("entitycode") String entitycode, @PathVariable("servicecode") String servicecode,
                                        @RequestBody Map<String, Object> params, HttpServletRequest request, HttpServletResponse response) {
         return gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, request, response);
@@ -66,13 +66,13 @@ public class GatewayController {
     })
     @PostMapping("/{abilitycode}/twin/{twincode}/entity/{entitycode}/prop/{propcode}/function/{function}")
     public Object executeModelService(@PathVariable("abilitycode") String abilitycode,
-                                                 @PathVariable("twincode") String twincode,
-                                                 @PathVariable("entitycode") String entitycode,
-                                                 @PathVariable("propcode") String propCode,
-                                                 @PathVariable("function") String function,
-                                                 @RequestBody Map<String, Object> params,
-                                                 @RequestHeader(name = "Accept", required = false) String accept) {
-        return gatewayService.executeModelService(abilitycode, twincode, entitycode,propCode, function, params,accept);
+                                      @PathVariable("twincode") String twincode,
+                                      @PathVariable("entitycode") String entitycode,
+                                      @PathVariable("propcode") String propCode,
+                                      @PathVariable("function") String function,
+                                      @RequestBody Map<String, Object> params,
+                                      @RequestHeader(name = "Accept", required = false) String accept) {
+        return gatewayService.executeModelService(abilitycode, twincode, entitycode, propCode, function, params, accept);
     }
 
     /**
