@@ -25,6 +25,7 @@ import com.zb.kl.util.OkHttpCli;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
 import okio.BufferedSource;
+import org.jetbrains.annotations.NotNull;
 import org.slf4j.MDC;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -201,7 +202,7 @@ public class GatewayServiceImpl implements GatewayService {
 
     @Override
     public Object executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode,
-                                       Map<String, Object> params, HttpServletRequest request, HttpServletResponse response) {
+                                  Map<String, Object> params, HttpServletRequest request, HttpServletResponse response) {
         String resultStr = null;
         try {
             MDC.put("abilityCode", abilitycode);
@@ -275,20 +276,7 @@ public class GatewayServiceImpl implements GatewayService {
                         throw new RuntimeException("httpRequest is null");
                     }
                     try {
-                        Flux<String> flux = WebClient.create()
-                                .post()
-                                .uri(url)
-                                .header(Const.TRACE_ID, MDC.get("traceId") == null ? "" : MDC.get("traceId"))
-                                .header(HttpHeaders.ACCEPT, MediaType.TEXT_EVENT_STREAM_VALUE)
-                                .bodyValue(params)
-                                .retrieve()
-                                .onStatus(HttpStatus::is4xxClientError, r ->
-                                        r.bodyToMono(String.class).map(body ->
-                                                new RuntimeException("Client error: " + body))
-                                )
-                                .bodyToFlux(String.class);
-
-                        return flux;
+                        return getFlux(params, url);
                     } catch (Exception e) {
                         log.error("调用外部接口异常,e={}", e.getMessage());
                     }
@@ -301,7 +289,7 @@ public class GatewayServiceImpl implements GatewayService {
             while (currentRetry <= maxRetries) {
                 //判断是POST还是GET请求
                 try {
-                    apiResponse = okHttpCli.doPostJson(url, JSON.toJSONString(params));
+                    apiResponse = okHttpCli.doPostJson(url, JSON.toJSONString(params), request);
                     // 如果请求成功，则跳出循环
                     break;
                 } catch (TimeoutException e) {
@@ -323,6 +311,7 @@ public class GatewayServiceImpl implements GatewayService {
             try {
                 if (apiResponse.getData() != null) {
                     JSONObject twinResultJsonObj = JSON.parseObject((String) apiResponse.getData());
+                    String debug = request != null ? request.getHeader("Debug") : null;
                     /**
                      * twinResultJsonObj有2种结构：
                      * 1.dataset结构,data是数组,{\"code\":100000,\"data\":{\"schema\":[{\"dataType\":\"STRING\",\"name\":\"showName\",\"description\":\"AspectModel show name\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"latitude\",\"description\":\"latitude\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"name\",\"description\":\"AspectModel name\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"description\",\"description\":\"AspectModel description\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"flightId\",\"description\":\"flightId\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"height\",\"description\":\"height\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"longitude\",\"description\":\"longitude\",\"order\":0}],\"data\":[{\"latitude\":117.6,\"flightId\":\"202405101650\",\"height\":10000.0,\"longitude\":40.07}]},\"message\":\"请求成功\"}
@@ -333,7 +322,14 @@ public class GatewayServiceImpl implements GatewayService {
                         JSONObject data = twinResultJsonObj.getJSONObject("data");
                         //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
                         if ("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode)) {
+                            if (null != debug) {
+                                return APIResponse.success(analysis(data), twinResultJsonObj.getString("traceId"));
+                            }
                             return APIResponse.success(analysis(data));
+                        }
+
+                        if (null != debug) {
+                            return APIResponse.success(data, twinResultJsonObj.getString("traceId"));
                         }
                         return APIResponse.success(data);
                     } else {
@@ -342,6 +338,9 @@ public class GatewayServiceImpl implements GatewayService {
                         JSONObject data = twinResultJsonObj.getJSONObject("data");
                         //失败时返回：
 //                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
+                        if (null != debug) {
+                            return APIResponse.failure(code, "引擎执行失败,结果：" + message, "引擎执行失败,结果：" + message, twinResultJsonObj.getString("traceId"));
+                        }
                         return APIResponse.failure(code, "引擎执行失败,结果：" + message, "引擎执行失败,结果：" + message);
                     }
                 }
@@ -354,6 +353,22 @@ public class GatewayServiceImpl implements GatewayService {
         } catch (Exception e) {
             return APIResponse.failure(-1, "执行失败,原因为：" + resultStr);
         }
+    }
+
+    @NotNull
+    private static Flux<String> getFlux(Map<String, Object> params, String url) {
+        return WebClient.create()
+                .post()
+                .uri(url)
+                .header(Const.TRACE_ID, MDC.get("traceId") == null ? "" : MDC.get("traceId"))
+                .header(HttpHeaders.ACCEPT, MediaType.TEXT_EVENT_STREAM_VALUE)
+                .bodyValue(params)
+                .retrieve()
+                .onStatus(HttpStatus::is4xxClientError, r ->
+                        r.bodyToMono(String.class).map(body ->
+                                new RuntimeException("Client error: " + body))
+                )
+                .bodyToFlux(String.class);
     }
 
     private Request createLlmRequest(String urlString, String accept, String content) {
@@ -682,18 +697,7 @@ public class GatewayServiceImpl implements GatewayService {
                     serverIP, abilitycode, twincode, entitycode, propCode, function);
 
             if (MediaType.TEXT_EVENT_STREAM_VALUE.equals(accept)) {
-                return WebClient.create()
-                        .post()
-                        .uri(url)
-                        .header(Const.TRACE_ID, MDC.get("traceId") == null ? "" : MDC.get("traceId"))
-                        .header(HttpHeaders.ACCEPT, MediaType.TEXT_EVENT_STREAM_VALUE)
-                        .bodyValue(params)
-                        .retrieve()
-                        .onStatus(HttpStatus::is4xxClientError, response ->
-                                response.bodyToMono(String.class).map(body ->
-                                        new RuntimeException("Client error: " + body))
-                        )
-                        .bodyToFlux(String.class);
+                return getFlux(params, url);
             }
 
             //当前重试次数
