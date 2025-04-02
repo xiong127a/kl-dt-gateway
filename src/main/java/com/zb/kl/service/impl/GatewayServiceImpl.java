@@ -323,13 +323,20 @@ public class GatewayServiceImpl implements GatewayService {
                         //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
                         if ("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode)) {
                             if (null != debug) {
-                                return APIResponse.success(analysis(data), twinResultJsonObj.getString("traceId"));
+                                Map<String, Object> map = new HashMap<>();
+                                map.put("data", analysis(data));
+                                map.put("traceId", twinResultJsonObj.getString("traceId"));
+                                return APIResponse.success(map);
                             }
+
                             return APIResponse.success(analysis(data));
                         }
 
                         if (null != debug) {
-                            return APIResponse.success(data, twinResultJsonObj.getString("traceId"));
+                            Map<String, Object> map = new HashMap<>();
+                            map.put("data", data);
+                            map.put("traceId", twinResultJsonObj.getString("traceId"));
+                            return APIResponse.success(map);
                         }
                         return APIResponse.success(data);
                     } else {
@@ -338,10 +345,14 @@ public class GatewayServiceImpl implements GatewayService {
                         JSONObject data = twinResultJsonObj.getJSONObject("data");
                         //失败时返回：
 //                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
+                        String errorMsg = "引擎执行失败,结果：" + message;
                         if (null != debug) {
-                            return APIResponse.failure(code, "引擎执行失败,结果：" + message, "引擎执行失败,结果：" + message, twinResultJsonObj.getString("traceId"));
+                            Map<String, Object> map = new HashMap<>();
+                            map.put("data", errorMsg);
+                            map.put("traceId", twinResultJsonObj.getString("traceId"));
+                            return APIResponse.failure(code, errorMsg, map);
                         }
-                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, "引擎执行失败,结果：" + message);
+                        return APIResponse.failure(code, errorMsg, errorMsg);
                     }
                 }
             } catch (Exception e) {
