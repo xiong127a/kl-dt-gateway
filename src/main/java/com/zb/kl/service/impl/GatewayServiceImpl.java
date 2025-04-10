@@ -29,6 +29,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.HashMap;
@@ -234,19 +235,16 @@ public class GatewayServiceImpl implements GatewayService {
                     if (httpRequest == null) {
                         throw new RuntimeException("httpRequest is null");
                     }
-                    try (Response httpRes = okHttpClient.newCall(httpRequest).execute(); var outputStream = response.getOutputStream()) {
+                    try (Response httpRes = okHttpClient.newCall(httpRequest).execute(); ServletOutputStream outputStream = response.getOutputStream()) {
                         if (httpRes.isSuccessful()) {
                             response.setContentType(acceptHeader);
                             response.setCharacterEncoding("UTF-8");
-                            StringBuilder sb = new StringBuilder();
                             ResponseBody responseBody = httpRes.body();
                             if (responseBody != null) {
                                 BufferedSource source = responseBody.source();
                                 while (!source.exhausted()) {
                                     String line = source.readUtf8Line();
                                     if (line != null){
-                                        System.out.println(line);
-                                        sb.append(line);
                                         outputStream.write(line.getBytes());
                                         outputStream.flush();
                                     }
