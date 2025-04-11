@@ -63,4 +63,6 @@ public interface TwinEntityService {
     Object updateLLMChat(LLMChat llmChat);
 
     Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery);
+
+    Object doubleNameCheck(String entityName);
 }
