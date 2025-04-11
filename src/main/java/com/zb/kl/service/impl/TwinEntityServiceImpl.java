@@ -365,8 +365,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery) {
-//        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
-        String engineIp = "192.168.18.41";
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getDigitalTwinEntity";
 
         String response;
