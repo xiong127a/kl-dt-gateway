@@ -61,4 +61,6 @@ public interface TwinEntityService {
     Object deleteLLMChat(String id);
 
     Object updateLLMChat(LLMChat llmChat);
+
+    Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery);
 }

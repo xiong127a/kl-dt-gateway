@@ -365,4 +365,14 @@ public class TwinEntityController {
         log.info("Twin updateLLMChat result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
+
+    @ApiOperation(value = "查询孪生体实体列表-新", notes = "查询孪生体实体列表-新")
+    @GetMapping(value = "/getDigitalTwinEntity")
+    public Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery) throws JsonProcessingException {
+        Object result = entityService.getDigitalTwinEntity(twinEntityQuery);
+        log.info("Twin getDigitalTwinEntity result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+
 }
