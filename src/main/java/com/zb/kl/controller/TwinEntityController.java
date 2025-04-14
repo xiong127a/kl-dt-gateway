@@ -377,11 +377,18 @@ public class TwinEntityController {
 
     @ApiOperation(value = "查询实体重名", notes = "查询实体重名")
     @ApiImplicitParams({
-            @ApiImplicitParam(paramType = "query", name = "entityName", value = "实体名称", dataType = "String", required = true)
+            @ApiImplicitParam(paramType = "query", name = "entityName", value = "实体名称", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "userId", value = "用户id", dataType = "String", required = true)
     })
     @GetMapping(value = "/doubleNameCheck")
-    public Object doubleNameCheck(String entityName) throws JsonProcessingException {
-        Object result = entityService.doubleNameCheck(entityName);
+    public Object doubleNameCheck(String entityName, String userId) throws JsonProcessingException {
+        if (StringUtils.isBlank(entityName)) {
+            return Response.failure("实体名称不能为空");
+        }
+        if (StringUtils.isBlank(userId)) {
+            return Response.failure("用户id不能为空");
+        }
+        Object result = entityService.doubleNameCheck(entityName, userId);
         log.info("Twin doubleNameCheck result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }

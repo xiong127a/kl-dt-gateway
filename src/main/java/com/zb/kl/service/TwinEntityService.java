@@ -64,5 +64,5 @@ public interface TwinEntityService {
 
     Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery);
 
-    Object doubleNameCheck(String entityName);
+    Object doubleNameCheck(String entityName, String userId);
 }
