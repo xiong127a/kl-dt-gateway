@@ -30,10 +30,10 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
 
     @Override
     public APIResponse saveMagicAgentUserTool(MagicAgentUserTools magicAgentUserTools) {
-        // 检查同一用户下是否存在相同的工具名称
-        if (existsByUserIdAndToolName(magicAgentUserTools.getUserId(), magicAgentUserTools.getToolName())) {
+        // 检查同一用户下是否存在相同的工具名称,去掉，不需要校验了
+        /*if (existsByUserIdAndToolName(magicAgentUserTools.getUserId(), magicAgentUserTools.getToolName())) {
             return APIResponse.failure(-1, "同一用户下工具名称不能重复");
-        }
+        }*/
 
         magicAgentUserTools.setId(UUID.randomUUID().toString());
         magicAgentUserTools.setCreateTime(java.time.LocalDateTime.now());
