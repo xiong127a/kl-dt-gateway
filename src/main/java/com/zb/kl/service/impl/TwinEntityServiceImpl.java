@@ -393,6 +393,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object doubleNameCheck(String entityName) {
         String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        entityName = URLEncoder.encode(entityName, StandardCharsets.UTF_8);
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/doubleNameCheck?entityName="+entityName;
 
         try {
