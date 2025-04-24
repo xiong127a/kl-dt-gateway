@@ -12,6 +12,7 @@ import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.HttpClient;
+import com.zb.kl.model.vo.LLMConfigurationVo;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.service.ZkServiceDiscoveryImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -398,6 +399,19 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
         try {
             return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object updateLLMConfiguration(LLMConfigurationVo vo) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/updateLLMConfiguration";
+
+        try {
+            return HttpUtil.post(url, objectMapper.writeValueAsString(vo));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);

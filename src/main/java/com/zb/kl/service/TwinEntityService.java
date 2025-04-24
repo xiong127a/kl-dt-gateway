@@ -3,6 +3,7 @@ package com.zb.kl.service;
 import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
+import com.zb.kl.model.vo.LLMConfigurationVo;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.io.File;
@@ -65,4 +66,6 @@ public interface TwinEntityService {
     Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery);
 
     Object doubleNameCheck(String entityName, String userId);
+
+    Object updateLLMConfiguration(LLMConfigurationVo vo);
 }

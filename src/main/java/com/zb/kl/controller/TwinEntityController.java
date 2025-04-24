@@ -9,6 +9,7 @@ import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
+import com.zb.kl.model.vo.LLMConfigurationVo;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.util.FileUtil;
 import io.swagger.annotations.ApiImplicitParam;
@@ -392,4 +393,13 @@ public class TwinEntityController {
         log.info("Twin doubleNameCheck result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
+
+    @ApiOperation(value = "更新LLM配置", notes = "更新LLM配置")
+    @PostMapping(value = "/updateLLMConfiguration")
+    public Object updateLLMConfiguration(@RequestBody LLMConfigurationVo vo) throws JsonProcessingException {
+        Object result = entityService.updateLLMConfiguration(vo);
+        log.info("Twin updateLLMConfiguration result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
 }
