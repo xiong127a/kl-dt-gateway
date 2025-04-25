@@ -1,6 +1,8 @@
 package com.zb.kl.service.impl;
 
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -8,14 +10,20 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
+import com.zb.kl.kldtcommons.common.exceptions.CommonException;
+import com.zb.kl.kldtmetadata.metadata.AiToolsDefinition;
+import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
 import com.zb.kl.mapper.MagicAgentUserToolsMapper;
 import com.zb.kl.model.entity.MagicAgentUserTools;
 import com.zb.kl.model.vo.MagicAgentUserToolsVo;
 import com.zb.kl.service.IMagicAgentUserToolsService;
+import com.zb.kl.service.ZkServiceDiscoveryImpl;
+import com.zb.kl.util.PageUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -130,14 +138,36 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
             .map(this::convertToVo)
             .collect(Collectors.toList());
 
-        // 手动构造PageInfo对象
-        PageInfo<MagicAgentUserToolsVo> pageInfo = new PageInfo<>();
-        pageInfo.setTotal(pageResult.getTotal());
-        pageInfo.setCurrentPage(pageNo);
-        pageInfo.setPageSize(pageSize);
-        pageInfo.setTotalList(voList);
+        voList.addAll(getBuiltinTools());
 
-        return pageInfo;
+        return PageUtils.getPageList(voList, pageNo, pageSize);
+    }
+
+    private List<MagicAgentUserToolsVo> getBuiltinTools() {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/tools/list";
+        List<MagicAgentUserToolsVo> retList = new ArrayList<>();
+        try {
+            String respStr = HttpUtil.get(url);
+            if (StrUtil.isNotEmpty(respStr)) {
+                List<AiToolsDefinition> aiToolsDefinitions = JSON.parseArray(respStr, AiToolsDefinition.class);
+                if (aiToolsDefinitions != null && !aiToolsDefinitions.isEmpty()) {
+                    AiToolsDefinition aiToolsDefinition = aiToolsDefinitions.get(0);
+                    for (ServiceDefinition service : aiToolsDefinition.getServices()) {
+                        MagicAgentUserToolsVo magicAgentUserTools = new MagicAgentUserToolsVo();
+                        magicAgentUserTools.setToolCode(service.getCode());
+                        magicAgentUserTools.setToolName(service.getName());
+                        magicAgentUserTools.setToolDesc(service.getDescription());
+                        magicAgentUserTools.setToolType("1");
+                        retList.add(magicAgentUserTools);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+        return retList;
     }
 
     private MagicAgentUserToolsVo convertToVo(MagicAgentUserTools entity) {
