@@ -3,6 +3,7 @@ package com.zb.kl.service.impl;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -150,16 +151,21 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
         try {
             String respStr = HttpUtil.get(url);
             if (StrUtil.isNotEmpty(respStr)) {
-                List<AiToolsDefinition> aiToolsDefinitions = JSON.parseArray(respStr, AiToolsDefinition.class);
-                if (aiToolsDefinitions != null && !aiToolsDefinitions.isEmpty()) {
-                    AiToolsDefinition aiToolsDefinition = aiToolsDefinitions.get(0);
-                    for (ServiceDefinition service : aiToolsDefinition.getServices()) {
-                        MagicAgentUserToolsVo magicAgentUserTools = new MagicAgentUserToolsVo();
-                        magicAgentUserTools.setToolCode(service.getCode());
-                        magicAgentUserTools.setToolName(service.getName());
-                        magicAgentUserTools.setToolDesc(service.getDescription());
-                        magicAgentUserTools.setToolType("1");
-                        retList.add(magicAgentUserTools);
+                JSONObject respObj = JSON.parseObject(respStr);
+                int code = respObj.getIntValue("code");
+                if (code == 0) {
+                    String dataStr = respObj.getString("data");
+                    List<AiToolsDefinition> aiToolsDefinitions = JSON.parseArray(dataStr, AiToolsDefinition.class);
+                    if (aiToolsDefinitions != null && !aiToolsDefinitions.isEmpty()) {
+                        AiToolsDefinition aiToolsDefinition = aiToolsDefinitions.get(0);
+                        for (ServiceDefinition service : aiToolsDefinition.getServices()) {
+                            MagicAgentUserToolsVo magicAgentUserTools = new MagicAgentUserToolsVo();
+                            magicAgentUserTools.setToolCode(service.getCode());
+                            magicAgentUserTools.setToolName(service.getName());
+                            magicAgentUserTools.setToolDesc(service.getDescription());
+                            magicAgentUserTools.setToolType("1");
+                            retList.add(magicAgentUserTools);
+                        }
                     }
                 }
             }
