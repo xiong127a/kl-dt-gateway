@@ -13,7 +13,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.PageInfo;
 import com.zb.kl.kldtcommons.common.exceptions.CommonException;
 import com.zb.kl.kldtmetadata.metadata.AiToolsDefinition;
-import com.zb.kl.kldtmetadata.metadata.ServiceDefinition;
+import com.zb.kl.kldtmetadata.metadata.ServiceImplementationDefinition;
 import com.zb.kl.mapper.MagicAgentUserToolsMapper;
 import com.zb.kl.model.entity.MagicAgentUserTools;
 import com.zb.kl.model.vo.MagicAgentUserToolsVo;
@@ -158,7 +158,7 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
                     List<AiToolsDefinition> aiToolsDefinitions = JSON.parseArray(dataStr, AiToolsDefinition.class);
                     if (aiToolsDefinitions != null && !aiToolsDefinitions.isEmpty()) {
                         AiToolsDefinition aiToolsDefinition = aiToolsDefinitions.get(0);
-                        for (ServiceDefinition service : aiToolsDefinition.getServices()) {
+                        for (ServiceImplementationDefinition service : aiToolsDefinition.getServiceImplementations()) {
                             MagicAgentUserToolsVo magicAgentUserTools = new MagicAgentUserToolsVo();
                             magicAgentUserTools.setToolCode(service.getCode());
                             magicAgentUserTools.setToolName(service.getName());
