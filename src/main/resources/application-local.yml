@@ -84,3 +84,13 @@ minio:
   bucketName: digital-twin-icon
   multimediaBucketName: digital-twin-multimedia
   objectStorageBucketName: digital-twin-icon
+
+# License 相关配置
+license:
+  # 主题-需询问授权方
+  subject: xxxz
+  # license 位置可自定义存放位置
+  licensePath: C:${file.separator}.lic${file.separator}config${file.separator}license.lic
+  publicCertsKeystore: C:${file.separator}.lic${file.separator}config${file.separator}publicCerts.keystore
+  #忽略权限路径地址
+  excludeUrls: [ "/v3/**"]
