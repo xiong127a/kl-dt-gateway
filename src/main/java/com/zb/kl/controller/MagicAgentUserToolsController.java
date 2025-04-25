@@ -54,6 +54,19 @@ public class MagicAgentUserToolsController {
         }
     }
 
+
+    @ApiOperation(value = "通过实体code和用户id查询工具集列表", notes = "通过实体code和用户id查询工具集列表")
+    @PostMapping(value = "/findToolsPageByEntiyCodeAndUserId")
+    public APIResponse<PageInfo<MagicAgentUserToolsVo>> findToolsPageByEntiyCodeAndUserId(@RequestParam String entityCode, @RequestParam String userId,
+                                                                                          @RequestParam Long pageNo, @RequestParam Long pageSize){
+        try {
+            return APIResponse.success(magicAgentUserToolsService.findToolsPageByEntiyCodeAndUserId(entityCode, userId, pageNo, pageSize));
+        } catch (Exception e) {
+            log.error("MagicAgentUserToolsController.findToolsPageByEntiyCodeAndUserId error,e={}", e);
+            return APIResponse.failure(-1, String.format("MagicAgentUserToolsController.findToolsPageByEntiyCodeAndUserId error. Error reason is [%s]", e.getMessage()));
+        }
+    }
+
     @ApiOperation(value = "保存用户制作的工具集", notes = "保存用户制作的工具集")
     @PostMapping(value = "/saveMagicAgentUserTool")
     public APIResponse<String> saveMagicAgentUserTool(@RequestBody MagicAgentUserTools vo) {

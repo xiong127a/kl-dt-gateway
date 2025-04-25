@@ -116,6 +116,30 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
         return pageInfo;
     }
 
+    @Override
+    public PageInfo<MagicAgentUserToolsVo> findToolsPageByEntiyCodeAndUserId(String entityCode, String userId, Long pageNo, Long pageSize) {
+        LambdaQueryWrapper<MagicAgentUserTools> wrapper = new LambdaQueryWrapper<>();
+        // 通过toolCodes、userId查询
+        wrapper.eq(MagicAgentUserTools::getEntityCode, entityCode)
+               .eq(MagicAgentUserTools::getUserId, userId);
+
+        Page<MagicAgentUserTools> pageResult = this.page(new Page<>(pageNo, pageSize), wrapper);
+
+        // 转换结果为MagicAgentUserToolsVo
+        List<MagicAgentUserToolsVo> voList = pageResult.getRecords().stream()
+            .map(this::convertToVo)
+            .collect(Collectors.toList());
+
+        // 手动构造PageInfo对象
+        PageInfo<MagicAgentUserToolsVo> pageInfo = new PageInfo<>();
+        pageInfo.setTotal(pageResult.getTotal());
+        pageInfo.setCurrentPage(pageNo);
+        pageInfo.setPageSize(pageSize);
+        pageInfo.setTotalList(voList);
+
+        return pageInfo;
+    }
+
     private MagicAgentUserToolsVo convertToVo(MagicAgentUserTools entity) {
         MagicAgentUserToolsVo vo = new MagicAgentUserToolsVo();
         // 复制基础字段

@@ -27,6 +27,7 @@ public interface IMagicAgentUserToolsService extends IService<MagicAgentUserTool
 
     PageInfo<MagicAgentUserToolsVo> findToolsPageByToolCodesAndUserId(List<String> toolCodes, String userId, Long pageNo, Long pageSize);
 
-    APIResponse deleteMagicAgentUserToolsByToolCodes(List<String> toolCodes);
+    PageInfo<MagicAgentUserToolsVo> findToolsPageByEntiyCodeAndUserId(String entityCode, String userId, Long pageNo, Long pageSize);
 
+    APIResponse deleteMagicAgentUserToolsByToolCodes(List<String> toolCodes);
 }
