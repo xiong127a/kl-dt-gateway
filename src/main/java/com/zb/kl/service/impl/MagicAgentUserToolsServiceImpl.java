@@ -154,6 +154,14 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
         return PageUtils.getPageList(voList, pageNo, pageSize);
     }
 
+    @Override
+    public Boolean checkToolExistsByEntityCodeAndToolName(String entityCode, String toolName) {
+        LambdaQueryWrapper<MagicAgentUserTools> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(MagicAgentUserTools::getEntityCode, entityCode)
+           .eq(MagicAgentUserTools::getToolName, toolName);
+        return count(wrapper) > 0;
+    }
+
     private List<MagicAgentUserToolsVo> getBuiltinTools() {
         String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/tools/list";

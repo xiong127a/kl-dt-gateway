@@ -92,6 +92,19 @@ public class MagicAgentUserToolsController {
         return magicAgentUserToolsService.deleteMagicAgentUserToolsByToolCodes(toolCodes);
     }
 
+    @ApiOperation(value = "校验工具是否存在", notes = "通过实体code和工具名称校验工具是否存在")
+    @PostMapping(value = "/checkToolExistsByEntityCodeAndToolName")
+    public APIResponse<Boolean> checkToolExistsByEntityCodeAndToolName(
+            @RequestParam String entityCode,
+            @RequestParam String toolName) {
+        try {
+            return APIResponse.success(magicAgentUserToolsService.checkToolExistsByEntityCodeAndToolName(entityCode, toolName));
+        } catch (Exception e) {
+            log.error("MagicAgentUserToolsController.checkToolExistsByEntityCodeAndToolName error,e={}", e);
+            return APIResponse.failure(-1, String.format("MagicAgentUserToolsController.checkToolExistsByEntityCodeAndToolName error. Error reason is [%s]", e.getMessage()));
+        }
+    }
+
     /*********************************************以下为备用************************************************************/
     @ApiOperation(value = "通过多个ID查询工具集列表", notes = "通过多个ID查询工具集列表")
     @PostMapping(value = "/getMagicAgentUserToolsByIds")

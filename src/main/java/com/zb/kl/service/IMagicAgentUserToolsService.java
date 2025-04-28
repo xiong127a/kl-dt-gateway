@@ -35,4 +35,13 @@ public interface IMagicAgentUserToolsService extends IService<MagicAgentUserTool
             String toolName);
 
     APIResponse deleteMagicAgentUserToolsByToolCodes(List<String> toolCodes);
+
+    /**
+     * 校验工具是否存在
+     * @param entityCode 实体code
+     * @param toolName 工具名称
+     * @return 是否存在
+     */
+    Boolean checkToolExistsByEntityCodeAndToolName(String entityCode, String toolName);
+
 }
