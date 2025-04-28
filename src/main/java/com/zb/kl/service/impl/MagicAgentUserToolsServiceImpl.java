@@ -139,7 +139,7 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
 
         // 如果 toolName 不为空，则添加模糊查询条件
         if (StrUtil.isNotEmpty(toolName)) {
-            wrapper.like(MagicAgentUserTools::getToolName, toolName);
+            wrapper.eq(MagicAgentUserTools::getToolName, toolName);
         }
 
         Page<MagicAgentUserTools> pageResult = this.page(new Page<>(pageNo, pageSize), wrapper);
