@@ -126,11 +126,21 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
     }
 
     @Override
-    public PageInfo<MagicAgentUserToolsVo> findToolsPageByEntiyCodeAndUserId(String entityCode, String userId, Long pageNo, Long pageSize) {
+    public PageInfo<MagicAgentUserToolsVo> findToolsPageByEntiyCodeAndUserId(
+            String entityCode, 
+            String userId, 
+            Long pageNo, 
+            Long pageSize,
+            String toolName) {
         LambdaQueryWrapper<MagicAgentUserTools> wrapper = new LambdaQueryWrapper<>();
         // 通过toolCodes、userId查询
         wrapper.eq(MagicAgentUserTools::getEntityCode, entityCode)
                .eq(MagicAgentUserTools::getUserId, userId);
+
+        // 如果 toolName 不为空，则添加模糊查询条件
+        if (StrUtil.isNotEmpty(toolName)) {
+            wrapper.like(MagicAgentUserTools::getToolName, toolName);
+        }
 
         Page<MagicAgentUserTools> pageResult = this.page(new Page<>(pageNo, pageSize), wrapper);
 

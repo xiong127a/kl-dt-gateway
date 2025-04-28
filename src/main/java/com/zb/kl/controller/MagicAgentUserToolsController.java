@@ -57,10 +57,14 @@ public class MagicAgentUserToolsController {
 
     @ApiOperation(value = "通过实体code和用户id查询工具集列表", notes = "通过实体code和用户id查询工具集列表")
     @PostMapping(value = "/findToolsPageByEntiyCodeAndUserId")
-    public APIResponse<PageInfo<MagicAgentUserToolsVo>> findToolsPageByEntiyCodeAndUserId(@RequestParam String entityCode, @RequestParam String userId,
-                                                                                          @RequestParam Long pageNo, @RequestParam Long pageSize){
+    public APIResponse<PageInfo<MagicAgentUserToolsVo>> findToolsPageByEntiyCodeAndUserId(
+            @RequestParam String entityCode, 
+            @RequestParam String userId,
+            @RequestParam Long pageNo, 
+            @RequestParam Long pageSize,
+            @RequestParam(required = false) String toolName) {
         try {
-            return APIResponse.success(magicAgentUserToolsService.findToolsPageByEntiyCodeAndUserId(entityCode, userId, pageNo, pageSize));
+            return APIResponse.success(magicAgentUserToolsService.findToolsPageByEntiyCodeAndUserId(entityCode, userId, pageNo, pageSize, toolName));
         } catch (Exception e) {
             log.error("MagicAgentUserToolsController.findToolsPageByEntiyCodeAndUserId error,e={}", e);
             return APIResponse.failure(-1, String.format("MagicAgentUserToolsController.findToolsPageByEntiyCodeAndUserId error. Error reason is [%s]", e.getMessage()));
