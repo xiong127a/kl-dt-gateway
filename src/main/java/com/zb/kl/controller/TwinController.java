@@ -106,7 +106,9 @@ public class TwinController {
     @PostMapping("/getRelationEntityCode")
     public APIResponse<Object> getRelationEntityCode(@RequestBody EntityServiceExecuteDto serviceExecuteDto) {
         log.info("Twin execute method getRelationEntityCode [RequestBody={}] start...", serviceExecuteDto);
-
+        if(serviceExecuteDto.getRecursive() == null){
+            serviceExecuteDto.setRecursive(true);
+        }
         APIResponse<Object> response = twinService.getRelationEntityCode(serviceExecuteDto);
 
         log.info("Twin execute method getRelationEntityCode [Response={}] completed.", response);
