@@ -8,6 +8,7 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import javax.servlet.http.HttpServletRequest;
 import java.io.File;
 import java.util.Map;
 
@@ -123,7 +124,12 @@ public class OkHttpCli {
      */
     public APIResponse doPostJson(String url, String json) throws Exception {
         log.info("doPostJson request and url[{}]", url);
-        return exectePost(url, json, JSON);
+        return doPostJson(url, json, null);
+    }
+
+    public APIResponse doPostJson(String url, String json, HttpServletRequest request) throws Exception {
+        log.info("doPostJson request and url[{}]", url);
+        return exectePost(url, json, JSON, request);
     }
 
     /**
@@ -145,11 +151,6 @@ public class OkHttpCli {
                 builder.addFormDataPart(entry.getKey(), entry.getValue());
             }
         }
-//        Request request = new Request.Builder()
-//                .url(url)
-//                .post(builder.build())
-//                .build();
-
         Request.Builder requestBuilder = new Request.Builder()
                 .url(url)
                 .post(builder.build());
@@ -160,16 +161,16 @@ public class OkHttpCli {
 
 
     private APIResponse exectePost(String url, String data, MediaType contentType) throws Exception {
+        return exectePost(url, data, contentType, null);
+    }
+
+    private APIResponse exectePost(String url, String data, MediaType contentType, HttpServletRequest request) throws Exception {
         RequestBody requestBody = RequestBody.create(contentType, data);
-//        Request request = new Request.Builder()
-//                .url(url)
-//                .post(requestBody)
-//                .build();
 
         Request.Builder builder = new Request.Builder()
                 .url(url)
                 .post(requestBody);
-        addExtraHeaders(builder);
+        addExtraHeaders(builder, request);
         return execute(builder.build());
     }
 
@@ -195,20 +196,27 @@ public class OkHttpCli {
     }
 
     private void addExtraHeaders(Request.Builder builder) {
-        if (null != MDC.get("traceId")){
+        addExtraHeaders(builder, null);
+    }
+
+    private void addExtraHeaders(Request.Builder builder, HttpServletRequest request) {
+        if (null != MDC.get("traceId")) {
             builder.addHeader(Const.TRACE_ID, MDC.get("traceId"));
         }
-        if (null != MDC.get("abilityCode")){
+        if (null != MDC.get("abilityCode")) {
             builder.addHeader(Const.ABILITY_CODE, MDC.get("abilityCode"));
         }
-        if (null != MDC.get("twinCode")){
+        if (null != MDC.get("twinCode")) {
             builder.addHeader(Const.TWIN_CODE, MDC.get("twinCode"));
         }
-        if (null != MDC.get("entityCode")){
+        if (null != MDC.get("entityCode")) {
             builder.addHeader(Const.ENTITY_CODE, MDC.get("entityCode"));
         }
-        if (null != MDC.get("serviceCode")){
+        if (null != MDC.get("serviceCode")) {
             builder.addHeader(Const.SERVICE_CODE, MDC.get("serviceCode"));
+        }
+        if (null != request && null != request.getHeader("Debug")) {
+            builder.addHeader("Debug", request.getHeader("Debug"));
         }
     }
 

@@ -39,14 +39,18 @@ public class CommonController {
         return Response.success(result);
     }
 
-    @ApiImplicitParam(name = "script", value = "脚本", required = true, dataType = "String")
     @ApiOperation(value = "校验js脚本语法错误", notes = "校验js脚本语法错误")
     @PostMapping("/validate")
-    public Response<Map<String, Object>> validateStrict(@RequestBody String script) {
+    public Response<Map<String, Object>> validateStrict(@RequestBody Map<String,Object> script) {
         try {
             log.info("ValidateStrict[script={}] start...", script);
 
-            Map<String, Object> result = commonService.validateStrict(script);
+            if (null == script || null == script.get("script")){
+                log.error("ValidateStrict[script={}] error.", script);
+                return Response.failure("script is null");
+            }
+
+            Map<String, Object> result = commonService.validateStrict(String.valueOf(script.get("script")));
 
             log.info("ValidateStrict completed[result={}].", result);
 
