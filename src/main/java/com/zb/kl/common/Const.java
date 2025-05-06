@@ -57,4 +57,10 @@ public class Const {
     public static final String DATASOURCE = "DATASOURCE:";
 
     public static final String DOLPHIN_TOKEN = "token";
+
+    public static final String TRACE_ID = "X-Trace-Id";
+    public static final String ABILITY_CODE = "X-Ability-Code";
+    public static final String TWIN_CODE = "X-Twin-Code";
+    public static final String ENTITY_CODE = "X-Entity-Code";
+    public static final String SERVICE_CODE = "X-Service-Code";
 }

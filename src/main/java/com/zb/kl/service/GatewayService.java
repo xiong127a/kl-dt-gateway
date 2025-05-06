@@ -64,4 +64,6 @@ public interface GatewayService {
      * @return
      */
     APIResponse destroyDatasourceService(DataSourceParamDTO request);
+
+    Object executeModelService(String abilitycode, String twincode, String entitycode, String propCode, String function, Map<String, Object> params,String accept);
 }
