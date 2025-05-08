@@ -45,10 +45,13 @@ public class NodeView implements Serializable {
         private String entityName;
 
         private String relationTwinId;
+        private String relationTwinCode;
 
         private String relationCode;
 
         private String relationName;
+
+        private Boolean isNextStep;
     }
 }
 

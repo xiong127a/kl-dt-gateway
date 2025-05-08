@@ -176,6 +176,8 @@ public class TwinServiceImpl implements TwinService {
                                 .entityCode(relationEntity.get("relationEntityCode"))
                                 .entityName(relationEntity.get("relationEntityName"))
                                 .relationTwinId(Convert.toStr(relationEntity.get("relationTwinId"), ""))
+                                .relationTwinCode(Convert.toStr(relationEntity.get("relationTwinCode"), ""))
+                                .isNextStep(Convert.toBool(relationEntityMap.get("isNextStep"), false))
                                 .build());
                     }
 
