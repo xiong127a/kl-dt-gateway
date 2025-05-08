@@ -16,7 +16,6 @@ public class APIResponse<T> {
     private String msg;
     @ApiModelProperty("响应数据")
     private T data;
-
     public APIResponse() {
     }
 
@@ -52,8 +51,6 @@ public class APIResponse<T> {
 
     public static <T> APIResponse<T> failure(Integer code, String msg, T data) {
         return new APIResponse(code, msg, data);
-
-//        return failure(code, msg, data);
     }
 
     public Integer getCode() {
@@ -99,5 +96,6 @@ public class APIResponse<T> {
     public String toString() {
         return "APIResponse(code=" + this.getCode() + ", msg=" + this.getMsg() + ", data=" + this.getData() + ")";
     }
+
 }
 

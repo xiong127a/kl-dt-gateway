@@ -28,9 +28,10 @@ public interface GatewayService {
      */
     APIResponse initTwinServiceByTwinCode(RequestParamDto requestParamDto);
 
-    APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
+    Object executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
 
-    APIResponse executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params, HttpServletRequest request, HttpServletResponse response);
+    Object executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode,
+                           Map<String, Object> params, HttpServletRequest request, HttpServletResponse response);
 
     /**
      * 调用数字系统服务
@@ -64,4 +65,6 @@ public interface GatewayService {
      * @return
      */
     APIResponse destroyDatasourceService(DataSourceParamDTO request);
+
+    Object executeModelService(String abilitycode, String twincode, String entitycode, String propCode, String function, Map<String, Object> params, String accept);
 }
