@@ -38,9 +38,12 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Resource
     private ObjectMapper objectMapper;
 
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
+
     @Override
     public Object findPage(TwinEntityQuery twinEntityQuery) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/findPage";
 
         String response;
@@ -72,7 +75,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
      */
     @Override
     public Object getDigitalTwinEntityList(TwinEntityQuery twinEntityQuery) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getDigitalTwinEntityList";
 
         String response;
@@ -99,7 +102,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object deleteById(String id) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteById?id=" + id;
 
         try {
@@ -113,7 +116,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object countTwinEntity(List<String> arrangeTwinIdList) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/countTwinEntity";
 
         try {
@@ -126,7 +129,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object filesUpload(String id, String fileName, File file) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/filesUpload/" + id;
         //调用方法入参
         Map<String, Object> params = Map.of("fileName", fileName, "file", file);
@@ -141,7 +144,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object getTwinEntityVoList(String twinCode, String abilityCode) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getTwinEntityVoList?twinCode="+twinCode+"&abilityCode="+abilityCode;
         try {
             return HttpUtil.get(url);
@@ -153,7 +156,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object organizationTree(String abilityCode, String queryParam) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/organizationTree?abilityCode="+abilityCode+"&queryParam="+queryParam;
         try {
             return HttpUtil.get(url);
@@ -165,7 +168,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object deleteOrganization(String abilityCode, String id) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteOrganization?abilityCode="+abilityCode+"&id="+id;
         try {
             return HttpUtil.get(url);
@@ -177,7 +180,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object entityDetails(String id) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/entityDetails?id="+id;
         try {
             return HttpUtil.get(url);
@@ -189,7 +192,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object entityDetailsByCode(String code) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/entityDetailsByCode?code="+code;
         try {
             return HttpUtil.get(url);
@@ -201,7 +204,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object getAllElementTwin(String abilityCode) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getAllElementTwin?abilityCode="+abilityCode;
         try {
             return HttpUtil.get(url);
@@ -213,7 +216,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object countEntityByAbilityCode(String abilityCode) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/countEntityByAbilityCode?abilityCode="+abilityCode;
         try {
             return HttpUtil.get(url);
@@ -225,7 +228,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object getEntityByTwinCodes(String twinCodes, Integer entityType) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByTwinCodes?twinCodes="+twinCodes+"&entityType="+entityType;
         try {
             return HttpUtil.get(url);
@@ -237,7 +240,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object getAbilityAllEntity(String abilityCode) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getAbilityAllEntity?abilityCode="+abilityCode;
         try {
             return HttpUtil.get(url);
@@ -249,7 +252,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object saveEntityAlias(EntityAlias entityAlias) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/saveEntityAlias";
 
         try {
@@ -262,7 +265,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize, String entityNameParam) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByOrganization?abilityCode="+abilityCode+"&organizationId="+organizationId+"&pageNo="+pageNo+"&pageSize="+pageSize+"&entityNameParam="+entityNameParam;
         log.info("getEntityByOrganization url = {}", url);
         try {
@@ -275,7 +278,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String relationCode, String relationName) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/manageCenterAddEntity?abilityCode="+abilityCode+"&organizationIds="+organizationIds+"&entityIds="+entityIds+"&entityType="+entityType+"&relationCode="+relationCode+"&relationName="+relationName;
 
         try {
@@ -288,7 +291,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object updateManageCenterEntity(String abilityCode, String entityId, Integer entityType, String organizationIds, String alias) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/updateManageCenterEntity?abilityCode="+abilityCode+"&entityId="+entityId+"&entityType="+entityType+"&organizationIds="+organizationIds+"&alias="+alias;
 
         try {
@@ -301,7 +304,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object removeManageCenterEntity(String abilityCode, String entityId) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/removeManageCenterEntity?abilityCode="+abilityCode+"&entityId="+entityId;
 
         try {
@@ -314,7 +317,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object deleteDataTable(String twinCode, String propCodes) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteDataTable?twinCode="+twinCode+"&propCodes="+propCodes;
 
         try {
@@ -366,7 +369,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getDigitalTwinEntity";
 
         String response;
@@ -420,7 +423,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = String.format("http://%s:7667/kunlun/instanceTwin/queryOtherEntities?abilityCode=%s&currentTwinCode=%s&currentEntityCode=%s",
                 engineIp, abilityCode, currentTwinCode, currentEntityCode);
 
