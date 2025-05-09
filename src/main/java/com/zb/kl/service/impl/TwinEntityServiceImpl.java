@@ -330,7 +330,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object getLLMChatList(String userId, Long pageNo, Long pageSize) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/LLMChat/getLLMChatList?userId="+userId+"&pageNo="+pageNo+"&pageSize="+pageSize;
 
         try {
@@ -343,7 +343,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object deleteLLMChat(String id) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/LLMChat/deleteLLMChat?id="+id;
 
         try {
@@ -356,7 +356,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object updateLLMChat(LLMChat llmChat) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/LLMChat/updateLLMChat";
 
         try {
@@ -396,7 +396,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object doubleNameCheck(String entityName, String userId) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         entityName = URLEncoder.encode(entityName, StandardCharsets.UTF_8);
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/doubleNameCheck?entityName="+entityName+"&userId="+userId;
 
@@ -410,7 +410,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object updateLLMConfiguration(LLMConfigurationVo vo) {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/LLMChat/updateLLMConfiguration";
 
         try {
