@@ -19,6 +19,8 @@ import javax.annotation.Resource;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
  * 服务发现 （Springboot 启动成功后 监听服务注册）
@@ -33,7 +35,23 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
     private ServiceDiscovery<ServiceDetail> serviceDiscovery;
 
     //engine所在服务器IP列表,使用set去重
-    public static Set<String> engineIpSet = null;
+    private Set<String> engineIpSet = null;
+
+    private final ReentrantReadWriteLock rwl = new ReentrantReadWriteLock();
+    private final Lock r = rwl.readLock();
+    private final Lock w = rwl.writeLock();
+
+    //获取引擎集合
+    public Set<String> getEngineIpSet() {
+        try {
+            //加读锁
+            r.lock();
+            return engineIpSet;
+        }finally {
+            //释放读锁
+            r.unlock();
+        }
+    }
 
     /**
      * 初始化 ServiceDiscovery 对象
@@ -74,6 +92,8 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
     private void updateEngineIpSet() {
         Set<String> newEngineIpSet = new HashSet<>();
         try {
+            //加写锁
+            w.lock();
             Collection<ServiceInstance<ServiceDetail>> services = serviceDiscovery.queryForInstances(KL_DT_ENGINE);
             for (ServiceInstance<ServiceDetail> service : services) {
                 String ip = service.getAddress();
@@ -89,6 +109,9 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
             }
         } catch (Exception e) {
             log.error("zk-Failed to update engineIpSet", e);
+        }finally {
+            //释放写锁
+            w.unlock();
         }
     }
 }

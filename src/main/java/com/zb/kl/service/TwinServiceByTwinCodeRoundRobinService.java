@@ -32,6 +32,8 @@ public class TwinServiceByTwinCodeRoundRobinService implements LoadService{
 
     @Resource
     private OkHttpCli okHttpCli;
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
 
     //请求计数,同一个孪生体服务可能在多个节点，通过它统计请求次数轮询
     private static final Map<String, AtomicInteger> roundRobinIndexes = new ConcurrentHashMap<>();
@@ -44,7 +46,7 @@ public class TwinServiceByTwinCodeRoundRobinService implements LoadService{
      */
     @Override
     public String getServerIP(RequestParamDto requestParamDto) {
-        Set<String> engineIpSet = ZkServiceDiscoveryImpl.engineIpSet;
+        Set<String> engineIpSet = zkServiceDiscovery.getEngineIpSet();
         //最终要调用的服务器IP
         String serverIP = null;
         try {

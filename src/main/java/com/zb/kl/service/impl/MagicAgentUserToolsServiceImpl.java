@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -36,6 +37,8 @@ import java.util.stream.Collectors;
 public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserToolsMapper, MagicAgentUserTools> implements IMagicAgentUserToolsService {
 
     private final MagicAgentUserToolsMapper magicAgentUserToolsMapper;
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
 
     @Override
     public APIResponse saveMagicAgentUserTool(MagicAgentUserTools magicAgentUserTools) {
@@ -145,7 +148,7 @@ public class MagicAgentUserToolsServiceImpl extends ServiceImpl<MagicAgentUserTo
     }
 
     private List<MagicAgentUserToolsVo> getBuiltinTools() {
-        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/tools/list";
         List<MagicAgentUserToolsVo> retList = new ArrayList<>();
         try {

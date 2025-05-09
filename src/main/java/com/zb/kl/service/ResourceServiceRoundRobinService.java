@@ -5,6 +5,7 @@ import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.Set;
 
@@ -18,6 +19,8 @@ public class ResourceServiceRoundRobinService implements LoadService{
     private static final Object lock = new Object();
     //网关请求计数
     private static Integer pos = 0;
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
 
     /**
      * 使用zk动态获取engine服务器IP
@@ -26,7 +29,7 @@ public class ResourceServiceRoundRobinService implements LoadService{
     @Override
     public String getResourceServiceServerIP() {
         //注册的引擎服务器IP
-        Set<String> engineIpSet = ZkServiceDiscoveryImpl.engineIpSet;
+        Set<String> engineIpSet = zkServiceDiscovery.getEngineIpSet();
         //最终调用的服务器IP
         String serverIP = null;
         try {
