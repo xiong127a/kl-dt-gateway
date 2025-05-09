@@ -5,6 +5,7 @@ import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.Resource;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -19,6 +20,9 @@ public class EngineMethodRoundRobinService implements LoadService{
     private static final Object lock = new Object();
     //请求计数
     private static Integer pos = 0;
+
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
 
 
     @Override
@@ -53,7 +57,7 @@ public class EngineMethodRoundRobinService implements LoadService{
      */
     @Override
     public String getEngineMethodServerIP(EngineMethodInvokeParamDto request) {
-        Set<String> engineIpSet = ZkServiceDiscoveryImpl.engineIpSet;
+        Set<String> engineIpSet = zkServiceDiscovery.getEngineIpSet();
         //最终要调用的服务器IP
         String serverIP = null;
         try {
