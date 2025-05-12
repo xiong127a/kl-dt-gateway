@@ -312,47 +312,61 @@ public class GatewayServiceImpl implements GatewayService {
                 if (apiResponse.getData() != null) {
                     JSONObject twinResultJsonObj = JSON.parseObject((String) apiResponse.getData());
                     String debug = request != null ? request.getHeader("Debug") : null;
-                    /**
-                     * twinResultJsonObj有2种结构：
-                     * 1.dataset结构,data是数组,{\"code\":100000,\"data\":{\"schema\":[{\"dataType\":\"STRING\",\"name\":\"showName\",\"description\":\"AspectModel show name\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"latitude\",\"description\":\"latitude\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"name\",\"description\":\"AspectModel name\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"description\",\"description\":\"AspectModel description\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"flightId\",\"description\":\"flightId\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"height\",\"description\":\"height\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"longitude\",\"description\":\"longitude\",\"order\":0}],\"data\":[{\"latitude\":117.6,\"flightId\":\"202405101650\",\"height\":10000.0,\"longitude\":40.07}]},\"message\":\"请求成功\"}
-                     * 2.JsonObject结构，无嵌套，{"latitude":117.6,"flightId":"202405101650","height":10000.0,"longitude":40.07}
-                     */
-                    //判断执行引擎执行结果状态是否成功
-                    if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
-                        JSONObject data = twinResultJsonObj.getJSONObject("data");
-                        //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
-                        if ("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode)) {
-                            if (null != debug) {
+
+                    if (null == debug) {
+                        /**
+                         * twinResultJsonObj有2种结构：
+                         * 1.dataset结构,data是数组,{\"code\":100000,\"data\":{\"schema\":[{\"dataType\":\"STRING\",\"name\":\"showName\",\"description\":\"AspectModel show name\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"latitude\",\"description\":\"latitude\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"name\",\"description\":\"AspectModel name\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"description\",\"description\":\"AspectModel description\",\"order\":0},{\"dataType\":\"STRING\",\"name\":\"flightId\",\"description\":\"flightId\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"height\",\"description\":\"height\",\"order\":0},{\"dataType\":\"DOUBLE\",\"name\":\"longitude\",\"description\":\"longitude\",\"order\":0}],\"data\":[{\"latitude\":117.6,\"flightId\":\"202405101650\",\"height\":10000.0,\"longitude\":40.07}]},\"message\":\"请求成功\"}
+                         * 2.JsonObject结构，无嵌套，{"latitude":117.6,"flightId":"202405101650","height":10000.0,"longitude":40.07}
+                         */
+                        //判断执行引擎执行结果状态是否成功
+                        if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
+                            JSONObject data = twinResultJsonObj.getJSONObject("data");
+                            //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
+                            if ("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode)) {
+                                return APIResponse.success(analysis(data));
+                            }
+                            return APIResponse.success(data);
+                        } else {
+                            Integer code = twinResultJsonObj.getInteger("code");
+                            String message = twinResultJsonObj.getString("message");
+                            JSONObject data = twinResultJsonObj.getJSONObject("data");
+                            //失败时返回：
+//                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
+                            String errorMsg = "引擎执行失败,结果：" + message;
+                            return APIResponse.failure(code, errorMsg, errorMsg);
+                        }
+                    } else {
+                        //判断执行引擎执行结果状态是否成功
+                        if (twinResultJsonObj.containsKey("result") && StatusConst.ENGINE_SUCCESS_CODE.equals(twinResultJsonObj.getJSONObject("result").getInteger("code"))) {
+                            JSONObject data = twinResultJsonObj.getJSONObject("result").getJSONObject("data");
+                            //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
+                            if ("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode)) {
+
                                 Map<String, Object> map = new HashMap<>();
                                 map.put("data", analysis(data));
                                 map.put("traceId", twinResultJsonObj.getString("traceId"));
                                 return APIResponse.success(map);
                             }
 
-                            return APIResponse.success(analysis(data));
-                        }
-
-                        if (null != debug) {
                             Map<String, Object> map = new HashMap<>();
                             map.put("data", data);
                             map.put("traceId", twinResultJsonObj.getString("traceId"));
                             return APIResponse.success(map);
-                        }
-                        return APIResponse.success(data);
-                    } else {
-                        Integer code = twinResultJsonObj.getInteger("code");
-                        String message = twinResultJsonObj.getString("message");
-                        JSONObject data = twinResultJsonObj.getJSONObject("data");
-                        //失败时返回：
+
+                        } else {
+                            Integer code = twinResultJsonObj.getInteger("code");
+                            String message = twinResultJsonObj.getString("message");
+                            JSONObject data = twinResultJsonObj.getJSONObject("data");
+                            //失败时返回：
 //                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
-                        String errorMsg = "引擎执行失败,结果：" + message;
-                        if (null != debug) {
+                            String errorMsg = "引擎执行失败,结果：" + message;
+
                             Map<String, Object> map = new HashMap<>();
                             map.put("data", errorMsg);
                             map.put("traceId", twinResultJsonObj.getString("traceId"));
                             return APIResponse.failure(code, errorMsg, map);
                         }
-                        return APIResponse.failure(code, errorMsg, errorMsg);
                     }
                 }
             } catch (Exception e) {
