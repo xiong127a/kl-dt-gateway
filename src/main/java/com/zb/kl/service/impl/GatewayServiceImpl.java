@@ -362,10 +362,13 @@ public class GatewayServiceImpl implements GatewayService {
 //                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
                             String errorMsg = "引擎执行失败,结果：" + message;
 
-                            Map<String, Object> map = new HashMap<>();
-                            map.put("data", errorMsg);
-                            map.put("traceId", twinResultJsonObj.getString("traceId"));
-                            return APIResponse.failure(code, errorMsg, map);
+                            Map<String, Object> dataMap = new HashMap<>();
+                            dataMap.put("data", errorMsg);
+                            Map<String, Object> result = new HashMap<>();
+
+                            result.put("result", dataMap);
+                            result.put("traceId", twinResultJsonObj.getString("traceId"));
+                            return APIResponse.failure(code, errorMsg, result);
                         }
                     }
                 }
