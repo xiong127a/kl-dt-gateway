@@ -8,9 +8,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.kldtcommons.common.exceptions.CommonException;
+import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.HttpClient;
+import com.zb.kl.model.vo.LLMConfigurationVo;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.service.ZkServiceDiscoveryImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -353,8 +355,101 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     }
 
     @Override
-    public Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName) {
+    public Object getLLMChatList(String userId, Long pageNo, Long pageSize) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/getLLMChatList?userId="+userId+"&pageNo="+pageNo+"&pageSize="+pageSize;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object deleteLLMChat(String id) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/deleteLLMChat?id="+id;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object updateLLMChat(LLMChat llmChat) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/updateLLMChat";
+
+        try {
+            return HttpUtil.post(url,objectMapper.writeValueAsString(llmChat));
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getDigitalTwinEntity";
+
+        String response;
+        try {
+            Map<String, Object> map = BeanUtil.beanToMap(twinEntityQuery);
+            if(StrUtil.isNotEmpty(twinEntityQuery.getName())){
+                String encodedName = URLEncoder.encode(twinEntityQuery.getName(), StandardCharsets.UTF_8);
+                map.put("name", encodedName);
+            }
+            response = HttpRequest.get(url).form(map).charset(StandardCharsets.UTF_8).execute().body();
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+
+        try {
+            return objectMapper.readValue(response, new TypeReference<Map<String, Object>>() {
+            });
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Object doubleNameCheck(String entityName, String userId) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        entityName = URLEncoder.encode(entityName, StandardCharsets.UTF_8);
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/doubleNameCheck?entityName="+entityName+"&userId="+userId;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object updateLLMConfiguration(LLMConfigurationVo vo) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/updateLLMConfiguration";
+
+        try {
+            return HttpUtil.post(url, objectMapper.writeValueAsString(vo));
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName) {
+        String engineIp = ZkServiceDiscoveryImpl.engineIpSet.toArray(new String[0])[0];
         String url = String.format("http://%s:7667/kunlun/instanceTwin/queryOtherEntities?abilityCode=%s&currentTwinCode=%s&currentEntityCode=%s",
                 engineIp, abilityCode, currentTwinCode, currentEntityCode);
 

@@ -20,6 +20,11 @@ public class EngineMethodRoundRobinService implements LoadService{
     private static final Object lock = new Object();
     //请求计数
     private static Integer pos = 0;
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
+
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
 
     @Resource
     ZkServiceDiscoveryImpl zkServiceDiscovery;

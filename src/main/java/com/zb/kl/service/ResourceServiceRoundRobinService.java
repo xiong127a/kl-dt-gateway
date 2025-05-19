@@ -19,6 +19,11 @@ public class ResourceServiceRoundRobinService implements LoadService{
     private static final Object lock = new Object();
     //网关请求计数
     private static Integer pos = 0;
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
+
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
 
     @Resource
     ZkServiceDiscoveryImpl zkServiceDiscovery;

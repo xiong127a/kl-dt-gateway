@@ -32,6 +32,11 @@ public class TwinServiceByTwinCodeRoundRobinService implements LoadService{
 
     @Resource
     private OkHttpCli okHttpCli;
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
+
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
 
     @Resource
     ZkServiceDiscoveryImpl zkServiceDiscovery;

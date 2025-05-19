@@ -5,9 +5,11 @@ import cn.hutool.core.collection.CollUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
+import com.zb.kl.model.vo.LLMConfigurationVo;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.util.FileUtil;
 import io.swagger.annotations.ApiImplicitParam;
@@ -333,6 +335,73 @@ public class TwinEntityController {
         log.info("Twin deleteDataTable result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
+
+
+    @ApiOperation(value = "获取用户会话列表", notes = "获取用户会话列表")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "userId", value = "用户id", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/getLLMChatList")
+    public Object getLLMChatList(String userId, Long pageNo, Long pageSize) throws JsonProcessingException {
+        Object result = entityService.getLLMChatList(userId, pageNo, pageSize);
+        log.info("Twin getLLMChatList result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "根据id删除会话", notes = "根据id删除会话")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "id", value = "会话id", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/deleteLLMChat")
+    public Object deleteLLMChat(String id) throws JsonProcessingException {
+        Object result = entityService.deleteLLMChat(id);
+        log.info("Twin deleteLLMChat result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "更新会话信息", notes = "更新会话信息")
+    @PostMapping(value = "/updateLLMChat")
+    public Object updateLLMChat(@RequestBody LLMChat llmChat) throws JsonProcessingException {
+        Object result = entityService.updateLLMChat(llmChat);
+        log.info("Twin updateLLMChat result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "查询孪生体实体列表-新", notes = "查询孪生体实体列表-新")
+    @GetMapping(value = "/getDigitalTwinEntity")
+    public Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery) throws JsonProcessingException {
+        Object result = entityService.getDigitalTwinEntity(twinEntityQuery);
+        log.info("Twin getDigitalTwinEntity result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+
+    @ApiOperation(value = "查询实体重名", notes = "查询实体重名")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "entityName", value = "实体名称", dataType = "String", required = true),
+            @ApiImplicitParam(paramType = "query", name = "userId", value = "用户id", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/doubleNameCheck")
+    public Object doubleNameCheck(String entityName, String userId) throws JsonProcessingException {
+        if (StringUtils.isBlank(entityName)) {
+            return Response.failure("实体名称不能为空");
+        }
+        if (StringUtils.isBlank(userId)) {
+            return Response.failure("用户id不能为空");
+        }
+        Object result = entityService.doubleNameCheck(entityName, userId);
+        log.info("Twin doubleNameCheck result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "更新LLM配置", notes = "更新LLM配置")
+    @PostMapping(value = "/updateLLMConfiguration")
+    public Object updateLLMConfiguration(@RequestBody LLMConfigurationVo vo) throws JsonProcessingException {
+        Object result = entityService.updateLLMConfiguration(vo);
+        log.info("Twin updateLLMConfiguration result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
 
     @ApiOperation(value = "查询孪生体实体列表-新", notes = "查询孪生体实体列表-新")
     @GetMapping(value = "/getDigitalTwinEntity")
