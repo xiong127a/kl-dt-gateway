@@ -375,7 +375,6 @@ public class TwinEntityController {
         return result;
     }
 
-
     @ApiOperation(value = "查询实体重名", notes = "查询实体重名")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "entityName", value = "实体名称", dataType = "String", required = true),
@@ -399,15 +398,6 @@ public class TwinEntityController {
     public Object updateLLMConfiguration(@RequestBody LLMConfigurationVo vo) throws JsonProcessingException {
         Object result = entityService.updateLLMConfiguration(vo);
         log.info("Twin updateLLMConfiguration result [{}]", objectMapper.writeValueAsString(result));
-        return result;
-    }
-
-
-    @ApiOperation(value = "查询孪生体实体列表-新", notes = "查询孪生体实体列表-新")
-    @GetMapping(value = "/getDigitalTwinEntity")
-    public Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery) throws JsonProcessingException {
-        Object result = entityService.getDigitalTwinEntity(twinEntityQuery);
-        log.info("Twin getDigitalTwinEntity result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
 }

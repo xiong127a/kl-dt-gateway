@@ -35,12 +35,6 @@ public class TwinServiceByTwinCodeRoundRobinService implements LoadService{
     @Resource
     ZkServiceDiscoveryImpl zkServiceDiscovery;
 
-    @Resource
-    ZkServiceDiscoveryImpl zkServiceDiscovery;
-
-    @Resource
-    ZkServiceDiscoveryImpl zkServiceDiscovery;
-
     //请求计数,同一个孪生体服务可能在多个节点，通过它统计请求次数轮询
     private static final Map<String, AtomicInteger> roundRobinIndexes = new ConcurrentHashMap<>();
     private static Integer pos = 0;
