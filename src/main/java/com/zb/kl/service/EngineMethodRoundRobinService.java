@@ -23,6 +23,9 @@ public class EngineMethodRoundRobinService implements LoadService{
     @Resource
     ZkServiceDiscoveryImpl zkServiceDiscovery;
 
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
+
 
     @Override
     public String getServerIP(RequestParamDto requestParamDto) {

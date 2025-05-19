@@ -22,6 +22,9 @@ public class ResourceServiceRoundRobinService implements LoadService{
     @Resource
     ZkServiceDiscoveryImpl zkServiceDiscovery;
 
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
+
     /**
      * 使用zk动态获取engine服务器IP
      * @return

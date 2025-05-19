@@ -40,6 +40,9 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Resource
     ZkServiceDiscoveryImpl zkServiceDiscovery;
 
+    @Resource
+    ZkServiceDiscoveryImpl zkServiceDiscovery;
+
     @Override
     public Object findPage(TwinEntityQuery twinEntityQuery) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
