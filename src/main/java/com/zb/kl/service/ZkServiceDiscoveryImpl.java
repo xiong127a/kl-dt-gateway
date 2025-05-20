@@ -31,7 +31,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 @Component
 public class ZkServiceDiscoveryImpl implements ApplicationRunner {
 
-    @Value("{zookeeper.curator.namespace}")
+    @Value("${zookeeper.curator.namespace}")
     private String klDtEngine;
     @Resource
     private CuratorFramework client;
@@ -75,6 +75,7 @@ public class ZkServiceDiscoveryImpl implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
         //有engine节点上线、下线、更新时重新扫描引擎IP集合
+        klDtEngine = "/" + klDtEngine;
         CuratorCache curatorCache = CuratorCache.build(client, klDtEngine);
         curatorCache.listenable().addListener((type, oldData, newData) -> {
             log.info("zk-注册监听到事件: type={}", type);
