@@ -84,3 +84,8 @@ minio:
   bucketName: digital-twin-icon
   multimediaBucketName: digital-twin-multimedia
   objectStorageBucketName: digital-twin-icon
+
+engine:
+  mcp:
+    sseAddress: http://localhost:7666/kunlun/%s/sse
+    messageAddress: http://localhost:7666/kunlun/%s/mcp/message?sessionId=%s
