@@ -10,6 +10,7 @@ public class KlDtGatewayApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(KlDtGatewayApplication.class, args);
+        System.out.println("网关启动成功！！！！--------------");
     }
 
 }
