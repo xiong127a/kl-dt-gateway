@@ -1,5 +1,7 @@
 package com.zb.kl.controller;
 
+import com.zb.kl.common.Const;
+import com.zb.kl.util.IgniteCacheUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -10,6 +12,10 @@ import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * MCP Server 对外接口
@@ -28,9 +34,17 @@ public class MCPServerController {
     private String messageAddress;
 
     @ApiOperation(value = "建立SSE连接",notes = "建立SSE连接")
-    @GetMapping(value = "/{entityCode}/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<String> sse(@PathVariable("entityCode") String entityCode) {
-        String uri = String.format(sseAddress, entityCode);
+    @GetMapping(value = "/{abilityCode}/{twinCode}/{entityCode}/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<String> sse(@PathVariable("abilityCode") String abilityCode, @PathVariable("twinCode") String twinCode, @PathVariable("entityCode") String entityCode) {
+        // 获取孪生体所在ip
+        Map<String, String> engineIpList = IgniteCacheUtil.getHashEntries(Const.DIGITAL_TWIN + twinCode);
+        if(engineIpList == null){
+            return Flux.error(new RuntimeException("孪生体[" + twinCode + "]不存在"));
+        }
+        List<String> ipList = engineIpList.keySet().stream().collect(Collectors.toList());
+        String engineIp = ipList.get(0);
+
+        String uri = String.format(sseAddress, engineIp, abilityCode, twinCode, entityCode);;
         return WebClient.builder().build().get()
                 .uri(uri)
                 .retrieve()
@@ -38,9 +52,17 @@ public class MCPServerController {
     }
 
     @ApiOperation(value = "发送MCP消息",notes = "发送MCP消息")
-    @PostMapping(value = "/{entityCode}/mcp/message")
-    public Mono<String> message(@PathVariable("entityCode") String entityCode, @RequestParam("sessionId") String sessionId, @RequestBody String message) {
-        String uri = String.format(messageAddress, entityCode, sessionId);
+    @PostMapping(value = "/{abilityCode}/{twinCode}/{entityCode}/mcp/message")
+    public Mono<String> message(@PathVariable("abilityCode") String abilityCode, @PathVariable("twinCode") String twinCode, @PathVariable("entityCode") String entityCode, @RequestParam("sessionId") String sessionId, @RequestBody String message) {
+        // 获取孪生体所在ip
+        Map<String, String> engineIpList = IgniteCacheUtil.getHashEntries(Const.DIGITAL_TWIN + twinCode);
+        if(engineIpList == null){
+            return Mono.error(new RuntimeException("孪生体[" + twinCode + "]不存在"));
+        }
+        List<String> ipList = engineIpList.keySet().stream().collect(Collectors.toList());
+        String engineIp = ipList.get(0);
+
+        String uri = String.format(messageAddress, engineIp, abilityCode, twinCode, entityCode, sessionId);
         return WebClient.builder().build().post()
                 .uri(uri)
                 .body(BodyInserters.fromValue(message))

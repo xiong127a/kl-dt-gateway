@@ -68,6 +68,7 @@ ignite:
   zkDiscoverySpi:
     # zookeeper集群地址
     zkConnectionString: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181
+    #zkConnectionString: zk1:2181,zk2:2181,zk3:2181
     # 命名空间,本地启动时要新开一个,不要用线上的,否则可以和线上组不成集群导致启动失败
     zkNamespace: /ignite
     # session超时时间,ms
@@ -84,8 +85,3 @@ minio:
   bucketName: digital-twin-icon
   multimediaBucketName: digital-twin-multimedia
   objectStorageBucketName: digital-twin-icon
-
-engine:
-  mcp:
-    sseAddress: http://localhost:7666/kunlun/%s/sse
-    messageAddress: http://localhost:7666/kunlun/%s/mcp/message?sessionId=%s
