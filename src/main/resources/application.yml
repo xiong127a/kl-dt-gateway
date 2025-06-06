@@ -100,3 +100,12 @@ pagehelper:
 #      bootstrap-servers: kafka11:9092,kafka12:9092,kafka13:9092,kafka14:9092
 #  api-log:
 #    enable: true  #mvc请求日志，日志打印开关 默认false（打印controller接收到的请求，打印内容为com.norintech.re.log.bean.ApiLog）
+
+
+engine:
+  mcp:
+    # 建立SSE连接地址：http://[IP]:7667/kunlun/[abilityCode]/[twinCode]/[entityCode]/sse
+    sseAddress: http://%s:7667/kunlun/%s/%s/%s/sse
+    #messageAddress: http://localhost:7667/kunlun/%s/mcp/message?sessionId=%s
+    # 发送数据地址：http://[IP]:7667/kunlun/[abilityCode]/[twinCode]/[entityCode]/mcp/message?sessionId=[sessionId]
+    messageAddress: http://%s:7667/kunlun/%s/%s/%s/mcp/message?sessionId=%s
