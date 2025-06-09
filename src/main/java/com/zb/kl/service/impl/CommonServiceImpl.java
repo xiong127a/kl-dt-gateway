@@ -44,7 +44,11 @@ public class CommonServiceImpl implements CommonService {
                         DataType.POLYGON,
                         DataType.GEOMETRY,
                         DataType.ENUM,
-                        DataType.ENUM_ARRAY
+                        DataType.ENUM_ARRAY,
+                        DataType.APIRESPONSE,
+                        DataType.MAP,
+                        DataType.CALL_TOOL_RESULT,
+                        DataType.LIST_TOOLS_RESULT
                 ).contains(dataType))
                 .map(DataType::friendlyName)
                 .collect(Collectors.toList());
