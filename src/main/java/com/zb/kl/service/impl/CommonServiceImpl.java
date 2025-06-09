@@ -48,7 +48,8 @@ public class CommonServiceImpl implements CommonService {
                         DataType.APIRESPONSE,
                         DataType.MAP,
                         DataType.CALL_TOOL_RESULT,
-                        DataType.LIST_TOOLS_RESULT
+                        DataType.LIST_TOOLS_RESULT,
+                        DataType.MONO
                 ).contains(dataType))
                 .map(DataType::friendlyName)
                 .collect(Collectors.toList());
