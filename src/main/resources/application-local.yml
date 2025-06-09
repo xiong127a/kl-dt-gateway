@@ -49,8 +49,6 @@ app:
     dolphin-start-process-url: ${api.dolphin-server}/digitalThread/startProcessInstance
 
 # zk注册中心
-server:
-  port: 8081
 zookeeper:
   curator:
     ip: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181
