@@ -7,12 +7,18 @@ import cn.hutool.http.HttpUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.zb.kl.common.Const;
+import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.common.exceptions.CommonException;
+import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
+import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.utils.HttpClient;
+import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.model.vo.LLMConfigurationVo;
+import com.zb.kl.service.LoadService;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.service.ZkServiceDiscoveryImpl;
 import lombok.extern.slf4j.Slf4j;
@@ -102,8 +108,28 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object deleteById(String id) {
-        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteById?id=" + id;
+        String twinCode;
+        try {
+            Response<DigitalTwinEntity> entityDetails = (Response<DigitalTwinEntity>) entityDetails(id);
+            twinCode = entityDetails.getData().getTwinCode();
+        }catch (Exception e){
+            log.error("查询实体详情信息失败",e);
+            throw CommonException.error("查询实体详情信息失败",e);
+        }
+
+        //轮询获取服务器IP
+        LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN);
+        //通过能力中心id和孪生体名字查询服务IP
+        RequestParamDto requestParamDto = new RequestParamDto();
+        requestParamDto.setTwinCode(twinCode);
+        String serverIP = loadService.getServerIP(requestParamDto);
+        if (serverIP == null){
+            log.error("孪生体[{}]未初始化成功，请在页面编辑该孪生体并保存",twinCode);
+            throw CommonException.error(String.format("孪生体[%s]未初始化成功，请在页面编辑该孪生体并保存",twinCode));
+        }
+
+//        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + serverIP + ":7667/kunlun/instanceTwin/deleteById?id=" + id;
 
         try {
             return HttpUtil.get(url);
