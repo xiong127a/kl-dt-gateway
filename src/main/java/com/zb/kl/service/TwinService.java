@@ -4,6 +4,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.*;
 import com.zb.kl.kldtppp.entity.dto.TSDBCommonQueryDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
+import com.zb.kl.model.vo.EntityConfigVo;
 
 /**
  * @date 2024/9/11 15:00
@@ -27,4 +28,8 @@ public interface TwinService {
     APIResponse<Object> getPropertiesValueHis(TSDBCommonQueryDto tsdbCommonQueryDto);
 
     APIResponse<Object> getAspectValues(EntitySetPropertyValuesDto serviceExecuteDto);
+
+    APIResponse<Object> setConfigurationData(EntityConfigVo vo);
+
+    APIResponse<Object> getConfigurationData(String abilityCode, String twinCode, String entityCode);
 }

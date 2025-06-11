@@ -7,15 +7,13 @@ import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBCommonQueryDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
+import com.zb.kl.model.vo.EntityConfigVo;
 import com.zb.kl.service.TwinService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * @date 2024/9/10 14:11
@@ -32,7 +30,6 @@ import org.springframework.web.bind.annotation.RestController;
 @Api(tags = "实体属性、关系操作")
 public class TwinController {
     private final TwinService twinService;
-
 
     //**************************************************属性值相关====START***************************************************//
     @ApiOperation(value = "实体属性批量赋值", notes = "实体属性批量赋值")
@@ -140,4 +137,24 @@ public class TwinController {
         return response;
     }
     //**************************************************关系相关====END***************************************************//
+
+
+    @ApiOperation(value = "保存实体配置", notes = "保存实体配置")
+    @PostMapping("/setConfigurationData")
+    public APIResponse<Object> setConfigurationData(@RequestBody EntityConfigVo vo){
+        log.info("Twin execute method setConfigurationData [RequestBody={}] start...", vo);
+        APIResponse<Object> response = twinService.setConfigurationData(vo);
+        log.info("Twin execute method setConfigurationData [Response={}] completed.", response);
+        return response;
+    }
+
+    @ApiOperation(value = "获取实体配置", notes = "获取实体配置")
+    @GetMapping("/getConfigurationData")
+    public APIResponse<Object> getConfigurationData(String abilityCode, String twinCode, String entityCode){
+        log.info("Twin execute method getConfigurationData [abilityCode={}，twinCode={},entityCode={}] start...", abilityCode, twinCode, entityCode);
+        APIResponse<Object> response = twinService.getConfigurationData(abilityCode, twinCode, entityCode);
+        log.info("Twin execute method getConfigurationData [Response={}] completed.", response);
+        return response;
+    }
+
 }

@@ -15,12 +15,17 @@ import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBCommonQueryDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
 import com.zb.kl.model.entity.NodeView;
+import com.zb.kl.model.vo.EntityConfigVo;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.TwinService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +40,14 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Service
 public class TwinServiceImpl implements TwinService {
+
+    @Value("${magic.system-prompt}")
+    private String magicSystemPrompt;
+    @Value("${magic.next-step-prompt}")
+    private String nextStepPrompt;
+    @Value("${magic.vllm-datasource}")
+    private String magicVLLMDatasource;
+
     private final GatewayService gatewayService;
 
     private final ObjectMapper objectMapper;
@@ -296,6 +309,52 @@ public class TwinServiceImpl implements TwinService {
 
         return (APIResponse<Object>) gatewayService.executeTwinBody(serviceExecuteDto.getAbilityCode(), serviceExecuteDto.getTwinCode(),
                 serviceExecuteDto.getEntityCode(), "getAspectValues", requestRequestParams);
+    }
+
+    @Override
+    public APIResponse<Object> setConfigurationData(EntityConfigVo vo) {
+        JSONObject jsonObject;
+        if(vo.getConfigs() == null || vo.getConfigs().isEmpty()){
+            jsonObject = new JSONObject();
+            setPrompt(jsonObject);
+            setDatasource(jsonObject);
+        }else{
+            jsonObject = new JSONObject(vo.getConfigs());
+            if(!jsonObject.has("prompt")){
+                setPrompt(jsonObject);
+            }
+            if(!jsonObject.has("datasource")){
+                setDatasource(jsonObject);
+            }
+        }
+        Map<String, Object> requestRequestParams =  new HashMap<>();
+        requestRequestParams.put("configs", jsonObject.toString());
+        return (APIResponse<Object>) gatewayService.executeTwinBody(vo.getAbilityCode(), vo.getTwinCode(),
+                vo.getEntityCode(), "setConfigurationData", requestRequestParams);
+    }
+
+    @Override
+    public APIResponse<Object> getConfigurationData(String abilityCode, String twinCode, String entityCode) {
+        return (APIResponse<Object>) gatewayService.executeTwinBody(abilityCode, twinCode,
+                entityCode, "setConfigurationData", new HashMap<>());
+    }
+
+    public void setPrompt(JSONObject jsonObject) {
+        // 系统提示词
+        JSONArray promptArray = new JSONArray();
+        JSONObject promptObj = new JSONObject();
+        promptObj.put("systemPrompt", magicSystemPrompt);
+        promptObj.put("userPrompt", nextStepPrompt);
+        promptArray.put(promptObj);
+        jsonObject.put("prompt", promptArray);
+    }
+    public void setDatasource(JSONObject jsonObject){
+        // 数据源
+        JSONArray array = new JSONArray();
+        JSONObject obj = new JSONObject();
+        obj.put("vllmDatasource", magicVLLMDatasource);
+        array.put(obj);
+        jsonObject.put("datasource", array);
     }
 
 }
