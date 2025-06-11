@@ -18,5 +18,9 @@ public class EntityConfigVo {
     private String abilityCode;
     private String twinCode;
     private String entityCode;
+    /**
+     * 1:工具 2:配置
+     */
+    private Integer configType;
     private String configs;
 }

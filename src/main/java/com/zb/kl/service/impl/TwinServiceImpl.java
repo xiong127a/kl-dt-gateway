@@ -3,11 +3,15 @@ package com.zb.kl.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.zb.kl.common.APIResponse;
+import com.zb.kl.common.ResponseCode;
+import com.zb.kl.common.StatusConst;
 import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
 import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
@@ -327,10 +331,42 @@ public class TwinServiceImpl implements TwinService {
                 setDatasource(jsonObject);
             }
         }
-        Map<String, Object> requestRequestParams =  new HashMap<>();
-        requestRequestParams.put("configs", jsonObject.toString());
+        if(vo.getConfigType() != null && StrUtil.isNotEmpty(vo.getConfigs())){
+            JSONObject resultJson = new JSONObject();
+            APIResponse response = getConfigurationData(vo.getAbilityCode(), vo.getTwinCode(), vo.getEntityCode());
+            if(ResponseCode.SUCCESS.getCode().equals(response.getCode())){
+                if (response.getData() != null) {
+                    JSONObject twinResultJsonObj = new JSONObject(response.getData().toString());
+                    if (twinResultJsonObj.has("data")) {
+                        if(!twinResultJsonObj.getJSONArray("data").isEmpty()){
+                            String result = twinResultJsonObj.getJSONArray("data").getJSONObject(0).getString("result");
+                            JSONArray array = new JSONArray(result);
+                            for (int i = 0; i < array.length(); i++) {
+                                // dataSet
+                                JSONObject obj = array.getJSONObject(i);
+                                JSONArray dataArray = obj.getJSONArray("data");
+                                resultJson.put(obj.getString("code"), dataArray);
+                            }
+                        }
+                    }
+                }
+            }
+            JSONObject configJson = new JSONObject(vo.getConfigs());
+            if(vo.getConfigType() == 1){
+                JSONArray toolArray = new JSONArray();
+                toolArray.put(configJson);
+                resultJson.put("toolList",  toolArray);
+            }else if(vo.getConfigType() == 2){
+                resultJson.put("prompt",  configJson.getJSONArray("prompt"));
+                resultJson.put("datasource",  configJson.getJSONArray("datasource"));
+            }
+            jsonObject = resultJson;
+        }
+
+        Map<String, Object> params =  new HashMap<>();
+        params.put("configs", jsonObject.toString());
         return (APIResponse<Object>) gatewayService.executeTwinBody(vo.getAbilityCode(), vo.getTwinCode(),
-                vo.getEntityCode(), "setConfigurationData", requestRequestParams);
+                vo.getEntityCode(), "setConfigurationData", params);
     }
 
     @Override
