@@ -336,7 +336,7 @@ public class TwinServiceImpl implements TwinService {
     @Override
     public APIResponse<Object> getConfigurationData(String abilityCode, String twinCode, String entityCode) {
         return (APIResponse<Object>) gatewayService.executeTwinBody(abilityCode, twinCode,
-                entityCode, "setConfigurationData", new HashMap<>());
+                entityCode, "getConfigurationData", new HashMap<>());
     }
 
     public void setPrompt(JSONObject jsonObject) {
