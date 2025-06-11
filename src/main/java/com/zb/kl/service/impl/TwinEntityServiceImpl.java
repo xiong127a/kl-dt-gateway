@@ -10,13 +10,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.Const;
 import com.zb.kl.enums.LoadStrategyEnum;
 import com.zb.kl.kldtcommons.common.exceptions.CommonException;
-import com.zb.kl.kldtcommons.entity.DigitalTwinEntity;
 import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.utils.HttpClient;
-import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.model.vo.LLMConfigurationVo;
 import com.zb.kl.service.LoadService;
 import com.zb.kl.service.TwinEntityService;
@@ -110,8 +108,10 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     public Object deleteById(String id) {
         String twinCode;
         try {
-            Response<DigitalTwinEntity> entityDetails = (Response<DigitalTwinEntity>) entityDetails(id);
-            twinCode = entityDetails.getData().getTwinCode();
+            Object obj = entityDetails(id);
+            Map<String,Object> entityDetails = objectMapper.readValue(obj.toString(), new TypeReference<>() {
+            });
+            twinCode = (String) ((Map<String,Object>)entityDetails.get("data")).get("twinCode");
         }catch (Exception e){
             log.error("查询实体详情信息失败",e);
             throw CommonException.error("查询实体详情信息失败",e);
