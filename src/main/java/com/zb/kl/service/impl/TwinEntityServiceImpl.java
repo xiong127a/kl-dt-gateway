@@ -53,7 +53,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String response;
         try {
             Map<String, Object> map = BeanUtil.beanToMap(twinEntityQuery);
-            if(StrUtil.isNotEmpty(twinEntityQuery.getName())){
+            if (StrUtil.isNotEmpty(twinEntityQuery.getName())) {
                 String encodedName = URLEncoder.encode(twinEntityQuery.getName(), StandardCharsets.UTF_8);
                 map.put("name", encodedName);
             }
@@ -85,7 +85,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String response;
         try {
             Map<String, Object> map = BeanUtil.beanToMap(twinEntityQuery);
-            if(StrUtil.isNotEmpty(twinEntityQuery.getName())){
+            if (StrUtil.isNotEmpty(twinEntityQuery.getName())) {
                 String encodedName = URLEncoder.encode(twinEntityQuery.getName(), StandardCharsets.UTF_8);
                 map.put("name", encodedName);
             }
@@ -106,30 +106,27 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object deleteById(String id) {
-        String twinCode;
+        String serverIP = null;
         try {
             Object obj = entityDetails(id);
-            Map<String,Object> entityDetails = objectMapper.readValue(obj.toString(), new TypeReference<>() {
+            Map<String, Object> entityDetails = objectMapper.readValue(obj.toString(), new TypeReference<>() {
             });
-            twinCode = (String) ((Map<String,Object>)entityDetails.get("data")).get("twinCode");
-        }catch (Exception e){
-            log.error("查询实体详情信息失败",e);
-            throw CommonException.error("查询实体详情信息失败",e);
+            String twinCode = (String) ((Map<String, Object>) entityDetails.get("data")).get("twinCode");
+
+
+            //轮询获取服务器IP
+            LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN);
+            //通过能力中心id和孪生体名字查询服务IP
+            RequestParamDto requestParamDto = new RequestParamDto();
+            requestParamDto.setTwinCode(twinCode);
+            serverIP = loadService.getServerIP(requestParamDto);
+        } catch (Exception e) {
+            log.error("查询实体详情信息失败，可能会导致数据表数据未删除掉", e);
         }
 
-        //轮询获取服务器IP
-        LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN);
-        //通过能力中心id和孪生体名字查询服务IP
-        RequestParamDto requestParamDto = new RequestParamDto();
-        requestParamDto.setTwinCode(twinCode);
-        String serverIP = loadService.getServerIP(requestParamDto);
-        if (serverIP == null){
-            log.error("孪生体[{}]未初始化成功，请在页面编辑该孪生体并保存",twinCode);
-            throw CommonException.error(String.format("孪生体[%s]未初始化成功，请在页面编辑该孪生体并保存",twinCode));
-        }
-
-//        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + serverIP + ":7667/kunlun/instanceTwin/deleteById?id=" + id;
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String ip = null != serverIP ? serverIP: engineIp;
+        String url = "http://" + ip + ":7667/kunlun/instanceTwin/deleteById?id=" + id;
 
         try {
             return HttpUtil.get(url);
@@ -146,7 +143,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/countTwinEntity";
 
         try {
-            return HttpUtil.post(url,objectMapper.writeValueAsString(arrangeTwinIdList));
+            return HttpUtil.post(url, objectMapper.writeValueAsString(arrangeTwinIdList));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
@@ -162,7 +159,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         HttpClient httpClient = new HttpClient();
         try {
             return httpClient.postForm(url, params);
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
@@ -171,7 +168,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object getTwinEntityVoList(String twinCode, String abilityCode) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getTwinEntityVoList?twinCode="+twinCode+"&abilityCode="+abilityCode;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getTwinEntityVoList?twinCode=" + twinCode + "&abilityCode=" + abilityCode;
         try {
             return HttpUtil.get(url);
         } catch (Exception e) {
@@ -183,7 +180,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object organizationTree(String abilityCode, String queryParam) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/organizationTree?abilityCode="+abilityCode+"&queryParam="+queryParam;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/organizationTree?abilityCode=" + abilityCode + "&queryParam=" + queryParam;
         try {
             return HttpUtil.get(url);
         } catch (Exception e) {
@@ -195,7 +192,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object deleteOrganization(String abilityCode, String id) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteOrganization?abilityCode="+abilityCode+"&id="+id;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteOrganization?abilityCode=" + abilityCode + "&id=" + id;
         try {
             return HttpUtil.get(url);
         } catch (Exception e) {
@@ -207,7 +204,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object entityDetails(String id) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/entityDetails?id="+id;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/entityDetails?id=" + id;
         try {
             return HttpUtil.get(url);
         } catch (Exception e) {
@@ -219,7 +216,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object entityDetailsByCode(String code) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/entityDetailsByCode?code="+code;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/entityDetailsByCode?code=" + code;
         try {
             return HttpUtil.get(url);
         } catch (Exception e) {
@@ -231,7 +228,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object getAllElementTwin(String abilityCode) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getAllElementTwin?abilityCode="+abilityCode;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getAllElementTwin?abilityCode=" + abilityCode;
         try {
             return HttpUtil.get(url);
         } catch (Exception e) {
@@ -243,7 +240,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object countEntityByAbilityCode(String abilityCode) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/countEntityByAbilityCode?abilityCode="+abilityCode;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/countEntityByAbilityCode?abilityCode=" + abilityCode;
         try {
             return HttpUtil.get(url);
         } catch (Exception e) {
@@ -255,10 +252,10 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object getEntityByTwinCodes(String twinCodes, Integer entityType) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByTwinCodes?twinCodes="+twinCodes+"&entityType="+entityType;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByTwinCodes?twinCodes=" + twinCodes + "&entityType=" + entityType;
         try {
             return HttpUtil.get(url);
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
@@ -267,10 +264,10 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object getAbilityAllEntity(String abilityCode) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getAbilityAllEntity?abilityCode="+abilityCode;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getAbilityAllEntity?abilityCode=" + abilityCode;
         try {
             return HttpUtil.get(url);
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
@@ -282,7 +279,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/saveEntityAlias";
 
         try {
-            return HttpUtil.post(url,objectMapper.writeValueAsString(entityAlias));
+            return HttpUtil.post(url, objectMapper.writeValueAsString(entityAlias));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
@@ -292,7 +289,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object getEntityByOrganization(String abilityCode, String organizationId, Long pageNo, Long pageSize, String entityNameParam) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByOrganization?abilityCode="+abilityCode+"&organizationId="+organizationId+"&pageNo="+pageNo+"&pageSize="+pageSize+"&entityNameParam="+entityNameParam;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getEntityByOrganization?abilityCode=" + abilityCode + "&organizationId=" + organizationId + "&pageNo=" + pageNo + "&pageSize=" + pageSize + "&entityNameParam=" + entityNameParam;
         log.info("getEntityByOrganization url = {}", url);
         try {
             return HttpUtil.get(url);
@@ -305,7 +302,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object manageCenterAddEntity(String abilityCode, String organizationIds, String entityIds, int entityType, String relationCode, String relationName) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/manageCenterAddEntity?abilityCode="+abilityCode+"&organizationIds="+organizationIds+"&entityIds="+entityIds+"&entityType="+entityType+"&relationCode="+relationCode+"&relationName="+relationName;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/manageCenterAddEntity?abilityCode=" + abilityCode + "&organizationIds=" + organizationIds + "&entityIds=" + entityIds + "&entityType=" + entityType + "&relationCode=" + relationCode + "&relationName=" + relationName;
 
         try {
             return HttpUtil.get(url);
@@ -318,7 +315,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object updateManageCenterEntity(String abilityCode, String entityId, Integer entityType, String organizationIds, String alias) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/updateManageCenterEntity?abilityCode="+abilityCode+"&entityId="+entityId+"&entityType="+entityType+"&organizationIds="+organizationIds+"&alias="+alias;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/updateManageCenterEntity?abilityCode=" + abilityCode + "&entityId=" + entityId + "&entityType=" + entityType + "&organizationIds=" + organizationIds + "&alias=" + alias;
 
         try {
             return HttpUtil.get(url);
@@ -331,7 +328,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object removeManageCenterEntity(String abilityCode, String entityId) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/removeManageCenterEntity?abilityCode="+abilityCode+"&entityId="+entityId;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/removeManageCenterEntity?abilityCode=" + abilityCode + "&entityId=" + entityId;
 
         try {
             return HttpUtil.get(url);
@@ -344,7 +341,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object deleteDataTable(String twinCode, String propCodes) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteDataTable?twinCode="+twinCode+"&propCodes="+propCodes;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/deleteDataTable?twinCode=" + twinCode + "&propCodes=" + propCodes;
 
         try {
             return HttpUtil.get(url);
@@ -357,7 +354,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object getLLMChatList(String userId, Long pageNo, Long pageSize) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/getLLMChatList?userId="+userId+"&pageNo="+pageNo+"&pageSize="+pageSize;
+        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/getLLMChatList?userId=" + userId + "&pageNo=" + pageNo + "&pageSize=" + pageSize;
 
         try {
             return HttpUtil.get(url);
@@ -370,7 +367,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object deleteLLMChat(String id) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/deleteLLMChat?id="+id;
+        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/deleteLLMChat?id=" + id;
 
         try {
             return HttpUtil.get(url);
@@ -386,7 +383,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/LLMChat/updateLLMChat";
 
         try {
-            return HttpUtil.post(url,objectMapper.writeValueAsString(llmChat));
+            return HttpUtil.post(url, objectMapper.writeValueAsString(llmChat));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
@@ -401,7 +398,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String response;
         try {
             Map<String, Object> map = BeanUtil.beanToMap(twinEntityQuery);
-            if(StrUtil.isNotEmpty(twinEntityQuery.getName())){
+            if (StrUtil.isNotEmpty(twinEntityQuery.getName())) {
                 String encodedName = URLEncoder.encode(twinEntityQuery.getName(), StandardCharsets.UTF_8);
                 map.put("name", encodedName);
             }
@@ -424,7 +421,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     public Object doubleNameCheck(String entityName, String userId) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         entityName = URLEncoder.encode(entityName, StandardCharsets.UTF_8);
-        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/doubleNameCheck?entityName="+entityName+"&userId="+userId;
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/doubleNameCheck?entityName=" + entityName + "&userId=" + userId;
 
         try {
             return HttpUtil.get(url);
@@ -453,7 +450,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = String.format("http://%s:7667/kunlun/instanceTwin/queryOtherEntities?abilityCode=%s&currentTwinCode=%s&currentEntityCode=%s",
                 engineIp, abilityCode, currentTwinCode, currentEntityCode);
 
-        if (null != entityName && !entityName.isEmpty()){
+        if (null != entityName && !entityName.isEmpty()) {
             url += "&entityName=" + URLEncoder.encode(entityName, StandardCharsets.UTF_8);
         }
 
