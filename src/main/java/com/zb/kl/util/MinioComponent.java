@@ -37,7 +37,7 @@ public class MinioComponent {
     /**
      * 默认过期时间(分钟)
      */
-    private final static Integer DEFAULT_EXPIRY = 60;
+    private final static Integer DEFAULT_EXPIRY = 60 * 12 * 7;
 
     /**
      * 检查存储桶是否存在
@@ -184,7 +184,7 @@ public class MinioComponent {
                 .build());
         inputStream.close();
         // 返回生成文件名、访问路径
-        return new MinIoUploadResDTO(minFileName, getObjectUrl(bucketName, minFileName, DEFAULT_EXPIRY));
+        return new MinIoUploadResDTO(minFileName, getObjectUrl(bucketName, minFileName,DEFAULT_EXPIRY));
     }
 
     /**
@@ -315,7 +315,7 @@ public class MinioComponent {
      * @return url
      */
     @SneakyThrows
-    public String getObjectURL(String bucketName, String objectName) {
+    public String getObjectUrl(String bucketName, String objectName) {
         GetPresignedObjectUrlArgs build = GetPresignedObjectUrlArgs.builder()
                 .method(Method.GET)
                 .bucket(bucketName)
