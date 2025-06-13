@@ -95,11 +95,10 @@ public class TwinServiceByTwinCodeRoundRobinService implements LoadService{
             pos ++;
 
             //孪生体服务转移,将有故障的节点上的孪生体服务转移到其它节点
-//            if (transferServiceflag){
-//                transferService(requestParamDto, Convert.toStr(serverIP), newServerIP);
-//            }
-//            return newServerIP;
-            return "192.168.18.41";
+            if (transferServiceflag){
+                transferService(requestParamDto, Convert.toStr(serverIP), newServerIP);
+            }
+            return newServerIP;
 
         } catch (Exception e) {
             log.error("getServerIP异常,e={}", e);
