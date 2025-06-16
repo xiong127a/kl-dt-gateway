@@ -23,4 +23,8 @@ public class EntityConfigVo {
      */
     private Integer configType;
     private String configs;
+    /**
+     * 1:MagicAgent 2:PlanMagicAgent
+     */
+    private Integer agentType;
 }
