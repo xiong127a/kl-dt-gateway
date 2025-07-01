@@ -215,8 +215,11 @@ public class OkHttpCli {
         if (null != MDC.get("serviceCode")) {
             builder.addHeader(Const.SERVICE_CODE, MDC.get("serviceCode"));
         }
-        if (null != request && null != request.getHeader("Debug")) {
-            builder.addHeader("Debug", request.getHeader("Debug"));
+        if (null != request && null != request.getHeader(Const.DEBUG)) {
+            builder.addHeader(Const.DEBUG, request.getHeader(Const.DEBUG));
+        }
+        if (null != request && null != request.getHeader(Const.FORMAT)) {
+            builder.addHeader(Const.FORMAT, request.getHeader(Const.FORMAT));
         }
     }
 
