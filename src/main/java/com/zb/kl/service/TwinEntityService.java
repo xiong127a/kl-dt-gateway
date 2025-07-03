@@ -65,7 +65,7 @@ public interface TwinEntityService {
 
     Object getDigitalTwinEntity(TwinEntityQuery twinEntityQuery);
 
-    Object doubleNameCheck(String entityName, String userId);
+    Object doubleNameCheck(String entityName, String userId, String twinCode);
 
     Object updateLLMConfiguration(LLMConfigurationVo vo);
 }
