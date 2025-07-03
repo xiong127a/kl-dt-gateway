@@ -223,7 +223,7 @@ public class GatewayServiceImpl implements GatewayService {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();
                 map.put("twinStatus", false);
-                return APIResponse.success(0, "该孪生体未上线", map);
+                return APIResponse.success(0, "该孪生体未初始化成功，可以到管理中心重新编辑保存该实体，必要时可以监控后台日志。", map);
             }
 
             String method = "kunlun/dt/api/entity/" + twincode + "/Services/" + servicecode;

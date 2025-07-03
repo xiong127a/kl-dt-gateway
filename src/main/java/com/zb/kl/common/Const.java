@@ -63,4 +63,6 @@ public class Const {
     public static final String TWIN_CODE = "X-Twin-Code";
     public static final String ENTITY_CODE = "X-Entity-Code";
     public static final String SERVICE_CODE = "X-Service-Code";
+    public static final String DEBUG = "Debug";
+    public static final String FORMAT = "Format";
 }
