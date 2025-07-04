@@ -83,6 +83,7 @@ minio:
   bucketName: digital-twin-icon
   multimediaBucketName: digital-twin-multimedia
   objectStorageBucketName: digital-twin-icon
+  backupBucketName: digital-twin-backup
 
 
 
