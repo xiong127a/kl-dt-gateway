@@ -49,6 +49,8 @@ public class TwinServiceImpl implements TwinService {
     private String magicNextStepPrompt;
     @Value("${magic.vllm-datasource}")
     private String magicVLLMDatasource;
+    @Value("${magic.maxSteps}")
+    private Integer magicMaxSteps;
 
     @Value("${planMagic.system-prompt}")
     private String planMagicSystemPrompt;
@@ -56,6 +58,8 @@ public class TwinServiceImpl implements TwinService {
     private String planMagicNextStepPrompt;
     @Value("${planMagic.vllm-datasource}")
     private String planMagicVLLMDatasource;
+    @Value("${planMagic.maxSteps}")
+    private Integer planMagicMaxSteps;
 
     private final GatewayService gatewayService;
 
@@ -326,6 +330,7 @@ public class TwinServiceImpl implements TwinService {
         if (vo.getConfigs() == null || vo.getConfigs().isEmpty()) {
             jsonObject = new JSONObject();
             setPrompt(jsonObject, vo);
+            setReact(jsonObject, vo);
             setDatasource(jsonObject, vo);
         } else {
             jsonObject = new JSONObject(vo.getConfigs());
@@ -334,6 +339,9 @@ public class TwinServiceImpl implements TwinService {
             }
             if (!jsonObject.has("datasource")) {
                 setDatasource(jsonObject, vo);
+            }
+            if (!jsonObject.has("reAct")){
+                setReact(jsonObject, vo);
             }
         }
         if (vo.getConfigType() != null && StrUtil.isNotEmpty(vo.getConfigs())) {
@@ -363,6 +371,7 @@ public class TwinServiceImpl implements TwinService {
                 resultJson.put("toolList", toolArray);
             } else if (vo.getConfigType() == 2) {
                 resultJson.put("prompt", configJson.getJSONArray("prompt"));
+                resultJson.put("reAct", configJson.getJSONArray("reAct"));
                 resultJson.put("datasource", configJson.getJSONArray("datasource"));
             }
             jsonObject = resultJson;
@@ -386,14 +395,28 @@ public class TwinServiceImpl implements TwinService {
         JSONObject promptObj = new JSONObject();
         if (2 == vo.getAgentType()) {
             promptObj.put("systemPrompt", planMagicSystemPrompt);
-            promptObj.put("userPrompt", planMagicNextStepPrompt);
         } else {
             promptObj.put("systemPrompt", magicSystemPrompt);
-            promptObj.put("userPrompt", magicNextStepPrompt);
         }
 
         promptArray.put(promptObj);
         jsonObject.put("prompt", promptArray);
+    }
+
+    public void setReact(JSONObject jsonObject, EntityConfigVo vo) {
+        // 反思提示词、反思最大轮数
+        JSONArray reactArray = new JSONArray();
+        JSONObject reactObj = new JSONObject();
+        if (2 == vo.getAgentType()) {
+            reactObj.put("userPrompt", planMagicNextStepPrompt);
+            reactObj.put("maxSteps", planMagicMaxSteps);
+        } else {
+            reactObj.put("userPrompt", magicNextStepPrompt);
+            reactObj.put("maxSteps", magicMaxSteps);
+        }
+
+        reactArray.put(reactObj);
+        jsonObject.put("reAct", reactArray);
     }
 
     public void setDatasource(JSONObject jsonObject, EntityConfigVo vo) {
