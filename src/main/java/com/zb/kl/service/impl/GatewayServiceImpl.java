@@ -271,10 +271,6 @@ public class GatewayServiceImpl implements GatewayService {
                     }
                     return null;
                 } else if (MediaType.TEXT_EVENT_STREAM_VALUE.equals(acceptHeader)) {
-                    Request httpRequest = createLlmRequest(url, acceptHeader, JSONUtil.toJsonStr(params));
-                    if (httpRequest == null) {
-                        throw new RuntimeException("httpRequest is null");
-                    }
                     try {
                         return getFlux(params, url);
                     } catch (Exception e) {
