@@ -37,7 +37,7 @@ public class StreamController {
 
     @GetMapping(value = "/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @ApiOperation("建立SSE长连接")
-    public SseEmitter createSseConnection(@RequestParam(required = false) String sessionid) {
+    public SseEmitter createSseConnection(@RequestHeader(required = false) String sessionid) {
         // 创建 SseEmitter，设置超时时间为10分钟
         SseEmitter emitter = new SseEmitter(600000L);
 
@@ -132,7 +132,7 @@ public class StreamController {
         return APIResponse.success();
     }
 
-    @PostMapping("/heartbeat")
+    @GetMapping("/heartbeat")
     @ApiOperation("SSE连接续期接口")
     public APIResponse<String> heartbeat(@RequestHeader("sessionid") String sessionid) {
         List<SseEmitter> emitterList = sessionEmittersMap.get(sessionid);
