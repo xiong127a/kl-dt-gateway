@@ -3,6 +3,7 @@ package com.zb.kl.controller;
 import cn.hutool.core.util.IdUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtmetadata.types.basictypes.APIResponse;
+import com.zb.kl.util.SseSessionCacheUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -15,11 +16,9 @@ import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
 import java.io.IOException;
-import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.ScheduledExecutorService;
+import java.util.Map;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -37,9 +36,6 @@ public class StreamController {
     @Resource(name = "gatewayThreadPool")
     ThreadPoolTaskExecutor gatewayThreadPool;
 
-    // sessionid和SSE连接列表的关联缓存
-    private final ConcurrentHashMap<String, List<SseEmitter>> sessionEmittersMap = new ConcurrentHashMap<>();
-    
     // 定时任务线程池，用于清理无效连接
     private ScheduledExecutorService scheduledExecutorService;
 
@@ -59,67 +55,50 @@ public class StreamController {
 
     // 定时清理无效连接
     private void cleanInvalidConnections() {
-        sessionEmittersMap.forEach((sessionId, emitters) -> {
-            emitters.removeIf(emitter -> {
-                // 检查连接是否仍然有效
-                try {
-                    emitter.send(SseEmitter.event().name("ping").data("ping"));
-                    return false;
-                } catch (Exception e) {
-                    log.debug("检测到无效连接，准备清理, sessionid={}", sessionId);
-                    emitter.complete();
-                    return true;
-                }
-            });
-            
-            // 如果session下没有有效连接了，移除整个session
-            if (emitters.isEmpty()) {
-                sessionEmittersMap.remove(sessionId);
-                log.info("清理无用session连接: {}", sessionId);
+        Map<String, SseEmitter> sessionEmittersMap = SseSessionCacheUtil.getAllSSEConnection();
+        sessionEmittersMap.forEach((sessionId, emitter) -> {
+            try {
+                emitter.send(SseEmitter.event().name("ping").data("ping"));
+            } catch (Exception e) {
+                log.debug("检测到无效连接，准备清理, sessionid={}", sessionId);
+                emitter.complete();
+                sessionEmittersMap.remove(sessionId); // 从缓存中移除无效连接
             }
         });
     }
 
     @GetMapping(value = "/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @ApiOperation("建立SSE长连接")
-    public SseEmitter sse(@RequestHeader(required = false) String sessionid) {
-        // 创建 SseEmitter，设置超时时间为10分钟
-        SseEmitter emitter = new SseEmitter(600000L);
+    public SseEmitter sse(@RequestHeader(required = false) String sessionId) {
+        SseEmitter emitter;
 
-        // 如果没有提供sessionid，则生成唯一sessionid
-        // 修复: 使用final变量确保在lambda表达式中使用的是final或effectively final变量
-        final String finalSessionId = (sessionid == null || sessionid.isEmpty()) ? IdUtil.fastSimpleUUID() : sessionid;
+        sessionId = (sessionId == null || sessionId.isEmpty()) ? IdUtil.fastSimpleUUID() : sessionId;
 
         // 获取或创建该sessionid对应的连接列表
-        List<SseEmitter> emitterList = sessionEmittersMap.computeIfAbsent(finalSessionId, k -> new CopyOnWriteArrayList<>());
-
-        // 将 emitter 添加到列表中
-        emitterList.add(emitter);
+        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectionBySessionId(sessionId);
+        if (sseEmitter != null){
+            emitter = sseEmitter;
+        }else{
+            // 创建 SseEmitter，设置超时时间为10分钟
+            emitter = new SseEmitter(600000L);
+        }
 
         // 设置连接完成回调
+        String finalSessionId = sessionId;
         emitter.onCompletion(() -> {
-            emitterList.remove(emitter);
-            if (emitterList.isEmpty()) {
-                sessionEmittersMap.remove(finalSessionId);
-            }
-            log.info("SSE 连接已关闭: {}, 当前session连接数: {}", finalSessionId, emitterList.size());
+            SseSessionCacheUtil.closeSession(finalSessionId);
+            log.info("SSE 连接已关闭: {}", finalSessionId);
         });
 
         // 设置超时回调
         emitter.onTimeout(() -> {
-            emitterList.remove(emitter);
-            if (emitterList.isEmpty()) {
-                sessionEmittersMap.remove(finalSessionId);
-            }
-            log.info("SSE 连接超时: {}, 当前session连接数: {}", finalSessionId, emitterList.size());
+            SseSessionCacheUtil.closeSession(finalSessionId);
+            log.info("SSE 连接超时: {}", finalSessionId);
         });
 
         // 设置错误回调
         emitter.onError(throwable -> {
-            emitterList.remove(emitter);
-            if (emitterList.isEmpty()) {
-                sessionEmittersMap.remove(finalSessionId);
-            }
+            SseSessionCacheUtil.closeSession(finalSessionId);
             log.error("SSE 连接发生错误: {}", finalSessionId, throwable);
         });
 
@@ -138,11 +117,11 @@ public class StreamController {
 
     @PostMapping("/invoke")
     @ApiOperation("调用方法,结果推送到SSE中")
-    public APIResponse<String> sendMessageToSse(@RequestHeader("sessionid") String sessionid,
+    public APIResponse<String> sendMessageToSse(@RequestHeader("sessionId") String sessionId,
                                         @RequestBody JSONObject request) {
-        List<SseEmitter> emitterList = sessionEmittersMap.get(sessionid);
-        if (emitterList == null || emitterList.isEmpty()) {
-            log.warn("未找到session对应的SSE连接: {}", sessionid);
+        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectionBySessionId(sessionId);
+        if (sseEmitter == null) {
+            log.warn("未找到session对应的SSE连接: {}", sessionId);
             return APIResponse.failure(-1, "未找到对应的SSE连接");
         }
 
@@ -153,34 +132,21 @@ public class StreamController {
                 Thread.sleep(10000);
                 result = "处理成功";
 
-                //处理完后发送至所有SSE连接
+                //处理完后发送至SSE连接
                 try {
-                    // 过滤掉无效连接后再发送
                     Object finalResult = result;
-                    emitterList.removeIf(emitter -> {
-                        try {
-                            emitter.send(SseEmitter.event()
-                                    .name("result")
-                                    .data(finalResult));
-                            return false;
-                        } catch (Exception e) {
-                            log.debug("检测到无效连接，准备移除, sessionid={}", sessionid);
-                            emitter.complete();
-                            return true;
-                        }
-                    });
-                    
-                    log.info("消息已发送至{}个SSE连接,sessionid={}", emitterList.size(), sessionid);
-                    
-                    // 如果发送后没有有效连接了，清理session
-                    if (emitterList.isEmpty()) {
-                        sessionEmittersMap.remove(sessionid);
-                        log.info("清理无用session连接: {}", sessionid);
+                    try {
+                        sseEmitter.send(SseEmitter.event()
+                                .name("result")
+                                .data(finalResult));
+                    } catch (Exception e) {
+                        log.debug("检测到无效连接，准备移除, sessionId={}", sessionId);
+                        sseEmitter.complete();
+                        SseSessionCacheUtil.closeSession(sessionId);
                     }
                 } catch (Exception e) {
-                    log.error("发送消息至SSE连接异常,sessionid={}, e={}", sessionid, e);
-                    // 移除所有失效连接
-                    sessionEmittersMap.remove(sessionid);
+                    log.error("发送消息至SSE连接异常,sessionId={}, e={}", sessionId, e);
+                    SseSessionCacheUtil.closeSession(sessionId);
                 }
             } catch (Exception e) {
                 log.error("处理异常,e={}", e);
@@ -192,39 +158,28 @@ public class StreamController {
 
     @GetMapping("/heartbeat")
     @ApiOperation("SSE连接续期接口")
-    public APIResponse<String> heartbeat(@RequestHeader("sessionid") String sessionid) {
-        List<SseEmitter> emitterList = sessionEmittersMap.get(sessionid);
-        if (emitterList == null || emitterList.isEmpty()) {
-            log.warn("SSE连接续期失败，未找到session对应的SSE连接: {}", sessionid);
+    public APIResponse<String> heartbeat(@RequestHeader("sessionid") String sessionId) {
+        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectionBySessionId(sessionId);
+        if (sseEmitter == null) {
+            log.warn("SSE连接续期失败，未找到session对应的SSE连接: {}", sessionId);
             return APIResponse.failure(-1, "未找到对应的SSE连接");
         }
         
         try {
-            // 向所有连接发送心跳
-            emitterList.removeIf(emitter -> {
-                try {
-                    emitter.send(SseEmitter.event()
-                            .name("heartbeat")
-                            .data("pong"));
-                    return false;
-                } catch (IOException e) {
-                    log.error("心跳发送失败，移除失效连接, sessionid={}", sessionid, e);
-                    // 从列表中移除失效的emitter
-                    emitter.complete();
-                    return true;
-                }
-            });
-            
-            // 如果发送后没有有效连接了，清理session
-            if (emitterList.isEmpty()) {
-                sessionEmittersMap.remove(sessionid);
-                log.info("清理无用session连接: {}", sessionid);
+            // 向连接发送心跳
+            try {
+                sseEmitter.send(SseEmitter.event()
+                        .name("heartbeat")
+                        .data("pong"));
+            } catch (IOException e) {
+                log.error("心跳发送失败，移除失效连接, sessionId={}", sessionId, e);
+                sseEmitter.complete();
             }
-            
-            log.info("SSE连接续期成功, sessionid={}, 有效连接数={}", sessionid, emitterList.size());
+
+            log.info("SSE连接续期成功, sessionId={}", sessionId);
             return APIResponse.success("续期成功");
         } catch (Exception e) {
-            log.error("SSE连接续期异常, sessionid={}, e={}", sessionid, e);
+            log.error("SSE连接续期异常, sessionId={}, e={}", sessionId, e);
             return APIResponse.failure(-1, "SSE连接续期失败");
         }
     }
