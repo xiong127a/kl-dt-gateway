@@ -81,6 +81,8 @@ public class StreamController {
         }else{
             // 创建 SseEmitter，设置超时时间为10分钟
             emitter = new SseEmitter(600000L);
+            //添加sessionid和SSE连接关联缓存
+            SseSessionCacheUtil.addSSEConnection(sessionId, emitter);
         }
 
         // 设置连接完成回调
