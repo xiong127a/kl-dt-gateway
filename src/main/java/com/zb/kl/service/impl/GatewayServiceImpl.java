@@ -328,8 +328,8 @@ public class GatewayServiceImpl implements GatewayService {
                             String message = twinResultJsonObj.getString("message");
                             JSONObject data = twinResultJsonObj.getJSONObject("data");
                             //失败时返回：
-//                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
-                            String errorMsg = "引擎执行失败,结果：" + message;
+//                        return APIResponse.failure(code, "引擎模块内部错误，" + message, data);
+                            String errorMsg = "引擎模块内部错误，" + message;
                             return APIResponse.failure(code, errorMsg, errorMsg);
                         }
                     } else {
@@ -355,8 +355,8 @@ public class GatewayServiceImpl implements GatewayService {
                             String message = twinResultJsonObj.getString("message");
                             JSONObject data = twinResultJsonObj.getJSONObject("data");
                             //失败时返回：
-//                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
-                            String errorMsg = "引擎执行失败,结果：" + message;
+//                        return APIResponse.failure(code, "引擎模块内部错误，" + message, data);
+                            String errorMsg = "引擎模块内部错误，" + message;
 
                             Map<String, Object> dataMap = new HashMap<>();
                             dataMap.put("data", errorMsg);
@@ -767,8 +767,8 @@ public class GatewayServiceImpl implements GatewayService {
                         String message = twinResultJsonObj.getString("message");
                         JSONObject data = twinResultJsonObj.getJSONObject("data");
                         //失败时返回：
-//                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, data);
-                        return APIResponse.failure(code, "引擎执行失败,结果：" + message, "引擎执行失败,结果：" + message);
+//                        return APIResponse.failure(code, "引擎模块内部错误，" + message, data);
+                        return APIResponse.failure(code, "引擎模块内部错误，" + message, "引擎模块内部错误，" + message);
                     }
                 }
             } catch (Exception e) {
