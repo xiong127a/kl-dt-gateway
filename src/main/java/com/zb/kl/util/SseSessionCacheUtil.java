@@ -1,5 +1,6 @@
 package com.zb.kl.util;
 
+import cn.hutool.core.collection.CollUtil;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.*;
@@ -9,14 +10,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * SSE session缓存管理
  */
 public class SseSessionCacheUtil {
-    // sessionId -> SSE连接
+    // sessionId -> SSE连接（1:1）
     private static final Map<String, SseEmitter> sessionToSSEMap = new ConcurrentHashMap<>();
 
-    // sessionId -> 事件编码列表
+    // sessionId -> 事件编码列表（1:N）
     private static final Map<String, List<String>> sessionToEventsMap = new ConcurrentHashMap<>();
 
-    // 事件编码 -> sessionId
-    private static final Map<String, String> eventToSessionMap = new ConcurrentHashMap<>();
+    // 事件编码 -> sessionId列表（1:N）
+    private static final Map<String, List<String>> eventToSessionsMap = new ConcurrentHashMap<>();
 
     // 添加SSE连接
     public static void addSSEConnection(String sessionId, SseEmitter connection) {
@@ -36,7 +37,7 @@ public class SseSessionCacheUtil {
     // 添加事件编码到sessionId
     public static void addEventCode(String sessionId, String eventCode) {
         sessionToEventsMap.computeIfAbsent(sessionId, k -> new ArrayList<>()).add(eventCode);
-        eventToSessionMap.put(eventCode, sessionId);
+        eventToSessionsMap.computeIfAbsent(eventCode, k -> new ArrayList<>()).add(sessionId);
     }
 
     // 获取sessionId对应的事件编码列表
@@ -45,19 +46,21 @@ public class SseSessionCacheUtil {
     }
 
     // 根据事件编码获取sessionId
-    public static String getSessionIdByEvent(String eventCode) {
-        return eventToSessionMap.get(eventCode);
+    public static List<String> getSessionIdsByEvent(String eventCode) {
+        return eventToSessionsMap.get(eventCode);
     }
 
     // 移除事件编码
     public static void removeEventCode(String eventCode) {
-        String sessionId = eventToSessionMap.remove(eventCode);
-        if (sessionId != null) {
-            List<String> events = sessionToEventsMap.get(sessionId);
-            if (events != null) {
-                events.remove(eventCode);
-                if (events.isEmpty()) {
-                    sessionToEventsMap.remove(sessionId);
+        List<String> sessionIdList = eventToSessionsMap.remove(eventCode);
+        if (CollUtil.isNotEmpty(sessionIdList)) {
+            for (String sessionId : sessionIdList) {
+                List<String> events = sessionToEventsMap.get(sessionId);
+                if (events != null) {
+                    events.remove(eventCode);
+                    if (events.isEmpty()) {
+                        sessionToEventsMap.remove(sessionId);
+                    }
                 }
             }
         }
@@ -70,30 +73,13 @@ public class SseSessionCacheUtil {
 
         // 删除：sessionId -> 事件编码列表(1:N)
         List<String> events = sessionToEventsMap.remove(sessionId);
+
+        // 删除：事件编码 -> sessionId(1:1)
         if (events != null) {
-            // 删除：事件编码 -> sessionId(1:1)
-            events.forEach(eventToSessionMap::remove);
+            events.forEach(eventToSessionsMap::remove);
         }
 
     }
-
-    // 示例SSEConnection类
-    /*public static class SSEConnection {
-        private final String id;
-
-        public SSEConnection(String id) {
-            this.id = id;
-        }
-
-        public String getId() {
-            return id;
-        }
-
-        @Override
-        public String toString() {
-            return "SSEConnection{id='" + id + "'}";
-        }
-    }*/
 
     // 测试示例
     public static void main(String[] args) {
@@ -109,12 +95,12 @@ public class SseSessionCacheUtil {
         SseSessionCacheUtil.addEventCode(sessionId, "event1");
         SseSessionCacheUtil.addEventCode(sessionId, "event2");
         System.out.println("事件编码列表: " + SseSessionCacheUtil.getEventCodes(sessionId));
-        System.out.println("根据event1查sessionId: " + SseSessionCacheUtil.getSessionIdByEvent("event1"));
+        System.out.println("根据event1查sessionId列表: " + SseSessionCacheUtil.getSessionIdsByEvent("event1"));
 
         System.out.println("================移除事件event1===========");
         SseSessionCacheUtil.removeEventCode("event1");
         System.out.println("事件编码列表: " + SseSessionCacheUtil.getEventCodes(sessionId));
-        System.out.println("根据event1查sessionId: " + SseSessionCacheUtil.getSessionIdByEvent("event1"));
+        System.out.println("根据event1查sessionId列表: " + SseSessionCacheUtil.getSessionIdsByEvent("event1"));
 
         System.out.println("================清理session===========");
         SseSessionCacheUtil.closeSession(sessionId);
