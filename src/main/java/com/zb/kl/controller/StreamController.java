@@ -45,7 +45,7 @@ public class StreamController {
     public void init() {
         // 初始化定时任务，每30秒检查一次连接有效性
         scheduledExecutorService = Executors.newSingleThreadScheduledExecutor();
-        scheduledExecutorService.scheduleWithFixedDelay(this::cleanInvalidConnections, 30, 30, TimeUnit.SECONDS);
+        scheduledExecutorService.scheduleWithFixedDelay(this::checkSSEConnections, 30, 30, TimeUnit.SECONDS);
     }
 
     @PreDestroy
@@ -58,20 +58,25 @@ public class StreamController {
     /**
      * 定时清理无效连接
      */
-    private void cleanInvalidConnections() {
-        Map<String, List<String>> userSessions = SseSessionCacheUtil.getAllUserSessions();
-        userSessions.forEach((userId, sessionIds) -> {
-            sessionIds.forEach(sessionId -> {
-                SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
-                try {
-                    sseEmitter.send(SseEmitter.event().comment(""));
-                } catch (Exception e) {
-                    log.info("检测到无效SSE连接,准备清理,userId={},sessionid={}", userId, sessionId);
-                    sseEmitter.complete();
-                    SseSessionCacheUtil.closeUserSession(userId, sessionId);
-                }
+    private void checkSSEConnections() {
+        try {
+            Map<String, List<String>> userSessions = SseSessionCacheUtil.getAllUserSessions();
+            userSessions.forEach((userId, sessionIds) -> {
+                sessionIds.forEach(sessionId -> {
+                    SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
+                    try {
+                        //sseEmitter.send(SseEmitter.event().comment(""));
+                        sseEmitter.send(SseEmitter.event().name("ping").data(""));
+                    } catch (Exception e) {
+                        log.info("检测到无效SSE连接,准备清理,userId={},sessionid={}", userId, sessionId);
+                        sseEmitter.complete();
+                        SseSessionCacheUtil.closeUserSession(userId, sessionId);
+                    }
+                });
             });
-        });
+        } catch (Exception e) {
+
+        }
     }
 
     @PostMapping(value = "/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
