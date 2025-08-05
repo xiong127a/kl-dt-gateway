@@ -64,9 +64,9 @@ public class StreamController {
             sessionIds.forEach(sessionId -> {
                 SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
                 try {
-                    sseEmitter.send(SseEmitter.event());
+                    sseEmitter.send(SseEmitter.event().comment(""));
                 } catch (Exception e) {
-                    log.debug("检测到无效SSE连接,准备清理,userId={},sessionid={}", userId, sessionId);
+                    log.info("检测到无效SSE连接,准备清理,userId={},sessionid={}", userId, sessionId);
                     sseEmitter.complete();
                     SseSessionCacheUtil.closeUserSession(userId, sessionId);
                 }

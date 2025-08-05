@@ -29,7 +29,7 @@ public class SseSessionCacheUtil {
      * @param sessionId
      */
     public static void addSessionByUserId(String userId, String sessionId, SseEmitter connection) {
-        userIdToSessionsMap.computeIfAbsent(sessionId, k -> new ArrayList<>()).add(sessionId);
+        userIdToSessionsMap.computeIfAbsent(userId, k -> new ArrayList<>()).add(sessionId);
 
         // 新建会话时同时添加SSE连接
         sessionToSSEMap.put(sessionId, connection);
