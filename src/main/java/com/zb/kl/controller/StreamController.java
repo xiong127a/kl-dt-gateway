@@ -17,6 +17,7 @@ import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -54,21 +55,26 @@ public class StreamController {
         }
     }
 
-    // 定时清理无效连接
+    /**
+     * 定时清理无效连接
+     */
     private void cleanInvalidConnections() {
-        Map<String, SseEmitter> sessionEmittersMap = SseSessionCacheUtil.getAllSSEConnection();
-        sessionEmittersMap.forEach((sessionId, emitter) -> {
-            try {
-                emitter.send(SseEmitter.event().name("ping").data("ping"));
-            } catch (Exception e) {
-                log.debug("检测到无效连接，准备清理, sessionid={}", sessionId);
-                emitter.complete();
-                sessionEmittersMap.remove(sessionId); // 从缓存中移除无效连接
-            }
+        Map<String, List<String>> userSessions = SseSessionCacheUtil.getAllUserSessions();
+        userSessions.forEach((userId, sessionIds) -> {
+            sessionIds.forEach(sessionId -> {
+                SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
+                try {
+                    sseEmitter.send(SseEmitter.event());
+                } catch (Exception e) {
+                    log.debug("检测到无效SSE连接,准备清理,userId={},sessionid={}", userId, sessionId);
+                    sseEmitter.complete();
+                    SseSessionCacheUtil.closeUserSession(userId, sessionId);
+                }
+            });
         });
     }
 
-    @GetMapping(value = "/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PostMapping(value = "/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @ApiOperation("建立SSE长连接")
     public SseEmitter sse(@RequestHeader(required = false) String sessionId, @RequestBody JSONObject requestBody) {
         if (requestBody == null || StrUtil.isEmpty(requestBody.getString("userId"))) {
@@ -91,7 +97,7 @@ public class StreamController {
         sessionId = (sessionId == null || sessionId.isEmpty()) ? IdUtil.fastSimpleUUID() : sessionId;
 
         // 获取或创建该sessionid对应的连接列表
-        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectionBySessionId(sessionId);
+        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter != null){
             emitter = sseEmitter;
         }else{
@@ -137,7 +143,7 @@ public class StreamController {
     @ApiOperation("调用方法,结果推送到SSE中")
     public APIResponse<String> sendMessageToSse(@RequestHeader("sessionId") String sessionId,
                                         @RequestBody JSONObject request) {
-        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectionBySessionId(sessionId);
+        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter == null) {
             log.warn("未找到session对应的SSE连接: {}", sessionId);
             return APIResponse.failure(-1, "未找到对应的SSE连接");
@@ -183,7 +189,7 @@ public class StreamController {
     @GetMapping("/heartbeat")
     @ApiOperation("SSE连接续期接口")
     public APIResponse<String> heartbeat(@RequestHeader("sessionid") String sessionId) {
-        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectionBySessionId(sessionId);
+        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter == null) {
             log.warn("SSE连接续期失败，未找到session对应的SSE连接: {}", sessionId);
             return APIResponse.failure(-1, "未找到对应的SSE连接");

@@ -54,11 +54,11 @@ public class SseSessionCacheUtil {
     }
 
     /**
-     * 根据sessionId获取SSE连接
+     * 获取所有的用户连接
      * @return
      */
-    public static Map<String, SseEmitter> getAllSSEConnection() {
-        return sessionToSSEMap;
+    public static Map<String, List<String>> getAllUserSessions() {
+        return userIdToSessionsMap;
     }
 
     /**
@@ -66,7 +66,7 @@ public class SseSessionCacheUtil {
      * @param sessionId
      * @return
      */
-    public static SseEmitter getSSEConnectionBySessionId(String sessionId) {
+    public static SseEmitter getSSEConnectBySessionId(String sessionId) {
         return sessionToSSEMap.get(sessionId);
     }
 
