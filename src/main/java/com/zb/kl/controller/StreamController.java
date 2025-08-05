@@ -1,6 +1,7 @@
 package com.zb.kl.controller;
 
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtmetadata.types.basictypes.APIResponse;
 import com.zb.kl.util.SseSessionCacheUtil;
@@ -69,9 +70,24 @@ public class StreamController {
 
     @GetMapping(value = "/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @ApiOperation("建立SSE长连接")
-    public SseEmitter sse(@RequestHeader(required = false) String sessionId) {
-        SseEmitter emitter;
+    public SseEmitter sse(@RequestHeader(required = false) String sessionId, @RequestBody JSONObject requestBody) {
+        if (requestBody == null || StrUtil.isEmpty(requestBody.getString("userId"))) {
+            SseEmitter emitter = new SseEmitter();
+            try {
+                emitter.send(SseEmitter.event()
+                        .name("error")
+                        .data("入参缺少userId"));
+            } catch (IOException e) {
+                log.error("发送错误消息失败", e);
+            } finally {
+                emitter.complete();
+            }
+            return emitter;
+        }
 
+        String userId = requestBody.getString("userId");
+
+        SseEmitter emitter;
         sessionId = (sessionId == null || sessionId.isEmpty()) ? IdUtil.fastSimpleUUID() : sessionId;
 
         // 获取或创建该sessionid对应的连接列表
@@ -82,25 +98,25 @@ public class StreamController {
             // 创建 SseEmitter，设置超时时间为10分钟
             emitter = new SseEmitter(600000L);
             //添加sessionid和SSE连接关联缓存
-            SseSessionCacheUtil.addSSEConnection(sessionId, emitter);
+            SseSessionCacheUtil.addSessionByUserId(userId, sessionId, emitter);
         }
 
         // 设置连接完成回调
         String finalSessionId = sessionId;
         emitter.onCompletion(() -> {
-            SseSessionCacheUtil.closeSession(finalSessionId);
+            SseSessionCacheUtil.closeUserSession(userId, finalSessionId);
             log.info("SSE 连接已关闭: {}", finalSessionId);
         });
 
         // 设置超时回调
         emitter.onTimeout(() -> {
-            SseSessionCacheUtil.closeSession(finalSessionId);
+            SseSessionCacheUtil.closeUserSession(userId, finalSessionId);
             log.info("SSE 连接超时: {}", finalSessionId);
         });
 
         // 设置错误回调
         emitter.onError(throwable -> {
-            SseSessionCacheUtil.closeSession(finalSessionId);
+            SseSessionCacheUtil.closeUserSession(userId, finalSessionId);
             log.error("SSE 连接发生错误: {}", finalSessionId, throwable);
         });
 
@@ -127,6 +143,12 @@ public class StreamController {
             return APIResponse.failure(-1, "未找到对应的SSE连接");
         }
 
+        if (request == null || StrUtil.isEmpty(request.getString("userId"))){
+            return APIResponse.failure(-1, "入参缺少userId");
+        }
+
+        String userId = request.getString("userId");
+
         gatewayThreadPool.execute(() -> {
             try {
                 //TODO 业务处理
@@ -144,11 +166,11 @@ public class StreamController {
                     } catch (Exception e) {
                         log.debug("检测到无效连接，准备移除, sessionId={}", sessionId);
                         sseEmitter.complete();
-                        SseSessionCacheUtil.closeSession(sessionId);
+                        SseSessionCacheUtil.closeUserSession(userId, sessionId);
                     }
                 } catch (Exception e) {
                     log.error("发送消息至SSE连接异常,sessionId={}, e={}", sessionId, e);
-                    SseSessionCacheUtil.closeSession(sessionId);
+                    SseSessionCacheUtil.closeUserSession(userId, sessionId);
                 }
             } catch (Exception e) {
                 log.error("处理异常,e={}", e);
