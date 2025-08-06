@@ -1,6 +1,7 @@
 package com.zb.kl.util;
 
 import cn.hutool.core.collection.CollUtil;
+import com.zb.kl.kldtcommons.utils.NetUtil;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.*;
@@ -17,6 +18,9 @@ public class SseSessionCacheUtil {
     // sessionId -> SSE连接（1:1）
     private static final Map<String, SseEmitter> sessionToSSEMap = new ConcurrentHashMap<>();
 
+    // session对应的网关(1:1)
+    private static final Map<String, String> sessionGatewayHostMap = new ConcurrentHashMap<>();
+
     // sessionId -> 事件编码列表（1:N）
     private static final Map<String, List<String>> sessionToEventsMap = new ConcurrentHashMap<>();
 
@@ -29,10 +33,15 @@ public class SseSessionCacheUtil {
      * @param sessionId
      */
     public static void addSessionByUserId(String userId, String sessionId, SseEmitter connection) {
+        // 【userId-sessionId】缓存
         userIdToSessionsMap.computeIfAbsent(userId, k -> new ArrayList<>()).add(sessionId);
 
-        // 新建会话时同时添加SSE连接
+        // 【sessionId-SSE连接】缓存
         sessionToSSEMap.put(sessionId, connection);
+
+        // 【sessionId-网关IP】缓存
+        String gatewayIp = NetUtil.getFirstNonLoopbackAddress(true, false);
+        sessionGatewayHostMap.put(sessionId, gatewayIp);
     }
 
     /**
@@ -51,6 +60,9 @@ public class SseSessionCacheUtil {
         }
         //删除SSE连接
         sessionToSSEMap.remove(sessionId);
+
+        // 删除【sessionId-网关IP】缓存
+        sessionGatewayHostMap.remove(sessionId);
     }
 
     /**
@@ -141,7 +153,6 @@ public class SseSessionCacheUtil {
         System.out.println(String.format("用户%s建立新会话%s", userId, sessionId2));
         addSessionByUserId(userId, sessionId2, new SseEmitter(100000L));
 
-        // 添加事件
         System.out.println("================添加事件===========");
         SseSessionCacheUtil.addEventCode(sessionId1, "event1");
         SseSessionCacheUtil.addEventCode(sessionId1, "event2");
@@ -150,12 +161,12 @@ public class SseSessionCacheUtil {
 
         System.out.println("================移除事件event1===========");
         SseSessionCacheUtil.removeEventCode("event1");
-        System.out.println("移除event1后的事件编码列表: " + SseSessionCacheUtil.getEventCodes(sessionId1));
+        System.out.println("移除event1后sessionId1的事件编码列表: " + SseSessionCacheUtil.getEventCodes(sessionId1));
         System.out.println("根据event1查sessionId列表: " + SseSessionCacheUtil.getSessionIdsByEvent("event1"));
 
         System.out.println("================断开会话===========");
         SseSessionCacheUtil.closeUserSession(userId, sessionId1);
-        System.out.println(String.format("清理后用户%s的会话列表: %s", userId, SseSessionCacheUtil.userIdToSessionsMap.get(sessionId1)));
-        System.out.println("清理后事件编码列表: " + SseSessionCacheUtil.getEventCodes(sessionId1));
+        System.out.println(String.format("断开会话后用户%s的会话列表: %s", userId, SseSessionCacheUtil.userIdToSessionsMap.get(userId)));
+        System.out.println(String.format("断开连接后会话%s的SSE连接: %s", sessionId1, SseSessionCacheUtil.sessionToSSEMap.get(sessionId1)));
     }
 }
