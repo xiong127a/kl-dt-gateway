@@ -1,6 +1,7 @@
 package com.zb.kl.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.kldtmetadata.model.gagteway.StreamRequestDto;
 import com.zb.kl.kldtmetadata.types.basictypes.APIResponse;
 import com.zb.kl.service.StreamService;
 import io.swagger.annotations.Api;
@@ -39,11 +40,21 @@ public class StreamController {
         return streamService.checkSSEConnections();
     }
 
+    // TODO: 待实现
+    @ApiOperation(value = "订阅管理", notes = "订阅管理")
+    @GetMapping(value = "/eventManage")
+    private APIResponse<String> eventManage() {
+        //return streamService.eventManage();
+        return null;
+    }
+
+
     @PostMapping("/invoke")
     @ApiOperation("调用方法,结果推送到SSE中")
-    public APIResponse<String> sendMessageToSse(@RequestHeader("sessionId") String sessionId,
-                                        @RequestBody JSONObject request) {
-        return streamService.sendMessageToSse(sessionId, request);
+    public APIResponse<String> invoke(@RequestHeader("sessionId") String sessionId,
+                                        @RequestBody StreamRequestDto request) {
+        log.info("invoke: sessionId={},request={}", sessionId, request);
+        return streamService.invoke(sessionId, request);
     }
 
     @GetMapping("/heartbeat")

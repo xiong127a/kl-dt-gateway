@@ -1,0 +1,129 @@
+package com.zb.kl.event.eventrouting;
+
+import cn.hutool.core.collection.CollUtil;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.zb.kl.kldtcommons.common.Constant;
+import com.zb.kl.kldtmetadata.metadata.SubscriptionDefinition;
+import com.zb.kl.util.IgniteCacheAble;
+import com.zb.kl.util.SpringContextUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.ignite.Ignite;
+import org.apache.ignite.cluster.ClusterGroup;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Slf4j
+public class MatchTree {
+
+    private final EventRouter eventRouter;
+    private final ObjectMapper objectMapper;
+    private final Ignite ignite = SpringContextUtil.getBean(Ignite.class);
+    private final IgniteCacheAble igniteCacheAble = SpringContextUtil.getBean(IgniteCacheAble.class);
+
+    public MatchTree(EventRouter eventRouter) {
+        this.eventRouter = eventRouter;
+        objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+    }
+
+    public ClusterGroup getClusterGroup(Set<UUID> ips) {
+        return ignite.cluster().forNodeIds(ips);
+    }
+
+    /**
+     * 生成缓存key
+     * @param abilityCode 能力中心
+     * @param eventTwinCode 事件源孪生体编码
+     * @param eventCode 事件编码
+     */
+    public String cacheKeyCreate(String abilityCode, String eventTwinCode, String eventCode) {
+        return abilityCode + "_" + eventTwinCode + "_" + eventCode;
+    }
+
+    /**
+     * 判断是否订阅了该事件
+     * @param cacheKey
+     * @param memberCode
+     * @throws Exception
+     */
+    public Set<UUID> isEventSubscribe(String cacheKey, String memberCode) throws Exception {
+        if (cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_CHANGE_EVENT) ||
+                cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_UPDATE_EVENT)) {
+            Set<SubscriptionDefinition> subscribedCodes = igniteCacheAble.getValue(cacheKey, memberCode);
+
+            if (CollUtil.isEmpty(subscribedCodes)) {
+                return null;
+            }
+            // 获取该事件所有订阅者所在ip
+            return subscribedCodes.stream().map(SubscriptionDefinition::getUuid).collect(Collectors.toSet());
+        } else {
+            Set<SubscriptionDefinition> set = igniteCacheAble.getValue(cacheKey);
+            if (null == set) {
+                return null;
+            }
+
+            return set.stream().map(SubscriptionDefinition::getUuid).collect(Collectors.toSet());
+        }
+
+    }
+
+    // 解决更新孪生体时数据冲突问题
+    /*private String getTwinIdentity(DigitalTwin digitalTwin){
+        return digitalTwin.getCode()+"#"+ System.identityHashCode(digitalTwin);
+    }*/
+
+    /***
+     * 缓存订阅 与事件绑定关系
+     * @param cacheKey
+     * @param subscript
+     * @throws Exception
+     */
+    /*public void cacheSubscribe(String cacheKey, SubscriptionDefinition subscript, DigitalTwin digitalTwin) throws Exception {
+        // 缓存订阅topic
+        subscript.setUuid(ignite.cluster().localNode().id());
+        if (cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_CHANGE_EVENT) ||
+                cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_UPDATE_EVENT)) {
+            // 属性改变事件 key = cacheKey, hashKey = memberCode
+            igniteCacheAble.addValue(cacheKey, subscript.getTrigger().getMemberCode(), getTwinIdentity(digitalTwin), subscript);
+        } else {
+            igniteCacheAble.addValue(cacheKey, getTwinIdentity(digitalTwin), subscript);
+        }
+
+        log.info("MatchTree cache subscribe for Event[{}],  subscriber TwinCode[{}] code[{}] ", cacheKey, getTwinIdentity(digitalTwin),subscript.getCode());
+    }*/
+
+    /**
+     * 清理缓存
+     * @throws Exception
+     */
+    /*public void cleanSubscriber(SubscriptionDefinition subDef, String cacheKey,DigitalTwin digitalTwin) throws Exception {
+        if (cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_CHANGE_EVENT) ||
+                cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_UPDATE_EVENT)) {
+            igniteCacheAble.delKey(cacheKey, subDef.getTrigger().getMemberCode(),getTwinIdentity(digitalTwin));
+        } else {
+            igniteCacheAble.delKey(cacheKey, getTwinIdentity(digitalTwin));
+        }
+
+        log.info("MatchTree cancel subscribe for Event[{}],  subscriber TwinCode[{}] subCode[{}] ", cacheKey, getTwinIdentity(digitalTwin), subDef.getCode());
+    }*/
+
+    private static boolean removeSubDef(boolean isNull, List<SubscriptionDefinition> subscribedCodes, String subDefCode) {
+        if (isNull) {
+            return true;
+        }
+        Iterator<SubscriptionDefinition> subDef = subscribedCodes.iterator();
+        // 删除该订阅者
+        while (subDef.hasNext()) {
+            if (subDef.next().getCode().equals(subDefCode)) {
+                subDef.remove();
+                break;
+            }
+        }
+        return false;
+    }
+}

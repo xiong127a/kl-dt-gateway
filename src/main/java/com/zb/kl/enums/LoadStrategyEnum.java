@@ -2,7 +2,7 @@ package com.zb.kl.enums;
 
 import com.zb.kl.common.Const;
 import com.zb.kl.service.*;
-import com.zb.kl.util.ApplicationContextBeanUtil;
+import com.zb.kl.util.SpringContextUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -24,22 +24,22 @@ public enum LoadStrategyEnum {
     /**
      * 通过twinCode调用孪生体服务轮询策略
      */
-    TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(TwinServiceByTwinCodeRoundRobinService.class)),
+    TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN, SpringContextUtil.getBean(TwinServiceByTwinCodeRoundRobinService.class)),
 
     /**
      * 数据服务轮询策略
      */
-    DATASOURCE_SERVICE_ROUNDROBIN(Const.DATASOURCE_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(DatasourceServiceRoundRobinService.class)),
+    DATASOURCE_SERVICE_ROUNDROBIN(Const.DATASOURCE_SERVICE_ROUND_ROBIN, SpringContextUtil.getBean(DatasourceServiceRoundRobinService.class)),
 
     /**
      * 资源服务轮询策略
      */
-    RESOURCE_SERVICE_ROUNDROBIN(Const.RESOURCES_SERVICE_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(ResourceServiceRoundRobinService.class)),
+    RESOURCE_SERVICE_ROUNDROBIN(Const.RESOURCES_SERVICE_ROUND_ROBIN, SpringContextUtil.getBean(ResourceServiceRoundRobinService.class)),
 
     /**
      * engine普通方法调用罗伯特
      */
-    ENGINE_METHOD_ROUNDROBIN(Const.ENGINE_METHOD_ROUND_ROBIN, ApplicationContextBeanUtil.getBean(EngineMethodRoundRobinService.class))
+    ENGINE_METHOD_ROUNDROBIN(Const.ENGINE_METHOD_ROUND_ROBIN, SpringContextUtil.getBean(EngineMethodRoundRobinService.class))
 
     ;
 
