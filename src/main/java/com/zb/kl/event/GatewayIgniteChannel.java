@@ -58,23 +58,23 @@ public class GatewayIgniteChannel {
      * 缓存订阅与事件绑定关系
      * @param cacheKey
      * @param subscript
-     * @throws Exception
+     * @param gatewayHost 网关IP:端口
      */
-    public void cacheGatewaySubscribe(String cacheKey, SubscriptionDefinition subscript, String gatewayIP){
+    public void cacheGatewaySubscribe(String cacheKey, SubscriptionDefinition subscript, String gatewayHost){
         // 缓存订阅topic
         subscript.setUuid(ignite.cluster().localNode().id());
         if (cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_CHANGE_EVENT) ||
                 cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_UPDATE_EVENT)) {
             // 属性改变事件 key = cacheKey, hashKey = memberCode
-            igniteCache.addValue(cacheKey, subscript.getTrigger().getMemberCode(), gatewayIP, subscript);
+            igniteCache.addValue(cacheKey, subscript.getTrigger().getMemberCode(), gatewayHost, subscript);
         } else {
-            igniteCache.addValue(cacheKey, gatewayIP, subscript);
+            igniteCache.addValue(cacheKey, gatewayHost, subscript);
         }
 
         Set<Object> a = igniteCache.getValue(cacheKey);
         System.out.println(a);
 
-        log.info("MatchTree cache subscribe gateway[{}] for Event[{}],  subscriber TwinCode[{}] code[{}] ", gatewayIP, cacheKey, gatewayIP,subscript.getCode());
+        log.info("MatchTree cache subscribe gateway[{}] for Event[{}],  subscriber TwinCode[{}] code[{}] ", gatewayHost, cacheKey, gatewayHost,subscript.getCode());
     }
 
     public void sendEventToChannel(DtEvent dtEvent) throws Exception {

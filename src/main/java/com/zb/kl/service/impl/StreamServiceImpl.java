@@ -19,6 +19,7 @@ import com.zb.kl.service.StreamService;
 import com.zb.kl.util.SseSessionCacheUtil;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -45,7 +46,10 @@ public class StreamServiceImpl implements StreamService {
     private GatewayIgniteChannel gatewayIgniteChannel;
 
     //当前网关IP
-    private static String gatewayIP;
+    private static final String gatewayIP = NetUtil.getFirstNonLoopbackAddress(true, false);
+    @Value("${server.port}")
+    private String gatewayPort;
+
     protected static final ObjectMapper objectMapper = new ObjectMapper();
     @Getter
     private Map<String, SubscriptionDefinition> subscriptionDefinitionMap;
@@ -55,16 +59,6 @@ public class StreamServiceImpl implements StreamService {
     ThreadPoolTaskExecutor gatewayThreadPool;
     @Resource
     private EventProcessor eventProcessor;
-
-    static {
-        /*try {
-            gatewayIgniteChannel = Class.forName("com.zb.kl.event.GatewayIgniteChannel").asSubclass(GatewayIgniteChannel.class).getDeclaredConstructor().newInstance();
-        } catch (Exception e) {
-            log.error("Init GatewayIgniteChannel error.", e);
-            throw CommonException.error("Init GatewayIgniteChannel error.", e);
-        }*/
-        gatewayIP = NetUtil.getFirstNonLoopbackAddress(true, false);
-    }
 
     @PostConstruct
     public void init() {
@@ -172,16 +166,19 @@ public class StreamServiceImpl implements StreamService {
 
         gatewayThreadPool.execute(() -> {
             try {
-                //TODO 业务处理
+                /**
+                 * 将网关注册到发布订阅匹配树
+                 * 注册时加上端口号，可能一个服务器上部署多个网关
+                 *
+                 */
+                this.registerGatewayToSubscribeTree(request, String.format("%s:%s", gatewayIP, gatewayPort));
 
-                //TODO 发送成功后将网关注册到发布订阅匹配树
-                this.registerGatewayToSubscribeTree(request, gatewayIP);
+                //TODO 执行实体服务
 
+                //TODO 将服务执行结果发送至SSE连接
                 Object result = new Object();
                 Thread.sleep(10000);
                 result = "处理成功";
-
-                //处理完后发送至SSE连接
                 try {
                     Object finalResult = result;
                     try {
@@ -208,13 +205,13 @@ public class StreamServiceImpl implements StreamService {
     /**
      * 将网关作为订阅者注册到发布订阅匹配树
      */
-    private void registerGatewayToSubscribeTree(StreamRequestDto request, String gatewayIP) {
+    private void registerGatewayToSubscribeTree(StreamRequestDto request, String gatewayHost) {
 
         Set<String> subscribedTopics = new HashSet<>();
         try {
             Class<?> clazz = this.getClass();
-            if (SseSessionCacheUtil.eventHandlerCollection.containsKey(gatewayIP)) {
-                log.warn("本网关:{}已经注册过", gatewayIP);
+            if (SseSessionCacheUtil.eventHandlerCollection.containsKey(gatewayHost)) {
+                log.warn("本网关:{}已经注册过", gatewayHost);
                 return;
             }
 
@@ -237,15 +234,15 @@ public class StreamServiceImpl implements StreamService {
              * }
              */
             SubscriptionDefinition.Subscriber subscriber = new SubscriptionDefinition.Subscriber();
-            subscriber.setEntitySet(Collections.singletonList(gatewayIP));
+            subscriber.setEntitySet(Collections.singletonList(gatewayHost));
             subscriber.setEntitySetType("GATEWAY");
 
             //事件回调
             SubscriptionDefinition.Callback callback = new SubscriptionDefinition.Callback();
 
             subscript.setId(IdUtil.fastSimpleUUID());
-            subscript.setCode(gatewayIP);
-            subscript.setName(gatewayIP);
+            subscript.setCode(gatewayHost);
+            subscript.setName(gatewayHost);
             //事件code
             subscript.setEventCode(request.getEventCode());
             subscript.setEventName("事件：" + request.getEventCode());
@@ -279,7 +276,7 @@ public class StreamServiceImpl implements StreamService {
             // 缓存订阅者
             String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), subscript.getEventCode());
             //eventRouter.getMatchTree().cacheSubscribe(cacheKey, subscript, this);
-            gatewayIgniteChannel.cacheGatewaySubscribe(cacheKey, subscript, gatewayIP);
+            gatewayIgniteChannel.cacheGatewaySubscribe(cacheKey, subscript, gatewayHost);
 
             /**
              * 注册网关
