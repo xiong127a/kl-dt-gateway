@@ -1,6 +1,7 @@
 package com.zb.kl.controller;
 
 import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.event.EventProcessor;
 import com.zb.kl.kldtmetadata.model.gagteway.StreamRequestDto;
 import com.zb.kl.kldtmetadata.types.basictypes.APIResponse;
 import com.zb.kl.service.StreamService;
@@ -27,6 +28,8 @@ public class StreamController {
 
     @Resource
     private StreamService streamService;
+    @Resource
+    private EventProcessor eventProcessor;
 
     @PostMapping(value = "/sse", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @ApiOperation("建立SSE长连接")
@@ -61,6 +64,14 @@ public class StreamController {
     @ApiOperation("SSE连接续期接口")
     public APIResponse<String> heartbeat(@RequestHeader("sessionid") String sessionId) {
         return streamService.heartbeat(sessionId);
+    }
+
+    @PostMapping("/processEventData")
+    @ApiOperation("处理事件数据")
+    public void processEventData(@RequestBody JSONObject requestBody) {
+        String receivedData = requestBody.getString("receivedData");
+        String sessionId = requestBody.getString("sessionId");
+        eventProcessor.processEventData(receivedData, sessionId);
     }
 
 }

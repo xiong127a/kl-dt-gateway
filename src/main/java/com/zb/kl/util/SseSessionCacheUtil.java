@@ -41,21 +41,43 @@ public class SseSessionCacheUtil {
     public static Map<String, EventProcessor> eventHandlerCollection = new ConcurrentHashMap<>();
 
     /**
+     * 添加网关实例(IP:端口)和sessionId关系
+     * @param sessionId
+     * @return
+     */
+    public static void addGatewayHostAndSessionId(String sessionId, String gatewayHost) {
+        IgniteCacheUtil.addHashValue("sessionGatewayHost", sessionId, gatewayHost);
+    }
+
+    public static void deleteGatewayHostAndSessionId(String sessionId) {
+        IgniteCacheUtil.hashDel("sessionGatewayHost", sessionId);
+    }
+
+    /**
+     * 根据sessionId获取网关实例：IP:端口
+     * @param sessionId
+     * @return
+     */
+    public static String getGatewayHostBySessionId(String sessionId) {
+        return IgniteCacheUtil.getHashValue("sessionGatewayHost", sessionId);
+    }
+
+    /**
      * 用户添加新会话/建立SSE连接
+     *
      * @param userId
      * @param sessionId
+     * @param gatewayHost
      */
-    public static void addSessionByUserId(String userId, String sessionId, SseEmitter connection) {
+    public static void addSessionByUserId(String userId, String sessionId, String gatewayHost, SseEmitter connection) {
         // 【userId-sessionId】缓存
         userIdToSessionsMap.computeIfAbsent(userId, k -> new ArrayList<>()).add(sessionId);
 
         // 【sessionId-SSE连接】缓存
         sessionToSSEMap.put(sessionId, connection);
 
-        // 【sessionId-网关IP】缓存（全局）
-        String gatewayIp = NetUtil.getFirstNonLoopbackAddress(true, false);
         //sessionGatewayHostMap.put(sessionId, gatewayIp);
-        IgniteCacheUtil.addHashValue("sessionGatewayHost", sessionId, gatewayIp);
+        addGatewayHostAndSessionId(sessionId, gatewayHost);
     }
 
     /**
@@ -80,7 +102,7 @@ public class SseSessionCacheUtil {
 
         // 删除【sessionId-网关IP】缓存（Ignite全局缓存）
         //sessionGatewayHostMap.remove(sessionId);
-        IgniteCacheUtil.hashDel("sessionGatewayHost", sessionId);
+        deleteGatewayHostAndSessionId(sessionId);
     }
 
     /**
@@ -159,46 +181,19 @@ public class SseSessionCacheUtil {
 
     }
 
-    // 测试示例
-    public static void main(String[] args) {
-        String userId = "userId_10001";
-        String sessionId1 = "sessionId_10001";
-        String sessionId2 = "sessionId_10002";
-
-        System.out.println("================用户建立新会话===========");
-        System.out.println(String.format("用户%s建立新会话%s", userId, sessionId1));
-        addSessionByUserId(userId, sessionId1, new SseEmitter(100000L));
-        System.out.println(String.format("用户%s建立新会话%s", userId, sessionId2));
-        addSessionByUserId(userId, sessionId2, new SseEmitter(100000L));
-
-        System.out.println("================添加事件===========");
-        SseSessionCacheUtil.addEventCode(sessionId1, "event1");
-        SseSessionCacheUtil.addEventCode(sessionId1, "event2");
-        System.out.println("事件编码列表: " + SseSessionCacheUtil.getEventCodes(sessionId1));
-        System.out.println("根据event1查sessionId列表: " + SseSessionCacheUtil.getSessionIdsByEvent("event1"));
-
-        System.out.println("================移除事件event1===========");
-        SseSessionCacheUtil.removeEventCode("event1");
-        System.out.println("移除event1后sessionId1的事件编码列表: " + SseSessionCacheUtil.getEventCodes(sessionId1));
-        System.out.println("根据event1查sessionId列表: " + SseSessionCacheUtil.getSessionIdsByEvent("event1"));
-
-        System.out.println("================断开会话===========");
-        SseSessionCacheUtil.closeUserSession(userId, sessionId1);
-        System.out.println(String.format("断开会话后用户%s的会话列表: %s", userId, SseSessionCacheUtil.userIdToSessionsMap.get(userId)));
-        System.out.println(String.format("断开连接后会话%s的SSE连接: %s", sessionId1, SseSessionCacheUtil.sessionToSSEMap.get(sessionId1)));
-    }
-
     @Test
     public void test() {
         String userId = "userId_10001";
         String sessionId1 = "sessionId_10001";
         String sessionId2 = "sessionId_10002";
+        String gatewayHost = String.format("%s:%s", "127.0.0.1", "8080");
 
         System.out.println("================用户建立新会话===========");
         System.out.println(String.format("用户%s建立新会话%s", userId, sessionId1));
-        addSessionByUserId(userId, sessionId1, new SseEmitter(100000L));
+
+        addSessionByUserId(userId, sessionId1, gatewayHost, new SseEmitter(100000L));
         System.out.println(String.format("用户%s建立新会话%s", userId, sessionId2));
-        addSessionByUserId(userId, sessionId2, new SseEmitter(100000L));
+        addSessionByUserId(userId, sessionId2, gatewayHost, new SseEmitter(100000L));
 
         System.out.println("================添加事件===========");
         SseSessionCacheUtil.addEventCode(sessionId1, "event1");

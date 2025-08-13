@@ -109,7 +109,7 @@ public class StreamServiceImpl implements StreamService {
             // 创建 SseEmitter，设置超时时间为10分钟
             emitter = new SseEmitter(600000L);
             //添加sessionid和SSE连接关联缓存
-            SseSessionCacheUtil.addSessionByUserId(userId, sessionId, emitter);
+            SseSessionCacheUtil.addSessionByUserId(userId, sessionId, String.format("%s:%s", gatewayIP, gatewayPort), emitter);
         }
 
         // 设置连接完成回调
@@ -134,7 +134,7 @@ public class StreamServiceImpl implements StreamService {
         try {
             // 发送连接确认消息，包含sessionId
             emitter.send(SseEmitter.event()
-                    .name("connected")
+                    .name("result")
                     .data(finalSessionId));
         } catch (IOException e) {
             log.error("发送连接确认消息失败", e);
@@ -171,12 +171,12 @@ public class StreamServiceImpl implements StreamService {
                  * 注册时加上端口号，可能一个服务器上部署多个网关
                  *
                  */
-                this.registerGatewayToSubscribeTree(request, String.format("%s:%s", gatewayIP, gatewayPort));
+                this.registerGatewayToSubscribeTree(request, sessionId, String.format("%s:%s", gatewayIP, gatewayPort));
 
                 //TODO 执行实体服务
 
                 //TODO 将服务执行结果发送至SSE连接
-                Object result = new Object();
+                /*Object result = new Object();
                 Thread.sleep(10000);
                 result = "处理成功";
                 try {
@@ -193,7 +193,7 @@ public class StreamServiceImpl implements StreamService {
                 } catch (Exception e) {
                     log.error("发送消息至SSE连接异常,sessionId={}, e={}", sessionId, e);
                     SseSessionCacheUtil.closeUserSession(userId, sessionId);
-                }
+                }*/
             } catch (Exception e) {
                 log.error("处理异常,e={}", e);
             }
@@ -205,13 +205,13 @@ public class StreamServiceImpl implements StreamService {
     /**
      * 将网关作为订阅者注册到发布订阅匹配树
      */
-    private void registerGatewayToSubscribeTree(StreamRequestDto request, String gatewayHost) {
+    private void registerGatewayToSubscribeTree(StreamRequestDto request, String sessionId, String gatewayHost) {
 
         Set<String> subscribedTopics = new HashSet<>();
         try {
             Class<?> clazz = this.getClass();
-            if (SseSessionCacheUtil.eventHandlerCollection.containsKey(gatewayHost)) {
-                log.warn("本网关:{}已经注册过", gatewayHost);
+            if (SseSessionCacheUtil.eventHandlerCollection.containsKey(gatewayHost+"_"+request.getEventCode())) {
+                log.warn("本网关实例_事件code:{}已经注册过", gatewayHost+"_"+request.getEventCode());
                 return;
             }
 
@@ -263,28 +263,33 @@ public class StreamServiceImpl implements StreamService {
 
             //IServiceHandler eventHandler = createEventHandler(subscript, null, clazz, objectMapper);
 
-            String topic = eventRouter.generateTopic(trigger.getTriggerCode(), subscript.getEventCode());
-
-            //一个订阅者对应一个处理器
+            //订阅者对应的事件处理器(1:1)
             //eventHandlerCollection.put(subscript.getCode(), eventHandler);
-            SseSessionCacheUtil.eventHandlerCollection.put(subscript.getCode(), eventProcessor);
+            SseSessionCacheUtil.eventHandlerCollection.put(gatewayHost+"_"+request.getEventCode(), eventProcessor);
 
             //一个事件可能对应多个订阅者
             List<SubscriptionDefinition> subscriptionDefinitions = eventCodeSubscriptionsCollection.computeIfAbsent(subscript.getTrigger().getTriggerCode() + "#" + subscript.getEventCode(), k -> Lists.newArrayList());
             subscriptionDefinitions.add(subscript);
 
-            // 缓存订阅者
-            String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), subscript.getEventCode());
+            // 缓存订阅者，cacheKey：null_【触发的本体code】_null，能力中心和事件code不传
+            //String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), subscript.getEventCode());
+            String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), null);
             //eventRouter.getMatchTree().cacheSubscribe(cacheKey, subscript, this);
             gatewayIgniteChannel.cacheGatewaySubscribe(cacheKey, subscript, gatewayHost);
 
             /**
-             * 注册网关
+             * 注册网关回调方法
              */
+            //订阅主题：【本体code】#null，null是事件code，不用传，只用实体去订阅
+            //String topic = eventRouter.generateTopic(trigger.getTriggerCode(),
+            String topic = String.format("%s#null", trigger.getTriggerCode());
             if (subscribedTopics.add(topic)) {
                 //eventRouter.subscribeGateway(topic, this.getClass());
                 this.subscribeGateway(topic, eventProcessor);
             }
+
+            //缓存事件编码和sessionId
+            SseSessionCacheUtil.addEventCode(sessionId, cacheKey);
 
         } catch (Exception e) {
             log.error("registerGatewayToSubscribeTree异常,e=", e);
@@ -305,35 +310,13 @@ public class StreamServiceImpl implements StreamService {
                 try {
                     DtEvent dtEvent = DtEvent.deserialize(msg);
                     //接收到消息后的处理
-                    eventProcessor.processEvent(dtEvent);
+                    eventProcessor.receiveEventData(dtEvent, gatewayIP, gatewayPort);
                 } catch (Exception e) {
                     log.error("EventProcessor process topic [{}] event message[{}] failed.", topic, msg);
                 }
             }
         });
     }
-
-    /*protected IServiceHandler createEventHandler(SubscriptionDefinition subscriptDef, IEventProvider eventProvider,
-                                                 Class reflectionClass, ObjectMapper objectMapper) throws Exception {
-        String processType = subscriptDef.getCallback().getProcessType();
-
-        IServiceHandler handler = null;
-        if (ProcessType.JAVA.name().equalsIgnoreCase(processType)) {
-            handler = Class.forName("com.zb.kl.handlers.JavaServiceHandler")
-                    .asSubclass(IServiceHandler.class).getDeclaredConstructor().newInstance();
-        }
-
-        if (null == handler) {
-            return null;
-        }
-
-        handler.setServiceDefinition(createServiceDefinition(subscriptDef.getCode()));
-        handler.setServiceImplementation(createServiceImpl(processType, subscriptDef, objectMapper));
-
-        handler.initialize();
-
-        return handler;
-    }*/
 
     /**
      *  SSE连接续期

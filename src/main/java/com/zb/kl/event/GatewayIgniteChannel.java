@@ -74,7 +74,7 @@ public class GatewayIgniteChannel {
         Set<Object> a = igniteCache.getValue(cacheKey);
         System.out.println(a);
 
-        log.info("MatchTree cache subscribe gateway[{}] for Event[{}],  subscriber TwinCode[{}] code[{}] ", gatewayHost, cacheKey, gatewayHost,subscript.getCode());
+        log.info("MatchTree cache subscribe gateway[{}] for Event[{}],  subscriber code[{}] ", gatewayHost, cacheKey, subscript.getCode());
     }
 
     public void sendEventToChannel(DtEvent dtEvent) throws Exception {

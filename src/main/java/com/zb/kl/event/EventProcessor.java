@@ -1,81 +1,84 @@
 package com.zb.kl.event;
 
 import com.alibaba.fastjson.JSON;
-import com.zb.kl.kldtmetadata.types.basictypes.APIResponse;
+import com.alibaba.fastjson.JSONObject;
+import com.zb.kl.common.APIResponse;
 import com.zb.kl.model.dto.event.DtEvent;
+import com.zb.kl.util.OkHttpCli;
+import com.zb.kl.util.SseSessionCacheUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import javax.annotation.Resource;
 
 @Slf4j
 @Component
 public class EventProcessor {
 
+    @Resource
+    private OkHttpCli okHttpCli;
+
     /**
-     * 处理事件
+     * 接收事件数据
      * @return
      */
-    public APIResponse<String> processEvent(DtEvent dtEvent) throws Exception {
+    public void receiveEventData(DtEvent dtEvent, String curGatewayIP, String gatewayPort) throws Exception {
 
         if (null == dtEvent) {
-            return APIResponse.failure(-1, "事件为空");
+            log.info("接收到的事件数据为空，不处理");
         }
+
+        String receivedData = dtEvent.serialize();
+
         /**
-         * dtEvent：{"eventCode":"EVENT_zdysj1","eventData":{"fieldCount":1,"schema":{"subscriptions":[],"code":"","serviceImplementations":[],"description":"","updateTime":"2025-08-08T16:39:16.205","modelType":"DataSchema","services":[],"entityReferences":{"references":[],"lineages":[]},"llmType":"NOTHING","createTime":"2025-08-08T16:39:16.205","name":"","fields":[{"code":"name","createTime":"2025-08-08T16:39:16.205","dataType":"String","name":"姓名","description":"姓名","updateTime":"2025-08-08T16:39:16.205","extraInfos":{"defaultValue":""},"order":0}],"events":[],"properties":[]},"firstRow":{"name":{"stringValue":"李四55","serializedValue":"李四55","dataType":"STRING","value":"李四55"}},"data":[{"name":{"stringValue":"李四55","serializedValue":"李四55","dataType":"STRING","value":"李四55"}}],"lastRow":{"name":{"stringValue":"李四55","serializedValue":"李四55","dataType":"STRING","value":"李四55"}},"length":1,"rowCount":1,"empty":false},"triggerCode":"DT_event_sub","payload":{"eventCode":{"stringValue":"EVENT_zdysj1","serializedValue":"EVENT_zdysj1","dataType":"STRING","value":"EVENT_zdysj1"},"abilityCode":{"stringValue":"12416551122720","serializedValue":"12416551122720","dataType":"STRING","value":"12416551122720"},"eventTime":{"stringValue":"1754648575158","serializedValue":1754648575158,"dataType":"TIMESTAMP","value":1754648575158},"sourceEntityCode":{"stringValue":"ENTITY_zxdystcs","serializedValue":"ENTITY_zxdystcs","dataType":"STRING","value":"ENTITY_zxdystcs"},"eventData":{"stringValue":"{\"schema\":[{\"code\":\"name\",\"dataType\":\"String\",\"name\":\"姓名\",\"description\":\"姓名\",\"ordinal\":0,\"extraInfos\":{\"defaultValue\":\"\"}}],\"data\":[{\"name\":\"李四55\"}]}","serializedValue":"{\"schema\":[{\"code\":\"name\",\"dataType\":\"String\",\"name\":\"姓名\",\"description\":\"姓名\",\"ordinal\":0,\"extraInfos\":{\"defaultValue\":\"\"}}],\"data\":[{\"name\":\"李四55\"}]}","dataType":"DATASET","value":{"fieldCount":1,"schema":{"subscriptions":[],"code":"","serviceImplementations":[],"description":"","updateTime":"2025-08-08T16:39:16.205","modelType":"DataSchema","services":[],"entityReferences":{"references":[],"lineages":[]},"llmType":"NOTHING","createTime":"2025-08-08T16:39:16.205","name":"","fields":[{"code":"name","createTime":"2025-08-08T16:39:16.205","dataType":"String","name":"姓名","description":"姓名","updateTime":"2025-08-08T16:39:16.205","extraInfos":{"defaultValue":""},"order":0}],"events":[],"properties":[]},"firstRow":{"name":{"stringValue":"李四55","serializedValue":"李四55","dataType":"STRING","value":"李四55"}},"data":[{"name":{"stringValue":"李四55","serializedValue":"李四55","dataType":"STRING","value":"李四55"}}],"lastRow":{"name":{"stringValue":"李四55","serializedValue":"李四55","dataType":"STRING","value":"李四55"}},"length":1,"rowCount":1,"empty":false}},"entityType":{"stringValue":"DigitalTwin","serializedValue":"DigitalTwin","dataType":"STRING","value":"DigitalTwin"}},"sourceType":"DigitalTwin","abilityCode":"12416551122720","eventTime":1754648575158,"sourceEntityCode":"ENTITY_zxdystcs","topic":"DT_event_sub#EVENT_zdysj1","triggerEntityCode":"ENTITY_zxdystcs"}
-         * dtEvent.serialize：{"eventCode":"EVENT_zdysj1","eventData":{"schema":[{"code":"name","dataType":"String","name":"姓名","description":"姓名","ordinal":0,"extraInfos":{"defaultValue":""}}],"data":[{"name":"李四55"}]},"sourceType":"DigitalTwin","abilityCode":"12416551122720","eventTime":"2025-08-09 15:04:23","sourceEntityCode":"ENTITY_zxdystcs"}}
+         * 接收到的消息：{"eventData":{"schema":[{"code":"name","dataType":"String","name":"姓名","description":"","ordinal":0}],"data":[{"name":"李四66"}]},"sourceType":"DigitalTwin","abilityCode":"17060192942944","eventTime":"2025-08-13 16:17:20","sourceEntityCode":"ENTITY_SOFTWARE_1749726906285"}}
          */
-        log.info("接收到的消息：{}}", JSON.toJSON(dtEvent.serialize()));
+        log.info("接收到的消息：{}}", receivedData);
 
+        String sessionId = dtEvent.getSessionId();
 
-
-
-
-
-
-
-
-
-
-
-
-//        EventRouter eventRouter = EventRouter.getInstance();
-        /*final List<DigitalTwinEntity> twinEntities = digitalTwinEntityMapper.listTwinEntitiesByTwinCode(getCode());
-        //同一本体，多个订阅对应同一事件
-        List<SubscriptionDefinition> subscriptionDefinitions = eventCodeSubscriptionsCollection.get(dtEvent.getTriggerCode() + "#" + dtEvent.getEventCode());
-        for (SubscriptionDefinition subDef : subscriptionDefinitions) {
-            //1. 递归订阅者实体集合， 调用订阅处理器
-            SubscriptionDefinition.Subscriber subscriber = subDef.getSubscriber();
-
-            List<DigitalTwinEntity> executeTwinEntities = new ArrayList<>();
-            if ("STATIC".equals(subscriber.getEntitySetType())) {
-                executeTwinEntities = twinEntities.stream()
-                        .filter(digitalTwinEntity -> subscriber.getEntitySet().contains(digitalTwinEntity.getEntityCode()))
-                        .toList();
-            }
-
-            //2. 事件源实体是否存在于triggerEntitySet
-            SubscriptionDefinition.Trigger trigger = subDef.getTrigger();
-
-
-            if ("ALL".equals(trigger.getEntitySetType())) {
-
-                executeSubscription(dtEvent, subDef, executeTwinEntities);
-
-            } else if ("STATIC".equals(trigger.getEntitySetType())) {
-
-                if (!trigger.getEntitySet().contains(dtEvent.getTriggerEntityCode())) {
-                    log.warn("Subscription triggerEntitySet[triggerEntitySet={}] not contain " +
-                                    "dtEvent triggerEntityCode[triggerEntityCode={}]. Ignore it.",
-                            trigger.getEntitySet(), dtEvent.getTriggerEntityCode());
-
-                    continue;
-                }
-
-                executeSubscription(dtEvent, subDef, executeTwinEntities);
-            }
+        /**
+         * 网关可能是集群,需要通过sessionId获取与客户端建立连接的网关实例(IP:端口)
+         * SSE连接在当前网关上时，直接发送
+         * 不在当前网关㫖调用http给对应网关发送
+         */
+        String gatewayHost = SseSessionCacheUtil.getGatewayHostBySessionId(sessionId);
+        String curGatewayHost = curGatewayIP + ":" + gatewayPort;
+        //在当前网关上
+        if (gatewayHost.equals(curGatewayHost)){
+            log.info("当前网关实例是与客户端建立SSE的网关,直接处理");
+            this.processEventData(receivedData, sessionId);
+        }else {
+            log.info("当前网关实例不是与客户端建立SSE的网关,调用http接口找对应网关处理");
+            String url = "http://" + gatewayHost + "/stream/processEventData";
+            JSONObject requestParams = new JSONObject();
+            requestParams.put("receivedData", receivedData);
+            requestParams.put("sessionId", sessionId);
+            APIResponse response = okHttpCli.doPostJson(url, requestParams.toJSONString());
+            log.info("调用http接口url={},入参={},结果={}", url, requestParams, JSON.toJSON(response));
         }
 
-        log.info("Process Event completed.");*/
-        return null;
+    }
+
+    /**
+     * 处理事件数据
+     * @param receivedData
+     * @param sessionId
+     */
+    public void processEventData(String receivedData, String sessionId) {
+        try {
+            // 通过sessionId查询对应的SSE连接
+            SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
+            if (null != sseEmitter) {
+                // receivedData：{"eventData":{"schema":[{"code":"name","dataType":"String","name":"姓名","description":"","ordinal":0}],"data":[{"name":"李四66"}]},"sourceType":"DigitalTwin","abilityCode":"17060192942944","eventTime":"2025-08-13 17:22:43","sourceEntityCode":"ENTITY_SOFTWARE_1749726906285","sessionId":"8a55dc8b0a8a47b582bffe6b01f713e1"}
+                sseEmitter.send(SseEmitter.event()
+                        .name("result")
+                        .data(receivedData));
+            }
+        } catch (Exception e) {
+            log.error("处理事件数据异常,e={}", e);
+        }
     }
 
 }
