@@ -3,6 +3,7 @@ package com.zb.kl.controller;
 import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.event.EventProcessor;
 import com.zb.kl.kldtmetadata.model.gagteway.StreamRequestDto;
+import com.zb.kl.kldtmetadata.model.gagteway.SubscribeRequestDto;
 import com.zb.kl.kldtmetadata.types.basictypes.APIResponse;
 import com.zb.kl.service.StreamService;
 import io.swagger.annotations.Api;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 /**
  * 流式对外接口
@@ -52,12 +55,21 @@ public class StreamController {
     }
 
 
+    @PostMapping("/subscribeManage")
+    @ApiOperation("订阅管理")
+    public APIResponse<String> subscribeManage(@RequestHeader("sessionId") String sessionId,
+                                        @RequestBody SubscribeRequestDto request) {
+        log.info("subscribeManage: sessionId={},request={}", sessionId, request);
+        return streamService.subscribeManage(sessionId, request);
+    }
+
     @PostMapping("/invoke")
     @ApiOperation("调用方法,结果推送到SSE中")
     public APIResponse<String> invoke(@RequestHeader("sessionId") String sessionId,
-                                        @RequestBody StreamRequestDto request) {
-        log.info("invoke: sessionId={},request={}", sessionId, request);
-        return streamService.invoke(sessionId, request);
+                                      @RequestBody StreamRequestDto requestBody,
+                                      HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+        log.info("invoke: sessionId={},request={}", sessionId, requestBody);
+        return streamService.invoke(sessionId, requestBody, httpServletRequest, httpServletResponse);
     }
 
     @GetMapping("/heartbeat")

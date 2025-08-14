@@ -209,7 +209,9 @@ public class GatewayServiceImpl implements GatewayService {
             MDC.put("twinCode", twincode);
             MDC.put("entityCode", entitycode);
             MDC.put("serviceCode", servicecode);
-
+            if(params == null){
+                params = Maps.newHashMap();
+            }
             params.put("abilityCode", abilitycode);
             params.put("entityCode", entitycode);
             //轮询获取服务器IP

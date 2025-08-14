@@ -12,9 +12,11 @@ import com.zb.kl.event.eventrouting.EventRouter;
 import com.zb.kl.kldtcommons.utils.NetUtil;
 import com.zb.kl.kldtmetadata.metadata.SubscriptionDefinition;
 import com.zb.kl.kldtmetadata.model.gagteway.StreamRequestDto;
+import com.zb.kl.kldtmetadata.model.gagteway.SubscribeRequestDto;
 import com.zb.kl.kldtmetadata.types.ModelType;
 import com.zb.kl.kldtmetadata.types.basictypes.APIResponse;
 import com.zb.kl.model.dto.event.DtEvent;
+import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.StreamService;
 import com.zb.kl.util.SseSessionCacheUtil;
 import lombok.Getter;
@@ -27,6 +29,8 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.Executors;
@@ -59,6 +63,8 @@ public class StreamServiceImpl implements StreamService {
     ThreadPoolTaskExecutor gatewayThreadPool;
     @Resource
     private EventProcessor eventProcessor;
+    @Resource
+    private GatewayService gatewayService;
 
     @PostConstruct
     public void init() {
@@ -151,11 +157,11 @@ public class StreamServiceImpl implements StreamService {
      * @return
      */
     @Override
-    public APIResponse<String> invoke(String sessionId, StreamRequestDto request) {
+    public APIResponse<String> subscribeManage(String sessionId, SubscribeRequestDto request) {
         SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter == null) {
             log.warn("未找到session对应的SSE连接: {}", sessionId);
-            return APIResponse.failure(-1, "未找到对应的SSE连接");
+            return APIResponse.failure(-1, String.format("未找到sessionId=%s对应的SSE连接", sessionId));
         }
 
         if (request == null || StrUtil.isEmpty(request.getUserId())){
@@ -164,38 +170,69 @@ public class StreamServiceImpl implements StreamService {
 
         String userId = request.getUserId();
 
+        /**
+         * 将网关注册到发布订阅匹配树
+         * 注册时加上端口号，可能一个服务器上部署多个网关
+         *
+         */
+        this.registerGatewayToSubscribeTree(request, sessionId, String.format("%s:%s", gatewayIP, gatewayPort));
+
+        return APIResponse.success();
+    }
+
+    /**
+     * 发送消息至SSE连接
+     *
+     * @param sessionId
+     * @param request
+     * @param httpServletRequest
+     * @param httpServletResponse
+     * @return
+     */
+    @Override
+    public APIResponse<String> invoke(String sessionId, StreamRequestDto request, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
+        if (sseEmitter == null) {
+            log.warn("未找到session对应的SSE连接: {}", sessionId);
+            return APIResponse.failure(-1, String.format("未找到sessionId=%s对应的SSE连接", sessionId));
+        }
+
+        String getUserId = request.getUserId();
+        String abilitycode = request.getAbilityCode();
+        String twincode = request.getTwinCode();
+        String entitycode = request.getEntityCode();
+        String servicecode = request.getServiceCode();
+
+        if (request == null || StrUtil.isEmpty(request.getUserId())){
+            return APIResponse.failure(-1, "入参缺少userId");
+        }
+        if (StrUtil.isEmpty(request.getAbilityCode())){
+            return APIResponse.failure(-1, "入参缺少abilitycode");
+        }
+        if (StrUtil.isEmpty(request.getTwinCode())){
+            return APIResponse.failure(-1, "入参缺少twincode");
+        }
+        if (StrUtil.isEmpty(request.getEntityCode())){
+            return APIResponse.failure(-1, "入参缺少entitycode");
+        }
+        if (StrUtil.isEmpty(request.getServiceCode())){
+            return APIResponse.failure(-1, "入参缺少servicecode");
+        }
+
+        String userId = request.getUserId();
+
+        //异步调用引擎执行服务
         gatewayThreadPool.execute(() -> {
             try {
-                /**
-                 * 将网关注册到发布订阅匹配树
-                 * 注册时加上端口号，可能一个服务器上部署多个网关
-                 *
-                 */
-                this.registerGatewayToSubscribeTree(request, sessionId, String.format("%s:%s", gatewayIP, gatewayPort));
-
-                //TODO 执行实体服务
-
-                //TODO 将服务执行结果发送至SSE连接
-                /*Object result = new Object();
-                Thread.sleep(10000);
-                result = "处理成功";
-                try {
-                    Object finalResult = result;
-                    try {
-                        sseEmitter.send(SseEmitter.event()
-                                .name("result")
-                                .data(finalResult));
-                    } catch (Exception e) {
-                        log.error("发送至SSE异常,e={}", e);
-                        sseEmitter.complete();
-                        SseSessionCacheUtil.closeUserSession(userId, sessionId);
-                    }
-                } catch (Exception e) {
-                    log.error("发送消息至SSE连接异常,sessionId={}, e={}", sessionId, e);
-                    SseSessionCacheUtil.closeUserSession(userId, sessionId);
-                }*/
+                //调用的方法所需参数
+                Map params = request.getParams();
+                if (params == null){
+                    params = new HashMap();
+                }
+                params.put("sessionId", sessionId);
+                gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, httpServletRequest, httpServletResponse);
             } catch (Exception e) {
-                log.error("处理异常,e={}", e);
+                log.error("调用引擎执行服务异常,e={}", e);
             }
         });
 
@@ -205,7 +242,7 @@ public class StreamServiceImpl implements StreamService {
     /**
      * 将网关作为订阅者注册到发布订阅匹配树
      */
-    private void registerGatewayToSubscribeTree(StreamRequestDto request, String sessionId, String gatewayHost) {
+    private void registerGatewayToSubscribeTree(SubscribeRequestDto request, String sessionId, String gatewayHost) {
 
         Set<String> subscribedTopics = new HashSet<>();
         try {
@@ -225,7 +262,7 @@ public class StreamServiceImpl implements StreamService {
             SubscriptionDefinition.Trigger trigger = new SubscriptionDefinition.Trigger();
             trigger.setTriggerCode(request.getTwinCode());
             trigger.setTriggerType(ModelType.DigitalTwin);
-            trigger.setEntitySet(Collections.singletonList(request.getEntityCode()));
+            //trigger.setEntitySet(Collections.singletonList(request.getEntityCode()));
             /**
              * 事件接收者/网关
              * "subscriber": {
@@ -252,12 +289,6 @@ public class StreamServiceImpl implements StreamService {
             subscript.setTrigger(trigger);
             subscript.setSubscriber(subscriber);
             subscript.setCallback(callback);
-
-
-            if (!subscript.isEnabled()) {
-                log.info("订阅者未启用,退出,订阅code={}", subscript.getCode());
-                return;
-            }
 
             EventRouter eventRouter = EventRouter.getInstance();
 
@@ -328,7 +359,7 @@ public class StreamServiceImpl implements StreamService {
         SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter == null) {
             log.warn("SSE连接续期失败，未找到session对应的SSE连接: {}", sessionId);
-            return APIResponse.failure(-1, "未找到对应的SSE连接");
+            return APIResponse.failure(-1, String.format("未找到sessionId=%s对应的SSE连接", sessionId));
         }
 
         try {

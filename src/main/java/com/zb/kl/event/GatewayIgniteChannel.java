@@ -63,6 +63,7 @@ public class GatewayIgniteChannel {
     public void cacheGatewaySubscribe(String cacheKey, SubscriptionDefinition subscript, String gatewayHost){
         // 缓存订阅topic
         subscript.setUuid(ignite.cluster().localNode().id());
+        //属性变化/更新事件
         if (cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_CHANGE_EVENT) ||
                 cacheKey.contains(Constant.DIGITAL_TWIN_PROPERTY_UPDATE_EVENT)) {
             // 属性改变事件 key = cacheKey, hashKey = memberCode
