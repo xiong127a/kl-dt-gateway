@@ -1,13 +1,9 @@
 package com.zb.kl.event;
 
-import cn.hutool.core.bean.BeanUtil;
-import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import com.zb.kl.kldtcommons.common.Constant;
 import com.zb.kl.kldtmetadata.metadata.SubscriptionDefinition;
-import com.zb.kl.kldtmetadata.utils.JSONUtilities;
-import com.zb.kl.model.dto.event.DtEvent;
 import com.zb.kl.util.IgniteCacheAble;
 import com.zb.kl.util.SpringContextUtil;
 import lombok.AllArgsConstructor;
@@ -17,12 +13,10 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ignite.Ignite;
 import org.apache.ignite.IgniteMessaging;
-import org.apache.ignite.cluster.ClusterGroup;
 import org.apache.ignite.lang.IgniteBiPredicate;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.Map;
 import java.util.Set;
@@ -38,20 +32,10 @@ import java.util.UUID;
 public class GatewayIgniteChannel {
     private static final long SEND_TIMEOUT = 3 * 1000L;
     private static final Ignite ignite = SpringContextUtil.getBean(Ignite.class);
-    //private static Ignite ignite;
-
-    //private static final IgniteMessaging message;
-
     private final IgniteMessaging message = SpringContextUtil.getBean(Ignite.class).message(SpringContextUtil.getBean(Ignite.class).cluster().forServers());
-
     private final IgniteCacheAble igniteCache = SpringContextUtil.getBean(IgniteCacheAble.class);
-    /*@Resource
-    private IgniteCacheAble igniteCache;*/
-
     private final ObjectMapper objectMapper = new ObjectMapper();
-
     private final Map<String, SubscribeEventPredicate> predicateMap = Maps.newHashMap();
-
     private final Map<String,Map <String,IgniteBiPredicate<UUID, Map<Object, Object>>>> topicPredicateMap = Maps.newHashMap();
 
     /***
@@ -78,76 +62,55 @@ public class GatewayIgniteChannel {
         log.info("MatchTree cache subscribe gateway[{}] for Event[{}],  subscriber code[{}] ", gatewayHost, cacheKey, subscript.getCode());
     }
 
-    public void sendEventToChannel(DtEvent dtEvent) throws Exception {
-        Map eventData = getDtEventMap(dtEvent);
-        message.sendOrdered(dtEvent.getTopic(), eventData, SEND_TIMEOUT);
-        log.info("Send event message[{}] to Topic[{}]", JSONObject.toJSONString(eventData), dtEvent.getTopic());
-    }
-
-    public Map getDtEventMap(DtEvent dtEvent) throws Exception {
-        Map eventData = BeanUtil.copyProperties(dtEvent, Map.class, "eventData");
-        if (null != dtEvent.getEventData()) {
-            eventData.put("eventData", JSONUtilities.writeJSON(dtEvent.getEventData().toJSON()));
-        }
-        return eventData;
-    }
-
-    public void sendEventToChannel(DtEvent dtEvent, ClusterGroup clusterGroup) throws Exception {
-
-        if(clusterGroup == null){
-
-            sendEventToChannel(dtEvent);
-            return;
-        }
-
-        IgniteMessaging assignMessage = ignite.message(clusterGroup);
-        if(assignMessage == null){
-
-            assignMessage = message;
-        }
-
-        assignMessage.sendOrdered(dtEvent.getTopic(), getDtEventMap(dtEvent), SEND_TIMEOUT);
-
-        log.info("Send event message[{}] to Topic[{}]", JSONObject.toJSONString(getDtEventMap(dtEvent)), dtEvent.getTopic());
-    }
-
-    /*public void cancelSubscribe(String topic,DigitalTwin digitalTwin) {
-        Map<String, IgniteBiPredicate<UUID, Map<Object, Object>>> map = topicPredicateMap.get(topic);
-
-        if (map == null){
-            log.error("Topic[{}] not subscribe message.", topic);
-            return;
-        }
-        IgniteBiPredicate<UUID, Map<Object, Object>> predicate = map.get(String.valueOf(System.identityHashCode(digitalTwin)));
-        if (null == predicate) {
-            log.error("Topic[{}] not subscribe message.", topic);
-            return;
-        }
-
-        message.stopLocalListen(topic, predicate);
-
-        log.info("Digital twin cancel subscribe [topic={}] completed.", topic);
-    }*/
-
-    public void subscribeEvent(String topic, EventProcessor eventProcessor, EventConsumer<String, String, Map<Object, Object>> eventConsumer) {
+    /**
+     * Ignite 创建订阅
+     * @param topic
+     * @param sessionIdAndEventCode
+     * @param eventConsumer
+     */
+    public void subscribeEventConsumer(String topic, String sessionIdAndEventCode, EventConsumer<String, String, Map<Object, Object>> eventConsumer) {
         IgniteBiPredicate<UUID, Map<Object, Object>> predicate = (uuid, msg) -> {
             eventConsumer.apply(topic, topic, msg);
 
             return true;
         };
 
+        //监听ignite消息
         message.localListen(topic, predicate);
 
         Map<String, IgniteBiPredicate<UUID, Map<Object, Object>>> map = topicPredicateMap.get(topic);
         if (map != null){
-            map.put(String.valueOf(System.identityHashCode(eventProcessor)), predicate);
+            map.put(sessionIdAndEventCode, predicate);
         }else {
             map = Maps.newHashMap();
-            map.put(String.valueOf(System.identityHashCode(eventProcessor)), predicate);
+            map.put(sessionIdAndEventCode, predicate);
         }
         topicPredicateMap.put(topic, map);
 
-        log.info("eventProcessor subscribe [topic={}] completed.", eventProcessor, topic);
+        log.info("[{}] subscribe [topic={}] completed.", sessionIdAndEventCode, topic);
+    }
+
+    /**
+     * 取消订阅
+     * @param topic
+     * @param sessionIdAndEventCode
+     */
+    public void cancelSubscribe(String topic, String sessionIdAndEventCode) {
+        Map<String, IgniteBiPredicate<UUID, Map<Object, Object>>> map = topicPredicateMap.get(topic);
+
+        if (map == null){
+            log.error("Topic[{}]没有在订阅消息,无需取消订阅", topic);
+            return;
+        }
+        IgniteBiPredicate<UUID, Map<Object, Object>> predicate = map.get(sessionIdAndEventCode);
+        if (null == predicate) {
+            log.error("Topic[{}]没有在订阅消息,无需取消订阅", topic);
+            return;
+        }
+
+        message.stopLocalListen(topic, predicate);
+
+        log.info("[{}] cancel subscribe [topic={}] completed.", sessionIdAndEventCode, topic);
     }
 
     @Builder
@@ -160,7 +123,7 @@ public class GatewayIgniteChannel {
     }
 
     /**
-     *
+     * 事件监听者
      * @param <T1>
      * @param <T2>
      * @param <T3>

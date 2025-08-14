@@ -4,7 +4,6 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.zb.kl.event.EventProcessor;
 import com.zb.kl.event.GatewayIgniteChannel;
@@ -40,15 +39,10 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 public class StreamServiceImpl implements StreamService {
-    //事件处理器
-    //private Map<String, IServiceHandler> eventHandlerCollection;
-    //private Map<String, EventProcessor> eventHandlerCollection;
-    //事件订阅者<事件code, List<事件订阅者>>
-    private final Map<String, List<SubscriptionDefinition>> eventCodeSubscriptionsCollection = Maps.newHashMap();
-    //private static GatewayIgniteChannel gatewayIgniteChannel;
+    //sessionId+事件code对应的订阅者 <sessionId#eventCode, 订阅者> 1:1
+    private final Map<String, SubscriptionDefinition> eventCodeSubscription = Maps.newHashMap();
     @Resource
     private GatewayIgniteChannel gatewayIgniteChannel;
-
     //当前网关IP
     private static final String gatewayIP = NetUtil.getFirstNonLoopbackAddress(true, false);
     @Value("${server.port}")
@@ -157,7 +151,7 @@ public class StreamServiceImpl implements StreamService {
      * @return
      */
     @Override
-    public APIResponse<String> subscribeManage(String sessionId, SubscribeRequestDto request) {
+    public APIResponse<String> subscribe(String sessionId, SubscribeRequestDto request) {
         SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter == null) {
             log.warn("未找到session对应的SSE连接: {}", sessionId);
@@ -176,6 +170,22 @@ public class StreamServiceImpl implements StreamService {
          *
          */
         this.registerGatewayToSubscribeTree(request, sessionId, String.format("%s:%s", gatewayIP, gatewayPort));
+
+        return APIResponse.success();
+    }
+
+    /**
+     * 取消订阅
+     * @param sessionId
+     * @param request
+     * @return
+     */
+    @Override
+    public APIResponse<String> cancelSubscribe(String sessionId, SubscribeRequestDto request) {
+        SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
+        String userId = request.getUserId();
+
+        this.cancelRegisterGateway(request, sessionId, String.format("%s:%s", gatewayIP, gatewayPort));
 
         return APIResponse.success();
     }
@@ -243,12 +253,10 @@ public class StreamServiceImpl implements StreamService {
      * 将网关作为订阅者注册到发布订阅匹配树
      */
     private void registerGatewayToSubscribeTree(SubscribeRequestDto request, String sessionId, String gatewayHost) {
-
         Set<String> subscribedTopics = new HashSet<>();
         try {
-            Class<?> clazz = this.getClass();
-            if (SseSessionCacheUtil.eventHandlerCollection.containsKey(gatewayHost+"_"+request.getEventCode())) {
-                log.warn("本网关实例_事件code:{}已经注册过", gatewayHost+"_"+request.getEventCode());
+            if (SseSessionCacheUtil.eventHandlerCollection.containsKey(sessionId+"_"+gatewayHost+"_"+request.getEventCode())) {
+                log.warn("该sessionId:{}在网关{}上已经注册过事件{}", sessionId, gatewayHost, request.getEventCode());
                 return;
             }
 
@@ -261,7 +269,7 @@ public class StreamServiceImpl implements StreamService {
             //事件触发者/本体
             SubscriptionDefinition.Trigger trigger = new SubscriptionDefinition.Trigger();
             trigger.setTriggerCode(request.getTwinCode());
-            trigger.setTriggerType(ModelType.DigitalTwin);
+            trigger.setTriggerType(ModelType.Gateway);
             //trigger.setEntitySet(Collections.singletonList(request.getEntityCode()));
             /**
              * 事件接收者/网关
@@ -290,22 +298,16 @@ public class StreamServiceImpl implements StreamService {
             subscript.setSubscriber(subscriber);
             subscript.setCallback(callback);
 
-            EventRouter eventRouter = EventRouter.getInstance();
-
-            //IServiceHandler eventHandler = createEventHandler(subscript, null, clazz, objectMapper);
-
             //订阅者对应的事件处理器(1:1)
-            //eventHandlerCollection.put(subscript.getCode(), eventHandler);
-            SseSessionCacheUtil.eventHandlerCollection.put(gatewayHost+"_"+request.getEventCode(), eventProcessor);
+            SseSessionCacheUtil.eventHandlerCollection.put(sessionId+"_"+gatewayHost+"_"+request.getEventCode(), eventProcessor);
 
-            //一个事件可能对应多个订阅者
-            List<SubscriptionDefinition> subscriptionDefinitions = eventCodeSubscriptionsCollection.computeIfAbsent(subscript.getTrigger().getTriggerCode() + "#" + subscript.getEventCode(), k -> Lists.newArrayList());
-            subscriptionDefinitions.add(subscript);
+            //<sessionId#eventCode, 订阅者> 1:1
+            eventCodeSubscription.put(sessionId+"#"+request.getEventCode(), subscript);
 
             // 缓存订阅者，cacheKey：null_【触发的本体code】_null，能力中心和事件code不传
             //String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), subscript.getEventCode());
+            EventRouter eventRouter = EventRouter.getInstance();
             String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), null);
-            //eventRouter.getMatchTree().cacheSubscribe(cacheKey, subscript, this);
             gatewayIgniteChannel.cacheGatewaySubscribe(cacheKey, subscript, gatewayHost);
 
             /**
@@ -315,12 +317,40 @@ public class StreamServiceImpl implements StreamService {
             //String topic = eventRouter.generateTopic(trigger.getTriggerCode(),
             String topic = String.format("%s#null", trigger.getTriggerCode());
             if (subscribedTopics.add(topic)) {
-                //eventRouter.subscribeGateway(topic, this.getClass());
-                this.subscribeGateway(topic, eventProcessor);
+                this.subscribeIgniteConsumer(topic, sessionId+"#"+request.getEventCode(), eventProcessor);
             }
 
             //缓存事件编码和sessionId
-            SseSessionCacheUtil.addEventCode(sessionId, cacheKey);
+            SseSessionCacheUtil.addSessionIdEventCodeRela(sessionId, cacheKey);
+
+        } catch (Exception e) {
+            log.error("registerGatewayToSubscribeTree异常,e=", e);
+        }
+    }
+
+    /**
+     * 将网关从发布订阅匹配树取消注册
+     */
+    private void cancelRegisterGateway(SubscribeRequestDto request, String sessionId, String gatewayHost) {
+        Set<String> subscribedTopics = new HashSet<>();
+        try {
+            //删除对应的事件处理器
+            SseSessionCacheUtil.eventHandlerCollection.remove(sessionId+"_"+gatewayHost+"_"+request.getEventCode());
+
+            // 缓存订阅者，cacheKey：null_【触发的本体code】_null，能力中心和事件code不传
+            EventRouter eventRouter = EventRouter.getInstance();
+            //String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), subscript.getEventCode());
+            String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, request.getTwinCode(), null);
+
+            SubscriptionDefinition subscript = eventCodeSubscription.get(sessionId+"#"+request.getEventCode());
+            if (subscript != null){
+                gatewayIgniteChannel.cancelSubscribe(cacheKey, sessionId+"#"+request.getEventCode());
+                //删除<sessionId#eventCode, 订阅者> 1:1
+                eventCodeSubscription.remove(sessionId+"#"+request.getEventCode());
+            }
+
+            //缓存事件编码和sessionId
+            SseSessionCacheUtil.addSessionIdEventCodeRela(sessionId, cacheKey);
 
         } catch (Exception e) {
             log.error("registerGatewayToSubscribeTree异常,e=", e);
@@ -332,9 +362,9 @@ public class StreamServiceImpl implements StreamService {
      * @param topic
      * @param
      */
-    public void subscribeGateway(String topic, EventProcessor eventProcessor) {
+    public void subscribeIgniteConsumer(String topic, String sessionIdAndEventCode, EventProcessor eventProcessor) {
         //以孪生体粒度向事件总线发起订阅（在订阅回调处理中遍历topic订阅者集合的processEvent方法）
-        gatewayIgniteChannel.subscribeEvent(topic, eventProcessor, new GatewayIgniteChannel.EventConsumer<String, String, Map<Object, Object>>() {
+        gatewayIgniteChannel.subscribeEventConsumer(topic, sessionIdAndEventCode, new GatewayIgniteChannel.EventConsumer<String, String, Map<Object, Object>>() {
             @Override
             public void apply(String s, String s2, Map<Object, Object> msg) {
                 log.info("EventProcessor received event message [{}] from Topic[{}].", msg, topic);

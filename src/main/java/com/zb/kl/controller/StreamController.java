@@ -60,7 +60,7 @@ public class StreamController {
     public APIResponse<String> subscribeManage(@RequestHeader("sessionId") String sessionId,
                                         @RequestBody SubscribeRequestDto request) {
         log.info("subscribeManage: sessionId={},request={}", sessionId, request);
-        return streamService.subscribeManage(sessionId, request);
+        return streamService.subscribe(sessionId, request);
     }
 
     @PostMapping("/invoke")

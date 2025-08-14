@@ -2,7 +2,6 @@ package com.zb.kl.util;
 
 import cn.hutool.core.collection.CollUtil;
 import com.zb.kl.event.EventProcessor;
-import com.zb.kl.kldtcommons.utils.NetUtil;
 import org.junit.Test;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -36,7 +35,7 @@ public class SseSessionCacheUtil {
     private static final Map<String, List<String>> eventToSessionsMap = new ConcurrentHashMap<>();
 
     /**
-     * 事件订阅者信息：<gatewayIP, EventProcessor>
+     * 事件订阅者信息：<sessionId+"_"+gatewayHost+"_"+eventCode, EventProcessor> 1:1
      */
     public static Map<String, EventProcessor> eventHandlerCollection = new ConcurrentHashMap<>();
 
@@ -127,7 +126,7 @@ public class SseSessionCacheUtil {
      * @param sessionId
      * @param eventCode
      */
-    public static void addEventCode(String sessionId, String eventCode) {
+    public static void addSessionIdEventCodeRela(String sessionId, String eventCode) {
         sessionToEventsMap.computeIfAbsent(sessionId, k -> new ArrayList<>()).add(eventCode);
         eventToSessionsMap.computeIfAbsent(eventCode, k -> new ArrayList<>()).add(sessionId);
     }
@@ -196,8 +195,8 @@ public class SseSessionCacheUtil {
         addSessionByUserId(userId, sessionId2, gatewayHost, new SseEmitter(100000L));
 
         System.out.println("================添加事件===========");
-        SseSessionCacheUtil.addEventCode(sessionId1, "event1");
-        SseSessionCacheUtil.addEventCode(sessionId1, "event2");
+        SseSessionCacheUtil.addSessionIdEventCodeRela(sessionId1, "event1");
+        SseSessionCacheUtil.addSessionIdEventCodeRela(sessionId1, "event2");
         System.out.println("事件编码列表: " + SseSessionCacheUtil.getEventCodes(sessionId1));
         System.out.println("根据event1查sessionId列表: " + SseSessionCacheUtil.getSessionIdsByEvent("event1"));
 

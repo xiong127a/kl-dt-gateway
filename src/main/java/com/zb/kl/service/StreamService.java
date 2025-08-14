@@ -13,7 +13,21 @@ public interface StreamService {
 
     SseEmitter createSseConnection(String sessionId, JSONObject requestBody);
 
-    APIResponse<String> subscribeManage(String sessionId, SubscribeRequestDto request);
+    /**
+     * 创建订阅
+     * @param sessionId
+     * @param request
+     * @return
+     */
+    APIResponse<String> subscribe(String sessionId, SubscribeRequestDto request);
+
+    /**
+     * 取消订阅
+     * @param sessionId
+     * @param request
+     * @return
+     */
+    APIResponse<String> cancelSubscribe(String sessionId, SubscribeRequestDto request);
 
     APIResponse<String> invoke(String sessionId, StreamRequestDto request, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse);
 
