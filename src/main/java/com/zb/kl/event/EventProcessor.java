@@ -71,6 +71,7 @@ public class EventProcessor {
             // 通过sessionId查询对应的SSE连接
             SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
             if (null != sseEmitter) {
+                log.info("向客户端推送数据,sessionId={},receivedData={}", sessionId, receivedData);
                 // receivedData：{"eventData":{"schema":[{"code":"name","dataType":"String","name":"姓名","description":"","ordinal":0}],"data":[{"name":"李四66"}]},"sourceType":"DigitalTwin","abilityCode":"17060192942944","eventTime":"2025-08-13 17:22:43","sourceEntityCode":"ENTITY_SOFTWARE_1749726906285","sessionId":"8a55dc8b0a8a47b582bffe6b01f713e1"}
                 sseEmitter.send(SseEmitter.event()
                         .name("result")

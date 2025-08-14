@@ -60,7 +60,16 @@ public class StreamController {
     public APIResponse<String> subscribeManage(@RequestHeader("sessionId") String sessionId,
                                         @RequestBody SubscribeRequestDto request) {
         log.info("subscribeManage: sessionId={},request={}", sessionId, request);
-        return streamService.subscribe(sessionId, request);
+        String flag = request.getFlag();
+        if (flag == null){
+            return APIResponse.failure(-1, "入参缺少订阅/取消订阅标志flag(1-订阅;2-取消订阅)");
+        }
+        if ("1".equals(flag)){
+            return streamService.subscribe(sessionId, request);
+        } else if ("2".equals(flag)) {
+            return streamService.cancelSubscribe(sessionId, request);
+        }
+        return APIResponse.failure(-1, "检查订阅/取消订阅标志flag是否正确(1-订阅;2-取消订阅)");
     }
 
     @PostMapping("/invoke")

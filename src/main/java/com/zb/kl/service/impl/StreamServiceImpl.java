@@ -344,7 +344,8 @@ public class StreamServiceImpl implements StreamService {
 
             SubscriptionDefinition subscript = eventCodeSubscription.get(sessionId+"#"+request.getEventCode());
             if (subscript != null){
-                gatewayIgniteChannel.cancelSubscribe(cacheKey, sessionId+"#"+request.getEventCode());
+                String topic = String.format("%s#null", request.getTwinCode());
+                gatewayIgniteChannel.cancelSubscribe(topic, sessionId+"#"+request.getEventCode());
                 //删除<sessionId#eventCode, 订阅者> 1:1
                 eventCodeSubscription.remove(sessionId+"#"+request.getEventCode());
             }
