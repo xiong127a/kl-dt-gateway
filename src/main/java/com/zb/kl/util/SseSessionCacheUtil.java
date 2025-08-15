@@ -122,13 +122,23 @@ public class SseSessionCacheUtil {
     }
 
     /**
-     * 添加事件编码到sessionId
+     * 添加事件编码和sessionId关系
      * @param sessionId
      * @param eventCode
      */
     public static void addSessionIdEventCodeRela(String sessionId, String eventCode) {
         sessionToEventsMap.computeIfAbsent(sessionId, k -> new ArrayList<>()).add(eventCode);
         eventToSessionsMap.computeIfAbsent(eventCode, k -> new ArrayList<>()).add(sessionId);
+    }
+
+    /**
+     * 删除事件编码和sessionId关系
+     * @param sessionId
+     * @param eventCode
+     */
+    public static void deleteSessionIdEventCodeRela(String sessionId, String eventCode) {
+        sessionToEventsMap.remove(eventCode);
+        eventToSessionsMap.remove(sessionId);
     }
 
     /**

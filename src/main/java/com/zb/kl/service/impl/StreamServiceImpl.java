@@ -351,7 +351,7 @@ public class StreamServiceImpl implements StreamService {
             }
 
             //缓存事件编码和sessionId
-            SseSessionCacheUtil.addSessionIdEventCodeRela(sessionId, cacheKey);
+            SseSessionCacheUtil.deleteSessionIdEventCodeRela(sessionId, cacheKey);
 
         } catch (Exception e) {
             log.error("registerGatewayToSubscribeTree异常,e=", e);
