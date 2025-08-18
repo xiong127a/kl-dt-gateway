@@ -304,18 +304,19 @@ public class StreamServiceImpl implements StreamService {
             //<sessionId#eventCode, 订阅者> 1:1
             eventCodeSubscription.put(sessionId+"#"+request.getEventCode(), subscript);
 
-            // 缓存订阅者，cacheKey：null_【触发的本体code】_null，能力中心和事件code不传
+            // 缓存订阅者，cacheKey：null_【触发的本体code】_【事件code】，能力中心和事件code不传
             //String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), subscript.getEventCode());
             EventRouter eventRouter = EventRouter.getInstance();
-            String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), null);
+            String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, request.getTwinCode(), request.getEventCode());
+
             gatewayIgniteChannel.cacheGatewaySubscribe(cacheKey, subscript, gatewayHost);
 
             /**
-             * 注册网关回调方法
+             * 注册网关事件回调方法
              */
-            //订阅主题：【本体code】#null，null是事件code，不用传，只用实体去订阅
+            //订阅topic：【本体code】#【事件code】
             //String topic = eventRouter.generateTopic(trigger.getTriggerCode(),
-            String topic = String.format("%s#null", trigger.getTriggerCode());
+            String topic = String.format("%s#%s", request.getTwinCode(), request.getEventCode());
             if (subscribedTopics.add(topic)) {
                 this.subscribeIgniteConsumer(topic, sessionId+"#"+request.getEventCode(), eventProcessor);
             }
@@ -344,7 +345,7 @@ public class StreamServiceImpl implements StreamService {
 
             SubscriptionDefinition subscript = eventCodeSubscription.get(sessionId+"#"+request.getEventCode());
             if (subscript != null){
-                String topic = String.format("%s#null", request.getTwinCode());
+                String topic = String.format("%s#%s", request.getTwinCode(), request, request.getEventCode());
                 gatewayIgniteChannel.cancelSubscribe(topic, sessionId+"#"+request.getEventCode());
                 //删除<sessionId#eventCode, 订阅者> 1:1
                 eventCodeSubscription.remove(sessionId+"#"+request.getEventCode());
