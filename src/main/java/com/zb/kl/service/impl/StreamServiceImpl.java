@@ -341,11 +341,11 @@ public class StreamServiceImpl implements StreamService {
             // 缓存订阅者，cacheKey：null_【触发的本体code】_null，能力中心和事件code不传
             EventRouter eventRouter = EventRouter.getInstance();
             //String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), subscript.getEventCode());
-            String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, request.getTwinCode(), null);
+            String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, request.getTwinCode(), request.getEventCode());
 
             SubscriptionDefinition subscript = eventCodeSubscription.get(sessionId+"#"+request.getEventCode());
             if (subscript != null){
-                String topic = String.format("%s#%s", request.getTwinCode(), request, request.getEventCode());
+                String topic = String.format("%s#%s", request.getTwinCode(), request.getEventCode());
                 gatewayIgniteChannel.cancelSubscribe(topic, sessionId+"#"+request.getEventCode());
                 //删除<sessionId#eventCode, 订阅者> 1:1
                 eventCodeSubscription.remove(sessionId+"#"+request.getEventCode());

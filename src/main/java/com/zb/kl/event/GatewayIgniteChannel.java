@@ -107,9 +107,10 @@ public class GatewayIgniteChannel {
             return;
         }
 
+        //取消监听ignite消息
         message.stopLocalListen(topic, predicate);
 
-        log.info("[{}] cancel subscribe [topic={}] completed.", sessionIdAndEventCode, topic);
+        log.info("网关取消订阅成功,topic={},sessionIdAndEventCode={}", topic, sessionIdAndEventCode);
     }
 
     @Builder
