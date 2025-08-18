@@ -58,7 +58,7 @@ public class GatewayIgniteChannel {
         Set<Object> a = igniteCache.getValue(cacheKey);
         System.out.println(a);
 
-        log.info("注册网关到发布订阅匹配树成功,网关实例：[{}],cacheKey=[{}],事件code=[{}] ", gatewayHost, cacheKey, subscript.getCode());
+        log.info("注册网关到发布订阅匹配树成功,网关实例：[{}],cacheKey=[{}],事件code=[{}] ", gatewayHost, cacheKey, subscript.getEventCode());
     }
 
     /**

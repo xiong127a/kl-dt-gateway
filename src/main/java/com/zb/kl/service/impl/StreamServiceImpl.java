@@ -321,8 +321,8 @@ public class StreamServiceImpl implements StreamService {
                 this.subscribeIgniteConsumer(topic, sessionId+"#"+request.getEventCode(), eventProcessor);
             }
 
-            //缓存事件编码和sessionId
-            SseSessionCacheUtil.addSessionIdEventCodeRela(sessionId, cacheKey);
+            //缓存事件编码和sessionId关系
+            SseSessionCacheUtil.addSessionIdEventCodeRela(sessionId, request.getEventCode());
 
         } catch (Exception e) {
             log.error("registerGatewayToSubscribeTree异常,e=", e);
