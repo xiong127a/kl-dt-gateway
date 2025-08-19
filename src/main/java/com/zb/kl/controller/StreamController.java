@@ -68,10 +68,6 @@ public class StreamController {
     public APIResponse<String> invoke(@RequestBody StreamRequestDto requestBody,
                                       HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         log.info("invoke: request={}", JSON.toJSON(requestBody));
-        String sessionId = requestBody.getSessionId();
-        if (StrUtil.isEmpty(sessionId)){
-            return APIResponse.failure(-1, "入参缺少sessionId");
-        }
         return streamService.invoke(requestBody, httpServletRequest, httpServletResponse);
     }
 

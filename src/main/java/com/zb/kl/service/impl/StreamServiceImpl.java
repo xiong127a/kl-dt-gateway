@@ -216,9 +216,12 @@ public class StreamServiceImpl implements StreamService {
     @Override
     public APIResponse<String> invoke(StreamRequestDto request, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         String sessionId = request.getSessionId();
+        if (StrUtil.isEmpty(request.getSessionId())){
+            return APIResponse.failure(-1, "入参缺少sessionId");
+        }
         SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter == null) {
-            log.warn("未找到session对应的SSE连接: {}", sessionId);
+            log.warn("未找到该sessionId对应的SSE连接,sessionId={},请先建立SSE连接", sessionId);
             return APIResponse.failure(-1, String.format("未找到sessionId=%s对应的SSE连接", sessionId));
         }
 
@@ -230,6 +233,9 @@ public class StreamServiceImpl implements StreamService {
 
         if (request == null || StrUtil.isEmpty(request.getUserId())){
             return APIResponse.failure(-1, "入参缺少userId");
+        }
+        if (StrUtil.isEmpty(request.getTaskId())){
+            return APIResponse.failure(-1, "入参缺少taskId,每次请求使用一个唯一的id");
         }
         if (StrUtil.isEmpty(request.getAbilityCode())){
             return APIResponse.failure(-1, "入参缺少abilitycode");
