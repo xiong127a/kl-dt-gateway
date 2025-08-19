@@ -46,15 +46,6 @@ public class StreamController {
         return streamService.checkSSEConnections();
     }
 
-    // TODO: 待实现
-    @ApiOperation(value = "订阅管理", notes = "订阅管理")
-    @GetMapping(value = "/eventManage")
-    private APIResponse<String> eventManage() {
-        //return streamService.eventManage();
-        return null;
-    }
-
-
     @PostMapping("/subscribeManage")
     @ApiOperation("订阅管理")
     public APIResponse<String> subscribeManage(@RequestHeader("sessionId") String sessionId,

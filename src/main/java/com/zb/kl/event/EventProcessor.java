@@ -40,7 +40,7 @@ public class EventProcessor {
 
         String eventCode = dtEvent.getEventCode();
         //根据事件码查询所有sessionId，有多少个sessionId就有多少个客户端在订阅这个事件
-        List<String> sessionIdlist = SseSessionCacheUtil.getSessionIdsByEvent(eventCode);
+        List<String> sessionIdlist = SseSessionCacheUtil.getSessionIdsByEventCode(eventCode);
         if (CollUtil.isEmpty(sessionIdlist)) {
             log.info("没有订阅该事件的客户端,不推送事件内容到SSE连接中");
             return;

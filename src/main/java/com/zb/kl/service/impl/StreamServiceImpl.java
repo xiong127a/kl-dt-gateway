@@ -4,7 +4,6 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.Maps;
 import com.zb.kl.event.EventProcessor;
 import com.zb.kl.event.GatewayIgniteChannel;
 import com.zb.kl.event.eventrouting.EventRouter;
@@ -39,8 +38,6 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Service
 public class StreamServiceImpl implements StreamService {
-    //sessionId+事件code对应的订阅者 <sessionId#eventCode, 订阅者> 1:1
-    private final Map<String, SubscriptionDefinition> eventCodeSubscription = Maps.newHashMap();
     @Resource
     private GatewayIgniteChannel gatewayIgniteChannel;
     //当前网关IP
@@ -109,26 +106,28 @@ public class StreamServiceImpl implements StreamService {
             // 创建 SseEmitter，设置超时时间为10分钟
             emitter = new SseEmitter(600000L);
             //添加sessionid和SSE连接关联缓存
-            SseSessionCacheUtil.addSessionByUserId(userId, sessionId, String.format("%s:%s", gatewayIP, gatewayPort), emitter);
+            SseSessionCacheUtil.addSessionByUserId(userId, sessionId, emitter);
         }
 
         // 设置连接完成回调
         String finalSessionId = sessionId;
         emitter.onCompletion(() -> {
-            SseSessionCacheUtil.closeUserSession(userId, finalSessionId);
+            this.closeUserSession(userId, finalSessionId);
             log.info("SSE 连接已关闭: {}", finalSessionId);
         });
 
         // 设置超时回调
         emitter.onTimeout(() -> {
-            SseSessionCacheUtil.closeUserSession(userId, finalSessionId);
+            //关闭会话
+            this.closeUserSession(userId, finalSessionId);
             log.info("SSE 连接超时: {}", finalSessionId);
         });
 
         // 设置错误回调
         emitter.onError(throwable -> {
-            SseSessionCacheUtil.closeUserSession(userId, finalSessionId);
-            log.error("SSE 连接发生错误: {}", finalSessionId, throwable);
+            this.closeUserSession(userId, finalSessionId);
+            //this.cancelRegisterGateway(request, finalSessionId, String.format("%s:%s", gatewayIP, gatewayPort));
+            log.error("SSE 连接发生错误,sessionId={}", finalSessionId, throwable);
         });
 
         try {
@@ -136,9 +135,10 @@ public class StreamServiceImpl implements StreamService {
             emitter.send(SseEmitter.event()
                     .name("result")
                     .data(finalSessionId));
-        } catch (IOException e) {
-            log.error("发送连接确认消息失败", e);
-            emitter.completeWithError(e);
+        } catch (Exception e) {
+            log.error("发送连接确认消息失败，客户端可能已断开连接: session={}, error={}", finalSessionId, e);
+            emitter.complete();
+            return emitter;
         }
 
         return emitter;
@@ -207,7 +207,7 @@ public class StreamServiceImpl implements StreamService {
             return APIResponse.failure(-1, String.format("未找到sessionId=%s对应的SSE连接", sessionId));
         }
 
-        String getUserId = request.getUserId();
+        String userId = request.getUserId();
         String abilitycode = request.getAbilityCode();
         String twincode = request.getTwinCode();
         String entitycode = request.getEntityCode();
@@ -228,8 +228,6 @@ public class StreamServiceImpl implements StreamService {
         if (StrUtil.isEmpty(request.getServiceCode())){
             return APIResponse.failure(-1, "入参缺少servicecode");
         }
-
-        String userId = request.getUserId();
 
         //异步调用引擎执行服务
         gatewayThreadPool.execute(() -> {
@@ -253,7 +251,6 @@ public class StreamServiceImpl implements StreamService {
      * 将网关作为订阅者注册到发布订阅匹配树
      */
     private void registerGatewayToSubscribeTree(SubscribeRequestDto request, String sessionId, String gatewayHost) {
-        Set<String> subscribedTopics = new HashSet<>();
         try {
             if (SseSessionCacheUtil.eventHandlerCollection.containsKey(sessionId+"_"+gatewayHost+"_"+request.getEventCode())) {
                 log.warn("该sessionId:{}在网关{}上已经注册过事件{}", sessionId, gatewayHost, request.getEventCode());
@@ -302,24 +299,25 @@ public class StreamServiceImpl implements StreamService {
             SseSessionCacheUtil.eventHandlerCollection.put(sessionId+"_"+gatewayHost+"_"+request.getEventCode(), eventProcessor);
 
             //<sessionId#eventCode, 订阅者> 1:1
-            eventCodeSubscription.put(sessionId+"#"+request.getEventCode(), subscript);
+            SseSessionCacheUtil.addSubscription(sessionId+"_"+gatewayHost+"_"+request.getEventCode(), subscript);
 
-            // 缓存订阅者，cacheKey：null_【触发的本体code】_【事件code】，能力中心和事件code不传
+            /**
+             * 网关向发布订阅匹配树注册
+             * cacheKey：null_【触发的本体code】_【事件code】，能力中心和事件code不传
+             */
             //String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), subscript.getEventCode());
             EventRouter eventRouter = EventRouter.getInstance();
             String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, request.getTwinCode(), request.getEventCode());
-
             gatewayIgniteChannel.cacheGatewaySubscribe(cacheKey, subscript, gatewayHost);
 
             /**
-             * 注册网关事件回调方法
+             * 向ignite注册监听
              */
             //订阅topic：【本体code】#【事件code】
             //String topic = eventRouter.generateTopic(trigger.getTriggerCode(),
             String topic = String.format("%s#%s", request.getTwinCode(), request.getEventCode());
-            if (subscribedTopics.add(topic)) {
-                this.subscribeIgniteConsumer(topic, sessionId+"#"+request.getEventCode(), eventProcessor);
-            }
+            SseSessionCacheUtil.addSessionIdAndTopicRela(sessionId, topic);
+            this.subscribeIgniteConsumer(topic, sessionId+"#"+request.getEventCode(), eventProcessor);
 
             //缓存事件编码和sessionId关系
             SseSessionCacheUtil.addSessionIdEventCodeRela(sessionId, request.getEventCode());
@@ -333,27 +331,50 @@ public class StreamServiceImpl implements StreamService {
      * 将网关从发布订阅匹配树取消注册
      */
     private void cancelRegisterGateway(SubscribeRequestDto request, String sessionId, String gatewayHost) {
-        Set<String> subscribedTopics = new HashSet<>();
         try {
             //删除对应的事件处理器
             SseSessionCacheUtil.eventHandlerCollection.remove(sessionId+"_"+gatewayHost+"_"+request.getEventCode());
-
-            // 缓存订阅者，cacheKey：null_【触发的本体code】_null，能力中心和事件code不传
-            EventRouter eventRouter = EventRouter.getInstance();
-            //String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, trigger.getTriggerCode(), subscript.getEventCode());
-            String cacheKey = eventRouter.getMatchTree().cacheKeyCreate(null, request.getTwinCode(), request.getEventCode());
-
-            SubscriptionDefinition subscript = eventCodeSubscription.get(sessionId+"#"+request.getEventCode());
+            //获取对应订阅者
+            SubscriptionDefinition subscript = SseSessionCacheUtil.getSubscriptionBySessionAndEventCode(sessionId+"_"+gatewayHost+"_"+request.getEventCode());
             if (subscript != null){
                 String topic = String.format("%s#%s", request.getTwinCode(), request.getEventCode());
                 gatewayIgniteChannel.cancelSubscribe(topic, sessionId+"#"+request.getEventCode());
                 //删除<sessionId#eventCode, 订阅者> 1:1
-                eventCodeSubscription.remove(sessionId+"#"+request.getEventCode());
+                SseSessionCacheUtil.removeSubscriptionBySessionAndEventCode(sessionId+"#"+request.getEventCode());
             }
 
             //缓存事件编码和sessionId
-            SseSessionCacheUtil.deleteSessionIdEventCodeRela(sessionId, cacheKey);
+            SseSessionCacheUtil.deleteSessionIdEventCodeRela(sessionId, request.getEventCode());
 
+        } catch (Exception e) {
+            log.error("registerGatewayToSubscribeTree异常,e=", e);
+        }
+    }
+
+    /**
+     * 会话关闭时，将网关从发布订阅匹配树取消注册、取消ignite监听、删除相关缓存
+     */
+    private void closeUserSession(String userId, String sessionId) {
+        try {
+            //将sessionId关联的所有事件查出,取消监听
+            List<String> eventCodeList = SseSessionCacheUtil.getEventCodesBysessionId(sessionId);
+            for (String eventCode : eventCodeList) {
+                //获取对应订阅者
+                SubscriptionDefinition subscript = SseSessionCacheUtil.getSubscriptionBySessionAndEventCode(sessionId+"_"+eventCode);
+                if (subscript != null){
+                    //通过sessionId查询topic
+                    List<String> topicList = SseSessionCacheUtil.getTopicsBysessionId(sessionId);
+                    for (String topic : topicList) {
+                        //取消ignite监听
+                        gatewayIgniteChannel.cancelSubscribe(topic, sessionId+"#"+eventCode);
+                    }
+                    //删除<sessionId#eventCode, 订阅者> 1:1
+                    SseSessionCacheUtil.removeSubscriptionBySessionAndEventCode(sessionId+"#"+eventCode);
+
+                    //删除相关缓存
+                    SseSessionCacheUtil.closeUserSession(userId, sessionId, eventCode);
+                }
+            }
         } catch (Exception e) {
             log.error("registerGatewayToSubscribeTree异常,e=", e);
         }
@@ -430,7 +451,7 @@ public class StreamServiceImpl implements StreamService {
                     } catch (Exception e) {
                         log.info("检测到无效SSE连接,准备清理,userId={},sessionid={}", userId, sessionId);
                         sseEmitter.complete();
-                        SseSessionCacheUtil.closeUserSession(userId, sessionId);
+                        this.closeUserSession(userId, sessionId);
                     }
                 });
             });
