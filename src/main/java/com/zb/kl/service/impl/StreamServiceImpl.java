@@ -136,8 +136,22 @@ public class StreamServiceImpl implements StreamService {
                     .name("result")
                     .data(finalSessionId));
         } catch (Exception e) {
-            log.error("发送连接确认消息失败，客户端可能已断开连接: session={}, error={}", finalSessionId, e);
+            log.error("发送连接确认消息失败，客户端可能已断开连接，重新生成新连接: session={}, error={}", finalSessionId, e);
             emitter.complete();
+            //如果之前连接不可用，新生成一个新的连接
+            SseSessionCacheUtil.deleteUserSession(userId, sessionId);
+            // 创建 SseEmitter，设置超时时间为10分钟
+            emitter = new SseEmitter(600000L);
+            //添加sessionid和SSE连接关联缓存
+            SseSessionCacheUtil.addSessionByUserId(userId, sessionId, emitter);
+            // 发送连接确认消息，包含sessionId
+            try {
+                emitter.send(SseEmitter.event()
+                        .name("result")
+                        .data(finalSessionId));
+            } catch (Exception ex) {
+                log.error("emitter.send error,e={}", e);
+            }
             return emitter;
         }
 
@@ -332,9 +346,8 @@ public class StreamServiceImpl implements StreamService {
      */
     private void cancelRegisterGateway(SubscribeRequestDto request, String sessionId, String gatewayHost) {
         try {
-            //删除对应的事件处理器
-            SseSessionCacheUtil.eventHandlerCollection.remove(sessionId+"_"+gatewayHost+"_"+request.getEventCode());
-            //获取对应订阅者
+
+            //取消ignite监听
             SubscriptionDefinition subscript = SseSessionCacheUtil.getSubscriptionBySessionAndEventCode(sessionId+"_"+gatewayHost+"_"+request.getEventCode());
             if (subscript != null){
                 String topic = String.format("%s#%s", request.getTwinCode(), request.getEventCode());
@@ -345,6 +358,12 @@ public class StreamServiceImpl implements StreamService {
 
             //缓存事件编码和sessionId
             SseSessionCacheUtil.deleteSessionIdEventCodeRela(sessionId, request.getEventCode());
+
+            //删除对应的事件处理器
+            SseSessionCacheUtil.eventHandlerCollection.remove(sessionId+"_"+gatewayHost+"_"+request.getEventCode());
+
+            //删除该事件对应的会话
+            SseSessionCacheUtil.removeSessionsByEventCode(request.getEventCode());
 
         } catch (Exception e) {
             log.error("registerGatewayToSubscribeTree异常,e=", e);

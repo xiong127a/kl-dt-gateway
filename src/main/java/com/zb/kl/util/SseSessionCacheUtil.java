@@ -206,8 +206,11 @@ public class SseSessionCacheUtil {
         return eventToSessionsMap.get(eventCode);
     }
 
-    // 移除事件编码
-    public static void removeEventCode(String eventCode) {
+    /**
+     * 删除事件编码对应的会话
+     * @param eventCode
+     */
+    public static void removeSessionsByEventCode(String eventCode) {
         List<String> sessionIdList = eventToSessionsMap.remove(eventCode);
         if (CollUtil.isNotEmpty(sessionIdList)) {
             for (String sessionId : sessionIdList) {
@@ -254,6 +257,9 @@ public class SseSessionCacheUtil {
             events.forEach(eventToSessionsMap::remove);
         }
 
+        //删除事件对应的会话
+        removeSessionsByEventCode(eventCode);
+
         //删除对应的事件处理器
         SseSessionCacheUtil.eventHandlerCollection.remove(sessionId+"_"+gatewayHost+"_"+eventCode);
 
@@ -280,7 +286,7 @@ public class SseSessionCacheUtil {
         System.out.println("根据event1查sessionId列表: " + SseSessionCacheUtil.getSessionIdsByEventCode("event1"));
 
         System.out.println("================移除事件event1===========");
-        SseSessionCacheUtil.removeEventCode("event1");
+        SseSessionCacheUtil.removeSessionsByEventCode("event1");
         System.out.println("移除event1后sessionId1的事件编码列表: " + SseSessionCacheUtil.getEventCodesBysessionId(sessionId1));
         System.out.println("根据event1查sessionId列表: " + SseSessionCacheUtil.getSessionIdsByEventCode("event1"));
 
