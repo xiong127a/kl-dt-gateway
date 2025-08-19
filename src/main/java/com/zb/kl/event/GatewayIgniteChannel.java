@@ -1,5 +1,6 @@
 package com.zb.kl.event;
 
+import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Maps;
 import com.zb.kl.kldtcommons.common.Constant;
@@ -55,8 +56,8 @@ public class GatewayIgniteChannel {
             igniteCache.addValue(cacheKey, gatewayHost, subscript);
         }
 
-        Set<Object> a = igniteCache.getValue(cacheKey);
-        System.out.println(a);
+        Set<Object> matchTree = igniteCache.getValue(cacheKey);
+        log.info("注册到{}上的注册者有{}", cacheKey, JSON.toJSON(matchTree));
 
         log.info("注册网关到发布订阅匹配树成功,网关实例：[{}],cacheKey=[{}],事件code=[{}] ", gatewayHost, cacheKey, subscript.getEventCode());
     }

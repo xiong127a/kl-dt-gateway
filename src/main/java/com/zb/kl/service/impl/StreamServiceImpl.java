@@ -2,13 +2,13 @@ package com.zb.kl.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.event.EventProcessor;
 import com.zb.kl.event.GatewayIgniteChannel;
 import com.zb.kl.event.eventrouting.EventRouter;
 import com.zb.kl.kldtcommons.utils.NetUtil;
 import com.zb.kl.kldtmetadata.metadata.SubscriptionDefinition;
+import com.zb.kl.kldtmetadata.model.gagteway.SseRequestDto;
 import com.zb.kl.kldtmetadata.model.gagteway.StreamRequestDto;
 import com.zb.kl.kldtmetadata.model.gagteway.SubscribeRequestDto;
 import com.zb.kl.kldtmetadata.types.ModelType;
@@ -73,13 +73,13 @@ public class StreamServiceImpl implements StreamService {
 
     /**
      * 创建SSE连接
-     * @param sessionId
+     *
      * @param requestBody
      * @return
      */
     @Override
-    public SseEmitter createSseConnection(String sessionId, JSONObject requestBody) {
-        if (requestBody == null || StrUtil.isEmpty(requestBody.getString("userId"))) {
+    public SseEmitter createSseConnection(SseRequestDto requestBody) {
+        if (StrUtil.isEmpty(requestBody.getUserId())) {
             SseEmitter emitter = new SseEmitter();
             try {
                 emitter.send(SseEmitter.event()
@@ -93,19 +93,20 @@ public class StreamServiceImpl implements StreamService {
             return emitter;
         }
 
-        String userId = requestBody.getString("userId");
+        String userId = requestBody.getUserId();
+        String sessionId = requestBody.getSessionId();
 
-        SseEmitter emitter;
+        // sessionId不为空时使用传入的,空时生成新的
         sessionId = (sessionId == null || sessionId.isEmpty()) ? IdUtil.fastSimpleUUID() : sessionId;
-
-        // 获取或创建该sessionid对应的连接列表
+        SseEmitter emitter;
+        // 获取或创建sessionId对应的连接列表
         SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter != null){
             emitter = sseEmitter;
         }else{
             // 创建 SseEmitter，设置超时时间为10分钟
             emitter = new SseEmitter(600000L);
-            //添加sessionid和SSE连接关联缓存
+            //添加sessionId和SSE连接关联缓存
             SseSessionCacheUtil.addSessionByUserId(userId, sessionId, emitter);
         }
 
@@ -160,12 +161,13 @@ public class StreamServiceImpl implements StreamService {
 
     /**
      * 发送消息至SSE连接
-     * @param sessionId
+     *
      * @param request
      * @return
      */
     @Override
-    public APIResponse<String> subscribe(String sessionId, SubscribeRequestDto request) {
+    public APIResponse<String> subscribe(SubscribeRequestDto request) {
+        String sessionId = request.getSessionId();
         SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter == null) {
             log.warn("未找到session对应的SSE连接: {}", sessionId);
@@ -183,38 +185,37 @@ public class StreamServiceImpl implements StreamService {
          * 注册时加上端口号，可能一个服务器上部署多个网关
          *
          */
-        this.registerGatewayToSubscribeTree(request, sessionId, String.format("%s:%s", gatewayIP, gatewayPort));
+        return this.registerGatewayToSubscribeTree(request, sessionId, String.format("%s:%s", gatewayIP, gatewayPort));
 
-        return APIResponse.success();
     }
 
     /**
      * 取消订阅
-     * @param sessionId
+     *
      * @param request
      * @return
      */
     @Override
-    public APIResponse<String> cancelSubscribe(String sessionId, SubscribeRequestDto request) {
+    public APIResponse<String> cancelSubscribe(SubscribeRequestDto request) {
+        String sessionId = request.getSessionId();
         SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         String userId = request.getUserId();
 
-        this.cancelRegisterGateway(request, sessionId, String.format("%s:%s", gatewayIP, gatewayPort));
+        return this.cancelRegisterGateway(request, sessionId, String.format("%s:%s", gatewayIP, gatewayPort));
 
-        return APIResponse.success();
     }
 
     /**
      * 发送消息至SSE连接
      *
-     * @param sessionId
      * @param request
      * @param httpServletRequest
      * @param httpServletResponse
      * @return
      */
     @Override
-    public APIResponse<String> invoke(String sessionId, StreamRequestDto request, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+    public APIResponse<String> invoke(StreamRequestDto request, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+        String sessionId = request.getSessionId();
         SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
         if (sseEmitter == null) {
             log.warn("未找到session对应的SSE连接: {}", sessionId);
@@ -264,17 +265,12 @@ public class StreamServiceImpl implements StreamService {
     /**
      * 将网关作为订阅者注册到发布订阅匹配树
      */
-    private void registerGatewayToSubscribeTree(SubscribeRequestDto request, String sessionId, String gatewayHost) {
+    private APIResponse<String> registerGatewayToSubscribeTree(SubscribeRequestDto request, String sessionId, String gatewayHost) {
         try {
             if (SseSessionCacheUtil.eventHandlerCollection.containsKey(sessionId+"_"+gatewayHost+"_"+request.getEventCode())) {
                 log.warn("该sessionId:{}在网关{}上已经注册过事件{}", sessionId, gatewayHost, request.getEventCode());
-                return;
+                return APIResponse.failure(-1, String.format("该sessionId:%s在网关%s上已经注册过事件%s,无需重复注册", sessionId, gatewayHost, request.getEventCode()));
             }
-
-            /*if (CollUtil.isEmpty(subscriptionDefinitionMap)) {
-                log.warn("网关[{}] 没有订阅者", gatewayIp);
-                return;
-            }*/
 
             SubscriptionDefinition subscript = new SubscriptionDefinition();
             //事件触发者/本体
@@ -339,14 +335,14 @@ public class StreamServiceImpl implements StreamService {
         } catch (Exception e) {
             log.error("registerGatewayToSubscribeTree异常,e=", e);
         }
+        return APIResponse.success();
     }
 
     /**
      * 将网关从发布订阅匹配树取消注册
      */
-    private void cancelRegisterGateway(SubscribeRequestDto request, String sessionId, String gatewayHost) {
+    private APIResponse<String> cancelRegisterGateway(SubscribeRequestDto request, String sessionId, String gatewayHost) {
         try {
-
             //取消ignite监听
             SubscriptionDefinition subscript = SseSessionCacheUtil.getSubscriptionBySessionAndEventCode(sessionId+"_"+gatewayHost+"_"+request.getEventCode());
             if (subscript != null){
@@ -366,8 +362,10 @@ public class StreamServiceImpl implements StreamService {
             SseSessionCacheUtil.removeSessionsByEventCode(request.getEventCode());
 
         } catch (Exception e) {
-            log.error("registerGatewayToSubscribeTree异常,e=", e);
+            log.error("cancelRegisterGateway异常,e={}", e);
+            return APIResponse.failure(-1, String.format("取消订阅失败,原因=%s", e));
         }
+        return APIResponse.success();
     }
 
     /**
