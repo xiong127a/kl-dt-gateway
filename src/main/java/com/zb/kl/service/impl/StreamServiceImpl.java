@@ -514,6 +514,7 @@ public class StreamServiceImpl implements StreamService {
             log.info("invokeServiceCallback: request={}", receivedData);
             String sessionId = receivedData.getString("sessionId");
             if (StrUtil.isEmpty(sessionId)){
+                log.info("回调数据中没有sessionId");
                 return APIResponse.failure(-1, "回调数据中没有sessionId");
             }
             SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
