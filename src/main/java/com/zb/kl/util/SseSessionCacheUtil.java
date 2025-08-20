@@ -40,7 +40,9 @@ public class SseSessionCacheUtil {
         log.info("Gateway Host: " + gatewayHost);
     }
 
-
+    public static String getGatewayHost() {
+        return gatewayHost;
+    }
 
     // userId -> sessionId（1:N）
     private static final Map<String, List<String>> userIdToSessionsMap = new ConcurrentHashMap<>();

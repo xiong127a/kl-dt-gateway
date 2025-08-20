@@ -2,6 +2,7 @@ package com.zb.kl.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.event.EventProcessor;
 import com.zb.kl.event.GatewayIgniteChannel;
@@ -214,7 +215,7 @@ public class StreamServiceImpl implements StreamService {
      * @return
      */
     @Override
-    public APIResponse<String> invoke(StreamRequestDto request, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+    public APIResponse<String> invokeService(StreamRequestDto request, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         String sessionId = request.getSessionId();
         if (StrUtil.isEmpty(request.getSessionId())){
             return APIResponse.failure(-1, "入参缺少sessionId");
@@ -230,28 +231,34 @@ public class StreamServiceImpl implements StreamService {
         String twincode = request.getTwinCode();
         String entitycode = request.getEntityCode();
         String servicecode = request.getServiceCode();
+        String taskId = request.getTaskId();
+        String receiveDataType = request.getReceiveDataType();
 
-        if (request == null || StrUtil.isEmpty(request.getUserId())){
+        if (StrUtil.isEmpty(userId)){
             return APIResponse.failure(-1, "入参缺少userId");
         }
-        if (StrUtil.isEmpty(request.getTaskId())){
+        if (StrUtil.isEmpty(taskId)){
             return APIResponse.failure(-1, "入参缺少taskId,每次请求使用一个唯一的id");
         }
-        if (StrUtil.isEmpty(request.getAbilityCode())){
+        if (StrUtil.isEmpty(abilitycode)){
             return APIResponse.failure(-1, "入参缺少abilitycode");
         }
-        if (StrUtil.isEmpty(request.getTwinCode())){
+        if (StrUtil.isEmpty(twincode)){
             return APIResponse.failure(-1, "入参缺少twincode");
         }
-        if (StrUtil.isEmpty(request.getEntityCode())){
+        if (StrUtil.isEmpty(entitycode)){
             return APIResponse.failure(-1, "入参缺少entitycode");
         }
-        if (StrUtil.isEmpty(request.getServiceCode())){
+        if (StrUtil.isEmpty(servicecode)){
             return APIResponse.failure(-1, "入参缺少servicecode");
+        }
+        //默认为同步接收返回结果
+        if (StrUtil.isEmpty(receiveDataType)){
+            receiveDataType = "1";
         }
 
         //异步调用引擎执行服务
-        gatewayThreadPool.execute(() -> {
+        //gatewayThreadPool.execute(() -> {
             try {
                 //调用的方法所需参数
                 Map params = request.getParams();
@@ -259,11 +266,24 @@ public class StreamServiceImpl implements StreamService {
                     params = new HashMap();
                 }
                 params.put("sessionId", sessionId);
+                params.put("taskId", taskId);
+                params.put("receiveDataType", receiveDataType);
+
+                if ("1".equals(receiveDataType)){
+                    //网关回调接口,引擎使用该接口向网关同步发送数据
+                    String gatewayUrl = String.format("http://%s/kl-dt-gateway/stream/invokeServiceCallback", SseSessionCacheUtil.getGatewayHost());
+                    params.put("gatewayUrl", gatewayUrl);
+                }else{
+                    //TODO 异步调用时网关和引擎固定用一个内部的topic,网关监听这个topic
+                    String topic = "gatewayEngineInnerTopic";
+                    //
+
+                }
                 gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, httpServletRequest, httpServletResponse);
             } catch (Exception e) {
                 log.error("调用引擎执行服务异常,e={}", e);
             }
-        });
+        //});
 
         return APIResponse.success();
     }
@@ -481,6 +501,31 @@ public class StreamServiceImpl implements StreamService {
         } catch (Exception e) {
 
         };
+        return APIResponse.success();
+    }
+
+    /**
+     * @param receivedData
+     * @return
+     */
+    @Override
+    public APIResponse<String> invokeServiceCallback(JSONObject receivedData) {
+        try {
+            log.info("invokeServiceCallback: request={}", receivedData);
+            String sessionId = receivedData.getString("sessionId");
+            if (StrUtil.isEmpty(sessionId)){
+                return APIResponse.failure(-1, "回调数据中没有sessionId");
+            }
+            SseEmitter sseEmitter = SseSessionCacheUtil.getSSEConnectBySessionId(sessionId);
+            if (null != sseEmitter) {
+                log.info("向客户端推送数据,sessionId={},推送内容={}", sessionId, receivedData);
+                sseEmitter.send(SseEmitter.event()
+                        .name("result")
+                        .data(receivedData));
+            }
+        } catch (Exception e) {
+            log.error("invokeServiceCallback异常,e=", e);
+        }
         return APIResponse.success();
     }
 }

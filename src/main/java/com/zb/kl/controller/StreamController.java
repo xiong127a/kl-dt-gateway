@@ -63,13 +63,22 @@ public class StreamController {
         }
     }
 
-    @PostMapping("/invoke")
+    /*******************************************服务端主动推送-START*****************************************************/
+    @PostMapping("/invokeService")
     @ApiOperation("调用方法,结果推送到SSE中")
-    public APIResponse<String> invoke(@RequestBody StreamRequestDto requestBody,
+    public APIResponse<String> invokeService(@RequestBody StreamRequestDto requestBody,
                                       HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
-        log.info("invoke: request={}", JSON.toJSON(requestBody));
-        return streamService.invoke(requestBody, httpServletRequest, httpServletResponse);
+        log.info("invokeService: request={}", JSON.toJSON(requestBody));
+        return streamService.invokeService(requestBody, httpServletRequest, httpServletResponse);
     }
+
+    @PostMapping("/invokeServiceCallback")
+    @ApiOperation("invokeService的同步回调方法")
+    public APIResponse<String> invokeServiceCallback(@RequestBody JSONObject requestBody) {
+        log.info("invokeServiceCallback: request={}", requestBody);
+        return streamService.invokeServiceCallback(requestBody);
+    }
+    /*******************************************服务端主动推送-END*****************************************************/
 
     @GetMapping("/heartbeat/{sessionId}")
     @ApiOperation("SSE连接续期接口")

@@ -1,5 +1,6 @@
 package com.zb.kl.service;
 
+import com.alibaba.fastjson.JSONObject;
 import com.zb.kl.kldtmetadata.model.gagteway.SseRequestDto;
 import com.zb.kl.kldtmetadata.model.gagteway.StreamRequestDto;
 import com.zb.kl.kldtmetadata.model.gagteway.SubscribeRequestDto;
@@ -29,9 +30,11 @@ public interface StreamService {
      */
     APIResponse<String> cancelSubscribe(SubscribeRequestDto request);
 
-    APIResponse<String> invoke(StreamRequestDto request, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse);
+    APIResponse<String> invokeService(StreamRequestDto request, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse);
 
     APIResponse<String> heartbeat(String sessionId);
 
     APIResponse<String> checkSSEConnections();
+
+    APIResponse<String> invokeServiceCallback(JSONObject requestBody);
 }
