@@ -2,6 +2,7 @@ package com.zb.kl.service.impl;
 
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.event.EventProcessor;
@@ -258,7 +259,8 @@ public class StreamServiceImpl implements StreamService {
         }
 
         //异步调用引擎执行服务
-        //gatewayThreadPool.execute(() -> {
+        String finalReceiveDataType = receiveDataType;
+        gatewayThreadPool.execute(() -> {
             try {
                 //调用的方法所需参数
                 Map params = request.getParams();
@@ -267,23 +269,39 @@ public class StreamServiceImpl implements StreamService {
                 }
                 params.put("sessionId", sessionId);
                 params.put("taskId", taskId);
-                params.put("receiveDataType", receiveDataType);
-
-                if ("1".equals(receiveDataType)){
-                    //网关回调接口,引擎使用该接口向网关同步发送数据
+                params.put("receiveDataType", finalReceiveDataType);
+                if ("1".equals(finalReceiveDataType)){
+                    /**
+                     * 同步调用,网关提供回调接口,引擎使用该接口向网关同步发送数据
+                     */
                     String gatewayUrl = String.format("http://%s/kl-dt-gateway/stream/invokeServiceCallback", SseSessionCacheUtil.getGatewayHost());
                     params.put("gatewayUrl", gatewayUrl);
                 }else{
-                    //TODO 异步调用时网关和引擎固定用一个内部的topic,网关监听这个topic
-                    String topic = "gatewayEngineInnerTopic";
-                    //
-
+                    /**
+                     * 异步调用,网关通过事件向引擎发送消息,固定用一个内部的事件code
+                     */
+                    String eventCode = "gatewayCallBackEvent";
+                    //将网关注册到发布订阅匹配树监听事件内容
+                    SubscribeRequestDto subscribeRequestDto = new SubscribeRequestDto();
+                    subscribeRequestDto.setSessionId(sessionId);
+                    subscribeRequestDto.setUserId(userId);
+                    subscribeRequestDto.setEventCode(eventCode);
+                    subscribeRequestDto.setAbilityCode(abilitycode);
+                    subscribeRequestDto.setTwinCode(twincode);
+                    subscribeRequestDto.setFlag("1");
+                    APIResponse<String> subscribeResponse = this.subscribe(subscribeRequestDto);
+                    if (!subscribeResponse.getCode().equals(APIResponse.success().getCode())){
+                        log.error("注册网关到发布订阅匹配树异常,入参={},原因={}", JSON.toJSON(subscribeRequestDto), subscribeResponse.getMessage());
+                    }else{
+                        log.info("注册网关到发布订阅匹配树成功,入参={}", JSON.toJSON(subscribeRequestDto));
+                    }
                 }
+                //调用引擎执行服务
                 gatewayService.executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, httpServletRequest, httpServletResponse);
             } catch (Exception e) {
                 log.error("调用引擎执行服务异常,e={}", e);
             }
-        //});
+        });
 
         return APIResponse.success();
     }
