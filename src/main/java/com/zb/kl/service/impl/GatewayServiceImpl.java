@@ -319,7 +319,9 @@ public class GatewayServiceImpl implements GatewayService {
                          * 2.JsonObject结构，无嵌套，{"latitude":117.6,"flightId":"202405101650","height":10000.0,"longitude":40.07}
                          */
                         //判断执行引擎执行结果状态是否成功
-                        if (twinResultJsonObj.containsKey("code") && twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)) {
+                        if (twinResultJsonObj.containsKey("code")
+                                && (twinResultJsonObj.get("code").equals(StatusConst.ENGINE_SUCCESS_CODE)
+                                    || twinResultJsonObj.get("code").equals(ResponseCode.SUCCESS.getCode()))) {
                             JSONObject data = twinResultJsonObj.getJSONObject("data");
                             //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
                             if ("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode) ||  "dataDetailsByKeyValue".equals(servicecode)) {
@@ -337,7 +339,8 @@ public class GatewayServiceImpl implements GatewayService {
                         }
                     } else {
                         //判断执行引擎执行结果状态是否成功
-                        if (twinResultJsonObj.containsKey("result") && StatusConst.ENGINE_SUCCESS_CODE.equals(twinResultJsonObj.getJSONObject("result").getInteger("code"))) {
+                        if (twinResultJsonObj.containsKey("result") && (StatusConst.ENGINE_SUCCESS_CODE.equals(twinResultJsonObj.getJSONObject("result").getInteger("code"))
+                                || ResponseCode.SUCCESS.getCode().equals(twinResultJsonObj.getJSONObject("result").getInteger("code")))) {
                             JSONObject data = twinResultJsonObj.getJSONObject("result").getJSONObject("data");
                             //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
                             if ("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode) ||  "dataDetailsByKeyValue".equals(servicecode)) {
@@ -362,6 +365,7 @@ public class GatewayServiceImpl implements GatewayService {
                             String errorMsg = "引擎模块内部错误，" + message;
 
                             Map<String, Object> dataMap = new HashMap<>();
+                            dataMap.put("code", code);
                             dataMap.put("data", errorMsg);
                             Map<String, Object> result = new HashMap<>();
 
