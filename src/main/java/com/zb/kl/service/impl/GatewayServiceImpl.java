@@ -341,18 +341,19 @@ public class GatewayServiceImpl implements GatewayService {
                         //判断执行引擎执行结果状态是否成功
                         if (twinResultJsonObj.containsKey("result") && (StatusConst.ENGINE_SUCCESS_CODE.equals(twinResultJsonObj.getJSONObject("result").getInteger("code"))
                                 || ResponseCode.SUCCESS.getCode().equals(twinResultJsonObj.getJSONObject("result").getInteger("code")))) {
-                            JSONObject data = twinResultJsonObj.getJSONObject("result").getJSONObject("data");
+                            JSONObject resultObj = twinResultJsonObj.getJSONObject("result");
+                            Object dataObj = resultObj.get("data");
                             //成功时返回{"code":0,"msg":"请求成功！","data":{"schema":[{"code":"result","dataType":"STRING","name":"result","description":"result","ordinal":0}],"data":[{"result":"DigitalTwin"}]}}
                             if ("dataQueryList".equals(servicecode) || "dataDetails".equals(servicecode) || "addDataTable".equals(servicecode) || "dataTableDelete".equals(servicecode) ||  "dataDetailsByKeyValue".equals(servicecode)) {
 
                                 Map<String, Object> map = new HashMap<>();
-                                map.put("data", analysis(data));
+                                map.put("data", analysis(dataObj));
                                 map.put("traceId", twinResultJsonObj.getString("traceId"));
                                 return APIResponse.success(map);
                             }
 
                             Map<String, Object> map = new HashMap<>();
-                            map.put("data", data);
+                            map.put("data", dataObj);
                             map.put("traceId", twinResultJsonObj.getString("traceId"));
                             return APIResponse.success(map);
 
@@ -420,22 +421,28 @@ public class GatewayServiceImpl implements GatewayService {
     }
 
     /**
-     * 解析孪生体出参
-     * @param data
+     * 解析孪生体出参，返回数据类型是数据表格式时需要解析
+     * @param dataObj
      * @return
      */
-    public Object analysis(JSONObject data) {
-        Object obj = null;
-        JSONArray jsonArray = data.getJSONArray("data");
-        if (jsonArray != null && !jsonArray.isEmpty()) {
-            String result = jsonArray.getJSONObject(0).getString("result");
-            if (result != null && !result.isEmpty() && isValidJson(result)) {
-                obj = JSON.parse(result);
-            } else {
-                obj = result;
+    public Object analysis(Object dataObj) {
+        //返回类型是JsonObject时才处理，大模型返回的直接是个字符串
+        if (dataObj instanceof JSONObject) {
+            JSONObject data = (JSONObject) dataObj;
+            Object obj = null;
+            JSONArray jsonArray = data.getJSONArray("data");
+            if (jsonArray != null && !jsonArray.isEmpty()) {
+                String result = jsonArray.getJSONObject(0).getString("result");
+                if (result != null && !result.isEmpty() && isValidJson(result)) {
+                    obj = JSON.parse(result);
+                } else {
+                    obj = result;
+                }
             }
+            return obj;
         }
-        return obj;
+
+        return dataObj;
     }
 
     /**
