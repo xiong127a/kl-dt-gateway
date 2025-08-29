@@ -372,7 +372,8 @@ public class GatewayServiceImpl implements GatewayService {
                     }
                 }
             } catch (Exception e) {
-                log.error("解析孪生体出参异常,e{}", e);
+                log.error("解析孪生体出参异常,e={}", e);
+                return APIResponse.failure(-1, "解析孪生体出参异常,apiResponse.getData={}", apiResponse.getData());
             }
 
             return apiResponse;
