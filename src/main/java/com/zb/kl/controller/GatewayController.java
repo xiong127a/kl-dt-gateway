@@ -3,14 +3,20 @@ package com.zb.kl.controller;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
+import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.model.dto.DataSourceParamDTO;
 import com.zb.kl.service.GatewayService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -136,31 +142,40 @@ public class GatewayController {
         return gatewayService.engineMethodInvoke(request);
     }
 
-    /**
-     *
-     * 数字线程执行时通过网关调用接口-区分数字线程，不用了，现在服务不区分数字线程了
-     * @param  requestParamDto
-     * {
-     *   "flowId": 101,
-     *   "method": "demo/digitalTwin/create",
-     *   "port": "7667",
-     *   "params": "{\"flowId\":1,\"twinId\":\"DigitalTwin-2\",\"twinName\":\"twinbody2\"}",
-     *   "requestType": "POST",
-     *   "twinId": "1001"
-     * }
-     * @return
-     * {
-     *   "code": 0,
-     *   "success": true,
-     *   "failed": false,
-     *   "msg": "请求成功！",
-     *   "data": "" //返回数据从data中取
-     * }
-     */
+//    /**
+//     *
+//     * 数字线程执行时通过网关调用接口-区分数字线程，不用了，现在服务不区分数字线程了
+//     * @param  requestParamDto
+//     * {
+//     *   "flowId": 101,
+//     *   "method": "demo/digitalTwin/create",
+//     *   "port": "7667",
+//     *   "params": "{\"flowId\":1,\"twinId\":\"DigitalTwin-2\",\"twinName\":\"twinbody2\"}",
+//     *   "requestType": "POST",
+//     *   "twinId": "1001"
+//     * }
+//     * @return
+//     * {
+//     *   "code": 0,
+//     *   "success": true,
+//     *   "failed": false,
+//     *   "msg": "请求成功！",
+//     *   "data": "" //返回数据从data中取
+//     * }
+//     */
     /*@ApiOperation(value = "孪生体网关接口调用",notes = "POST请求测试")
     @PostMapping("/invoke")
     public APIResponse invoke(@RequestBody RequestParamDto requestParamDto) {
         return gatewayService.invoke(requestParamDto);
     }*/
+
+    @Operation(summary = "文档上传接口", description = "文档上传接口")
+    @PostMapping(value = "/twin/{twinCode}/stream/put", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
+    public Object invokeDigitalTwinStreamService(@RequestPart(value = "file", required = false) MultipartFile file,
+                                                 @RequestPart(value = "params", required = false) Map<String, Object> params,
+                                                 @PathVariable("twinCode") String twinCode,
+                                                 HttpServletResponse response) {
+        return gatewayService.executeStreamPut(twinCode, file, params);
+    }
 
 }
