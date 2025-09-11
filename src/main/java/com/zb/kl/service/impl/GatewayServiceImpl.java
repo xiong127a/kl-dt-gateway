@@ -2,6 +2,7 @@ package com.zb.kl.service.impl;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -31,12 +32,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -199,6 +202,61 @@ public class GatewayServiceImpl implements GatewayService {
     @Override
     public Object executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params) {
         return executeTwinBody(abilitycode, twincode, entitycode, servicecode, params, null, null);
+    }
+
+//    @Override
+    public Object executeStreamPut(String twinCode, MultipartFile file, Map<String, Object> params) {
+        try {
+            //轮询获取服务器IP
+            LoadService loadService = LoadStrategyEnum.getByType(Const.RESOURCES_SERVICE_ROUND_ROBIN);
+            if (loadService == null) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "未找到引擎服务节点！");
+            }
+            String serverIP = loadService.getResourceServiceServerIP();
+            if (StrUtil.isEmpty(serverIP)) {
+                return APIResponse.failure(ResponseCode.FAILED.getCode(), "未找到引擎服务节点！！");
+            }
+
+            String method = "kunlun/dt/api/twin/" + twinCode + "/stream/put";
+            //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
+            method = CharSequenceUtil.removePrefix(method, "/");
+            //端口号,可能有,可能无
+            String port = "7667";
+            //拼接后的完整接口URL地址
+            String url;
+            if (CharSequenceUtil.isNotEmpty(port)) {
+                url = PROTOCOL + serverIP + ":" + port + "/" + method;
+            } else {
+                url = PROTOCOL + serverIP + "/" + method;
+            }
+
+            Request streamPutRequest = createStreamPutRequest(url, file, params);
+            OkHttpClient client = new OkHttpClient();
+            // 发送请求
+            try (Response response = client.newCall(streamPutRequest).execute()) {
+//                if (response.isSuccessful()) {
+//                    System.out.println("请求成功");
+//                    if (response.body() != null) {
+//                        System.out.println("响应: " + response.body().string());
+//                    }
+//                } else {
+//                    System.out.println("请求失败，状态码: " + response.code());
+//                    if (response.body() != null) {
+//                        System.out.println("错误信息: " + response.body().string());
+//                    }
+//                }
+                if (response.body() != null) {
+                    return JSON.parseObject(response.body().string(), com.zb.kl.kldtcommons.utils.response.Response.class);
+                }
+                return com.zb.kl.kldtcommons.utils.response.Response.failure("文件上传失败！");
+            } catch (IOException e) {
+                throw new RuntimeException("文档上传响应失败！");
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException("文档上传失败！");
+        }
+
     }
 
     @Override
@@ -403,6 +461,31 @@ public class GatewayServiceImpl implements GatewayService {
                                 new RuntimeException("Client error: " + body))
                 )
                 .bodyToFlux(String.class);
+    }
+
+    private Request createStreamPutRequest(String url, MultipartFile file, Map<String, Object> params) {
+
+        MultipartBody.Builder multipartBuilder = new MultipartBody.Builder()
+                .setType(MultipartBody.FORM);
+        try {
+            RequestBody fileBody = RequestBody.create(file.getBytes(), okhttp3.MediaType.parse("application/octet-stream"));
+            multipartBuilder.addFormDataPart("file", file.getOriginalFilename(), fileBody);
+            String paramsJson = objectMapper.writeValueAsString(params);
+            RequestBody paramsBody = RequestBody.create(paramsJson.getBytes(), okhttp3.MediaType.parse("application/json"));
+            multipartBuilder.addFormDataPart("params", null, paramsBody);
+        } catch (Exception e) {
+            log.error("createStreamPutRequest error,e={}", e.getMessage());
+        }
+
+        RequestBody requestBody = multipartBuilder.build();
+        Request request = new Request.Builder()
+                .url(url)
+                .post(requestBody)
+                .addHeader("Content-Type", "multipart/form-data")
+                .build();
+
+
+        return request;
     }
 
     private Request createLlmRequest(String urlString, String accept, String content) {

@@ -4,6 +4,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.dto.EngineMethodInvokeParamDto;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.model.dto.DataSourceParamDTO;
+import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -29,6 +30,8 @@ public interface GatewayService {
     APIResponse initTwinServiceByTwinCode(RequestParamDto requestParamDto);
 
     Object executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode, Map<String, Object> params);
+
+    Object executeStreamPut(String twinCode, MultipartFile file, Map<String, Object> params);
 
     Object executeTwinBody(String abilitycode, String twincode, String entitycode, String servicecode,
                            Map<String, Object> params, HttpServletRequest request, HttpServletResponse response);
