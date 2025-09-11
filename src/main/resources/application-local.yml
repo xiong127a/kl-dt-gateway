@@ -62,13 +62,13 @@ zookeeper:
 # ignite配置
 ignite:
   # 持久化数据存放目录
-  workDirectory: D:\server\ignite\ignite-gateway
+  workDirectory: C:\server\ignite\ignite-gateway
   zkDiscoverySpi:
     # zookeeper集群地址
     zkConnectionString: dev-zk1:2181,dev-zk2:2181,dev-zk3:2181
     #zkConnectionString: zk1:2181,zk2:2181,zk3:2181
     # 命名空间,本地启动时要新开一个,不要用线上的,否则可以和线上组不成集群导致启动失败
-    zkNamespace: /ignite
+    zkNamespace: /ignite-local-wyt
     # session超时时间,ms
     sessionTimeout: 30000
     # 加入超时时间,ms
@@ -98,3 +98,6 @@ planMagic:
   next-step-prompt: "注意不要推测补全参数，如果用户提供的信息中解析不出来参数，就不要再次解析。"
   vllm-datasource: 1112
   maxSteps: 0
+
+SuperAgent:
+  abilityCode: 15523003548256
