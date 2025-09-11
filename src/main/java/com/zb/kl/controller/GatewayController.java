@@ -169,7 +169,7 @@ public class GatewayController {
         return gatewayService.invoke(requestParamDto);
     }*/
 
-    @Operation(summary = "孪生体服务接口", description = "执行孪生体实体服务接口")
+    @Operation(summary = "文档上传接口", description = "文档上传接口")
     @PostMapping(value = "/twin/{twinCode}/stream/put", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
     public Object invokeDigitalTwinStreamService(@RequestPart(value = "file", required = false) MultipartFile file,
                                                  @RequestPart(value = "params", required = false) Map<String, Object> params,
