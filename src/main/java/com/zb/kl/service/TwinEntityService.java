@@ -68,4 +68,6 @@ public interface TwinEntityService {
     Object doubleNameCheck(String entityName, String userId, String twinCode);
 
     Object updateLLMConfiguration(LLMConfigurationVo vo);
+
+    Object orgNameCheck(String abilityCode, String entityName, Integer entityType);
 }

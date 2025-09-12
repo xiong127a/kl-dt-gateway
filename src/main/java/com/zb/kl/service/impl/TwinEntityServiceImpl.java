@@ -445,6 +445,20 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     }
 
     @Override
+    public Object orgNameCheck(String abilityCode, String entityName, Integer entityType) {
+//        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String engineIp = "192.168.18.41";
+        entityName = URLEncoder.encode(entityName, StandardCharsets.UTF_8);
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/orgNameCheck?abilityCode="+abilityCode+"&entityName="+entityName+"&entityType="+entityType;
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
     public Object queryOtherEntities(String abilityCode, String currentTwinCode, String currentEntityCode, String entityName) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = String.format("http://%s:7667/kunlun/instanceTwin/queryOtherEntities?abilityCode=%s&currentTwinCode=%s&currentEntityCode=%s",
