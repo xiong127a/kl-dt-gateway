@@ -446,8 +446,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Override
     public Object orgNameCheck(String abilityCode, String entityName, Integer entityType) {
-//        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String engineIp = "192.168.18.41";
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         entityName = URLEncoder.encode(entityName, StandardCharsets.UTF_8);
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/orgNameCheck?abilityCode="+abilityCode+"&entityName="+entityName+"&entityType="+entityType;
         try {
