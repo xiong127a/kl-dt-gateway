@@ -8,6 +8,7 @@ import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBCommonQueryDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
 import com.zb.kl.model.vo.EntityConfigVo;
+import com.zb.kl.model.vo.EntityVo;
 import com.zb.kl.service.TwinService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -157,4 +158,9 @@ public class TwinController {
         return response;
     }
 
+    @ApiOperation(value = "添加实体和属性", notes = "添加实体和属性")
+    @PostMapping("/addEntityAndProperty")
+    public APIResponse<Object> addEntityAndProperty(@RequestBody EntityVo entityVo){
+        return twinService.addEntityAndProperty(entityVo);
+    }
 }

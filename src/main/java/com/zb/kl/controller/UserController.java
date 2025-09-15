@@ -110,7 +110,7 @@ public class UserController {
         return APIResponse.success("创建成功！");
     }
 
-    public String getOrgId(APIResponse response){
+    public static String getOrgId(APIResponse response){
         if(response.getData() != null && Objects.equals(response.getCode(), ResponseCode.SUCCESS.getCode())){
             JSONObject result = (JSONObject) response.getData();
             if(result.containsKey("data")){

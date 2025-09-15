@@ -216,7 +216,6 @@ public class GatewayServiceImpl implements GatewayService {
             if (StrUtil.isEmpty(serverIP)) {
                 return APIResponse.failure(ResponseCode.FAILED.getCode(), "未找到引擎服务节点！！");
             }
-
             String method = "kunlun/dt/api/twin/" + twinCode + "/stream/put";
             //方法名前带/时去掉,拼URL时会加上,此处带不带/都兼容下
             method = CharSequenceUtil.removePrefix(method, "/");
@@ -229,22 +228,10 @@ public class GatewayServiceImpl implements GatewayService {
             } else {
                 url = PROTOCOL + serverIP + "/" + method;
             }
-
             Request streamPutRequest = createStreamPutRequest(url, file, params);
             OkHttpClient client = new OkHttpClient();
             // 发送请求
             try (Response response = client.newCall(streamPutRequest).execute()) {
-//                if (response.isSuccessful()) {
-//                    System.out.println("请求成功");
-//                    if (response.body() != null) {
-//                        System.out.println("响应: " + response.body().string());
-//                    }
-//                } else {
-//                    System.out.println("请求失败，状态码: " + response.code());
-//                    if (response.body() != null) {
-//                        System.out.println("错误信息: " + response.body().string());
-//                    }
-//                }
                 if (response.body() != null) {
                     return JSON.parseObject(response.body().string(), com.zb.kl.kldtcommons.utils.response.Response.class);
                 }

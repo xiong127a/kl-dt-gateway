@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
+import com.zb.kl.controller.UserController;
 import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
 import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
@@ -18,6 +19,7 @@ import com.zb.kl.kldtppp.entity.dto.TSDBCommonQueryDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
 import com.zb.kl.model.entity.NodeView;
 import com.zb.kl.model.vo.EntityConfigVo;
+import com.zb.kl.model.vo.EntityVo;
 import com.zb.kl.service.GatewayService;
 import com.zb.kl.service.TwinService;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * @date 2024/9/11 15:00
@@ -387,6 +390,40 @@ public class TwinServiceImpl implements TwinService {
     public APIResponse<Object> getConfigurationData(String abilityCode, String twinCode, String entityCode) {
         return (APIResponse<Object>) gatewayService.executeTwinBody(abilityCode, twinCode,
                 entityCode, "getConfigurationData", new HashMap<>());
+    }
+
+    @Override
+    public APIResponse<Object> addEntityAndProperty(EntityVo entityVo) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("abilityCode", entityVo.getAbilityCode());
+        params.put("entityName", entityVo.getEntityName());
+        params.put("entityCode", entityVo.getEntityCode());
+        params.put("entityType", entityVo.getEntityType());
+        params.put("twinCode", entityVo.getTwinCode());
+        params.put("twinName", entityVo.getTwinName());
+        if(entityVo.getOrganizationId() != null && !entityVo.getOrganizationId().isEmpty()){
+            params.put("organizationId", entityVo.getOrganizationId());
+        }
+        APIResponse response = gatewayService.executeResources("DigitalTwinEntityService", "addOrganizationEntity", params);
+        String entityId = UserController.getOrgId(response);
+        if(entityId == null){
+            log.error("实体创建失败 message = {}", response);
+            return APIResponse.failure(-1, "用户文档库创建失败");
+        }
+        if(entityVo.getPropValues() != null && !entityVo.getPropValues().isEmpty()){
+            for(EntitySetPropertyValuesDto dto : entityVo.getPropValues()){
+                dto.setEntityCode(entityVo.getEntityCode());
+                dto.setAbilityCode(entityVo.getAbilityCode());
+                dto.setTwinCode(entityVo.getTwinCode());
+                response = setPropertyValues(dto);
+                if(response.getData() != null && Objects.equals(response.getCode(), ResponseCode.SUCCESS.getCode())){
+                    log.info("{}-{}-{} 属性值设置成功", entityVo.getTwinCode(), dto.getEntityCode(), dto.getPropertyName());
+                }else{
+                    log.error("{}-{}-{} 添加属性值失败 message = {}", entityVo.getTwinCode(), dto.getEntityCode(), dto.getPropertyName(), response);
+                }
+            }
+        }
+        return APIResponse.success();
     }
 
     public void setPrompt(JSONObject jsonObject, EntityConfigVo vo) {
