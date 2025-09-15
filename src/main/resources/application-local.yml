@@ -101,3 +101,7 @@ planMagic:
 
 SuperAgent:
   abilityCode: 15523003548256
+
+KnowledgeGraph:
+  abilityCode: 18786531571872
+  OrganizationId: 8372b322-a542-4419-8cdb-1d42e7077d91

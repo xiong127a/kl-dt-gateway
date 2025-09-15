@@ -3,7 +3,10 @@ package com.zb.kl.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.HashUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.http.HttpUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -11,16 +14,19 @@ import com.google.common.collect.Lists;
 import com.zb.kl.common.APIResponse;
 import com.zb.kl.common.ResponseCode;
 import com.zb.kl.controller.UserController;
+import com.zb.kl.kldtcommons.common.exceptions.CommonException;
 import com.zb.kl.kldtcommons.entity.dto.EntityRelationDto;
 import com.zb.kl.kldtcommons.entity.dto.EntityServiceExecuteDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
 import com.zb.kl.kldtcommons.entity.dto.EntitySetRelationDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBCommonQueryDto;
 import com.zb.kl.kldtppp.entity.dto.TSDBSingleAspectQueryDto;
+import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataDeleteDto;
 import com.zb.kl.model.entity.NodeView;
 import com.zb.kl.model.vo.EntityConfigVo;
 import com.zb.kl.model.vo.EntityVo;
 import com.zb.kl.service.GatewayService;
+import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.service.TwinService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -64,9 +70,16 @@ public class TwinServiceImpl implements TwinService {
     @Value("${planMagic.maxSteps}")
     private Integer planMagicMaxSteps;
 
+    @Value("${KnowledgeGraph.abilityCode}")
+    private String KnowledgeGraphAbilityCode;
+    @Value("${KnowledgeGraph.OrganizationId}")
+    private String KnowledgeGraphOrganizationId;
+
     private final GatewayService gatewayService;
 
     private final ObjectMapper objectMapper;
+
+    private final TwinEntityService entityService;
 
     private static final List<String> properties = Lists.newArrayList("code", "name", "description", "parentName");
 
@@ -393,7 +406,35 @@ public class TwinServiceImpl implements TwinService {
     }
 
     @Override
-    public APIResponse<Object> addEntityAndProperty(EntityVo entityVo) {
+    public APIResponse<Object> addEntityAndProperty(EntityVo entityVo){
+        if(StrUtil.isEmpty(entityVo.getAbilityCode())){
+            entityVo.setAbilityCode(KnowledgeGraphAbilityCode);
+        }
+        if(StrUtil.isEmpty(entityVo.getEntityCode())){
+            entityVo.setEntityCode("ENTITY_"+ HashUtil.fnvHash(entityVo.getEntityName()));
+        }
+        if(entityVo.getEntityType() == null || entityVo.getEntityType() == 0){
+            entityVo.setEntityType(2);
+        }
+        if(StrUtil.isEmpty(entityVo.getOrganizationId())){
+            entityVo.setOrganizationId(KnowledgeGraphOrganizationId);
+        }
+        if(StrUtil.isEmpty(entityVo.getTwinCode())){
+            long fnv = HashUtil.fnvHash(entityVo.getTwinName());
+            String twinCode = "DT_"+fnv;
+            Object result = entityService.isTwinExists(twinCode);
+            if(result != null){
+                JSONObject resJson = new JSONObject(result.toString());
+                if(resJson.getInt("code") != 100000){
+                    return APIResponse.failure(ResponseCode.FAILED.getCode(), entityVo.getTwinName()+"本体不存在");
+                }
+                entityVo.setTwinCode(twinCode);
+            }
+        }
+        return addEntityAndPropertyRes(entityVo);
+    }
+
+    public APIResponse<Object> addEntityAndPropertyRes(EntityVo entityVo) {
         Map<String, Object> params = new HashMap<>();
         params.put("abilityCode", entityVo.getAbilityCode());
         params.put("entityName", entityVo.getEntityName());

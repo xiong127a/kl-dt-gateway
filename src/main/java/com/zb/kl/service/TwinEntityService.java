@@ -81,4 +81,6 @@ public interface TwinEntityService {
 
     Object insertKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataInsertDto request);
     Object deleteKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataDeleteDto request);
+
+    Object isTwinExists(String twinCode);
 }
