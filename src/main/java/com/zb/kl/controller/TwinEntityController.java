@@ -9,6 +9,9 @@ import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.utils.response.Response;
+import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeColumnsDto;
+import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataDeleteDto;
+import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataInsertDto;
 import com.zb.kl.model.vo.LLMConfigurationVo;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.util.FileUtil;
@@ -399,6 +402,39 @@ public class TwinEntityController {
     public Object updateLLMConfiguration(@RequestBody LLMConfigurationVo vo) throws JsonProcessingException {
         Object result = entityService.updateLLMConfiguration(vo);
         log.info("Twin updateLLMConfiguration result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "关系属性添加到知识图谱中", notes = "关系属性添加到知识图谱中")
+    @PostMapping(value = "addKnowledgeGraphEdgeColumns")
+    public Object addKnowledgeGraphEdgeColumns(@RequestBody KnowledgeGraphEdgeColumnsDto request) throws JsonProcessingException {
+        Object result = entityService.addKnowledgeGraphEdgeColumns(request);
+        log.info("Twin addKnowledgeGraphEdgeColumns result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+
+    @ApiOperation(value = "删除关系属性", notes = "删除关系属性")
+    @PostMapping(value = "deleteKnowledgeGraphEdgeColumns")
+    public Object deleteKnowledgeGraphEdgeColumns(@RequestBody KnowledgeGraphEdgeColumnsDto request) throws JsonProcessingException {
+        Object result = entityService.deleteKnowledgeGraphEdgeColumns(request);
+        log.info("Twin deleteKnowledgeGraphEdgeColumns result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "插入关系数据", notes = "插入关系数据")
+    @PostMapping(value = "insertKnowledgeGraphEdgeData")
+    public Object insertKnowledgeGraphEdgeData(@RequestBody KnowledgeGraphEdgeDataInsertDto request) throws JsonProcessingException {
+        Object result = entityService.insertKnowledgeGraphEdgeData(request);
+        log.info("Twin insertKnowledgeGraphEdgeData result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @ApiOperation(value = "删除关系数据", notes = "删除关系数据")
+    @PostMapping(value = "deleteKnowledgeGraphEdgeData")
+    public Object deleteKnowledgeGraphEdgeData(@RequestBody KnowledgeGraphEdgeDataDeleteDto request) throws JsonProcessingException {
+        Object result = entityService.deleteKnowledgeGraphEdgeData(request);
+        log.info("Twin deleteKnowledgeGraphEdgeData result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
 }

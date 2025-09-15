@@ -15,6 +15,9 @@ import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.utils.HttpClient;
+import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeColumnsDto;
+import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataDeleteDto;
+import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataInsertDto;
 import com.zb.kl.model.vo.LLMConfigurationVo;
 import com.zb.kl.service.LoadService;
 import com.zb.kl.service.TwinEntityService;
@@ -451,6 +454,58 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/orgNameCheck?abilityCode="+abilityCode+"&entityName="+entityName+"&entityType="+entityType;
         try {
             return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object addKnowledgeGraphEdgeColumns(KnowledgeGraphEdgeColumnsDto request) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/addKnowledgeGraphEdgeColumns";
+
+        try {
+            return HttpUtil.post(url, objectMapper.writeValueAsString(request));
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object deleteKnowledgeGraphEdgeColumns(KnowledgeGraphEdgeColumnsDto request) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/deleteKnowledgeGraphEdgeColumns";
+
+        try {
+            return HttpUtil.post(url, objectMapper.writeValueAsString(request));
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object insertKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataInsertDto request) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/insertKnowledgeGraphEdgeData";
+
+        try {
+            return HttpUtil.post(url, objectMapper.writeValueAsString(request));
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object deleteKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataDeleteDto request) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/deleteKnowledgeGraphEdgeData";
+
+        try {
+            return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
