@@ -74,6 +74,8 @@ public class TwinServiceImpl implements TwinService {
     private String KnowledgeGraphAbilityCode;
     @Value("${KnowledgeGraph.OrganizationId}")
     private String KnowledgeGraphOrganizationId;
+    @Value("${KnowledgeGraph.PropertyCode}")
+    private String fixedPropertyCode;
 
     private final GatewayService gatewayService;
 
@@ -456,6 +458,9 @@ public class TwinServiceImpl implements TwinService {
                 dto.setEntityCode(entityVo.getEntityCode());
                 dto.setAbilityCode(entityVo.getAbilityCode());
                 dto.setTwinCode(entityVo.getTwinCode());
+                if(StrUtil.isEmpty(dto.getPropertyName())){
+                    dto.setPropertyName(fixedPropertyCode);
+                }
                 response = setPropertyValues(dto);
                 if(response.getData() != null && Objects.equals(response.getCode(), ResponseCode.SUCCESS.getCode())){
                     log.info("{}-{}-{} 属性值设置成功", entityVo.getTwinCode(), dto.getEntityCode(), dto.getPropertyName());
@@ -464,7 +469,7 @@ public class TwinServiceImpl implements TwinService {
                 }
             }
         }
-        return APIResponse.success();
+        return APIResponse.success(entityId);
     }
 
     public void setPrompt(JSONObject jsonObject, EntityConfigVo vo) {
