@@ -18,6 +18,8 @@ import com.zb.kl.util.FileUtil;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -435,6 +437,42 @@ public class TwinEntityController {
     public Object deleteKnowledgeGraphEdgeData(@RequestBody KnowledgeGraphEdgeDataDeleteDto request) throws JsonProcessingException {
         Object result = entityService.deleteKnowledgeGraphEdgeData(request);
         log.info("Twin deleteKnowledgeGraphEdgeData result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @Operation(summary = "查询实体属性列表", description = "查询实体属性列表",
+            parameters = {
+                    @Parameter(name = "twinCode", description = "孪生体code", required = true),
+                    @Parameter(name = "pageNo", description = "当前页数", required = true),
+                    @Parameter(name = "pageSize", description = "每页显示条数", required = true)
+            })
+    @GetMapping(value = "/getTwinEntityProperty")
+    public Object getTwinEntityProperty(TwinEntityQuery twinEntityQuery) {
+        try {
+            log.info("Twin entity getTwinEntityProperty twinEntityQuery : [{}]", objectMapper.writeValueAsString(twinEntityQuery));
+
+            Object result = entityService.getTwinEntityProperty(twinEntityQuery);
+
+            log.info("Twin entity getTwinEntityProperty result [{}]", objectMapper.writeValueAsString(result));
+
+            return result;
+        } catch (Exception e) {
+            log.error("Page twin entity error.", e);
+
+            return Response.failure(String.format("Page twin entity error. Error reason is [%s]", e.getMessage()));
+        }
+    }
+
+    @Operation(summary = "查询实体属性列表", description = "查询实体属性列表",
+            parameters = {
+                    @Parameter(name = "twinCode", description = "孪生体code", required = true),
+                    @Parameter(name = "pageNo", description = "当前页数", required = true),
+                    @Parameter(name = "pageSize", description = "每页显示条数", required = true)
+            })
+    @GetMapping(value = "/entityPropertyDetails")
+    public Object entityPropertyDetails(String entityId, String propertyCode) throws JsonProcessingException {
+        Object result = entityService.entityPropertyDetails(entityId, propertyCode);
+        log.info("Twin entityPropertyDetails result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
 }

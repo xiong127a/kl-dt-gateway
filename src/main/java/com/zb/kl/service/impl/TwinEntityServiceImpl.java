@@ -23,6 +23,7 @@ import com.zb.kl.service.LoadService;
 import com.zb.kl.service.TwinEntityService;
 import com.zb.kl.service.ZkServiceDiscoveryImpl;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -47,6 +48,15 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
     @Resource
     ZkServiceDiscoveryImpl zkServiceDiscovery;
+
+    @Value("${KnowledgeGraph.abilityCode}")
+    private String KnowledgeGraphAbilityCode;
+    @Value("${KnowledgeGraph.OrganizationId}")
+    private String KnowledgeGraphOrganizationId;
+    @Value("${KnowledgeGraph.PropertyCode}")
+    private String fixedPropertyCode;
+    @Value("${KnowledgeGraph.OrganizationCode}")
+    private String organizationCode;
 
     @Override
     public Object findPage(TwinEntityQuery twinEntityQuery) {
@@ -466,6 +476,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/addKnowledgeGraphEdgeColumns";
 
         try {
+            request.setGraphEntityCode(organizationCode);
             return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
@@ -479,6 +490,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/deleteKnowledgeGraphEdgeColumns";
 
         try {
+            request.setGraphEntityCode(organizationCode);
             return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
@@ -492,6 +504,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/insertKnowledgeGraphEdgeData";
 
         try {
+            request.setGraphEntityCode(organizationCode);
             return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
@@ -505,6 +518,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/deleteKnowledgeGraphEdgeData";
 
         try {
+            request.setGraphEntityCode(organizationCode);
             return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
@@ -537,6 +551,57 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     public Object isTwinExists(String twinCode) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
         String url = "http://" + engineIp + ":7667/kunlun/digitalTwin/isTwinExists?twinCode="+twinCode;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object getTwinEntityProperty(TwinEntityQuery query) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/getTwinEntityProperty";
+
+        String response;
+        try {
+            if(StrUtil.isEmpty(query.getAbilityCode())){
+                query.setAbilityCode(KnowledgeGraphAbilityCode);
+            }
+            if(query.getEntityType() == null || query.getEntityType() == 0){
+                query.setEntityType(2);
+            }
+            query.setOrganizationCode(organizationCode);
+            query.setPropertyCode(fixedPropertyCode);
+            Map<String, Object> map = BeanUtil.beanToMap(query);
+            if (StrUtil.isNotEmpty(query.getName())) {
+                String encodedName = URLEncoder.encode(query.getName(), StandardCharsets.UTF_8);
+                map.put("name", encodedName);
+            }
+            response = HttpRequest.get(url).form(map).charset(StandardCharsets.UTF_8).execute().body();
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+
+        try {
+            return objectMapper.readValue(response, new TypeReference<Map<String, Object>>() {
+            });
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Object entityPropertyDetails(String entityId, String propertyCode) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        if(StrUtil.isEmpty(propertyCode)){
+            propertyCode = fixedPropertyCode;
+        }
+        String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/entityPropertyDetails?entityId="+entityId+"&propertyCode="+propertyCode;
 
         try {
             return HttpUtil.get(url);

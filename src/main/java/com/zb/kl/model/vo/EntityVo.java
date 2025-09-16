@@ -19,6 +19,7 @@ import java.util.List;
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class EntityVo {
+    String id;
     String abilityCode;
     String entityName;
     String entityCode;

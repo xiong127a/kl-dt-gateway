@@ -35,6 +35,8 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -447,12 +449,21 @@ public class TwinServiceImpl implements TwinService {
         if(entityVo.getOrganizationId() != null && !entityVo.getOrganizationId().isEmpty()){
             params.put("organizationId", entityVo.getOrganizationId());
         }
-        APIResponse response = gatewayService.executeResources("DigitalTwinEntityService", "addOrganizationEntity", params);
-        String entityId = UserController.getOrgId(response);
-        if(entityId == null){
-            log.error("实体创建失败 message = {}", response);
-            return APIResponse.failure(-1, "用户文档库创建失败");
+        APIResponse response = null;
+        String entityId = null;
+        if(StrUtil.isNotEmpty(entityVo.getId())){
+            params.put("id", entityVo.getId());
+            gatewayService.executeResources("DigitalTwinEntityService", "updateOrganizationEntity", params);
+            entityId = entityVo.getId();
+        }else{
+            response = gatewayService.executeResources("DigitalTwinEntityService", "addOrganizationEntity", params);
+            entityId = UserController.getOrgId(response);
+            if(entityId == null){
+                log.error("实体创建失败 message = {}", response);
+                return APIResponse.failure(-1, "用户文档库创建失败");
+            }
         }
+
         if(entityVo.getPropValues() != null && !entityVo.getPropValues().isEmpty()){
             for(EntitySetPropertyValuesDto dto : entityVo.getPropValues()){
                 dto.setEntityCode(entityVo.getEntityCode());

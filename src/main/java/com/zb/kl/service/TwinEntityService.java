@@ -83,4 +83,8 @@ public interface TwinEntityService {
     Object deleteKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataDeleteDto request);
 
     Object isTwinExists(String twinCode);
+
+    Object getTwinEntityProperty(TwinEntityQuery query);
+
+    Object entityPropertyDetails(String entityId, String propertyCode);
 }
