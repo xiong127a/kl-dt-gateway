@@ -15,9 +15,7 @@ import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.utils.HttpClient;
-import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeColumnsDto;
-import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataDeleteDto;
-import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataInsertDto;
+import com.zb.kl.kldtppp.entity.dto.nebula.*;
 import com.zb.kl.model.vo.LLMConfigurationVo;
 import com.zb.kl.service.LoadService;
 import com.zb.kl.service.TwinEntityService;
@@ -476,7 +474,6 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/addKnowledgeGraphEdgeColumns";
 
         try {
-            request.setGraphEntityCode(organizationCode);
             return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
@@ -490,7 +487,6 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/deleteKnowledgeGraphEdgeColumns";
 
         try {
-            request.setGraphEntityCode(organizationCode);
             return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
@@ -504,7 +500,6 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/insertKnowledgeGraphEdgeData";
 
         try {
-            request.setGraphEntityCode(organizationCode);
             return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
@@ -518,7 +513,6 @@ public class TwinEntityServiceImpl implements TwinEntityService {
         String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/deleteKnowledgeGraphEdgeData";
 
         try {
-            request.setGraphEntityCode(organizationCode);
             return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
@@ -605,6 +599,32 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
         try {
             return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object getKnowledgeGraphEdgeColumns(KnowledgeGraphEdgeCreateDto request) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/getKnowledgeGraphEdgeColumns";
+
+        try {
+            return HttpUtil.post(url, objectMapper.writeValueAsString(request));
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object getKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataQueryDto request) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/getKnowledgeGraphEdgeColumns";
+
+        try {
+            return HttpUtil.post(url, objectMapper.writeValueAsString(request));
         } catch (Exception e) {
             log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);

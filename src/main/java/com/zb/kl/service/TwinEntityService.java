@@ -4,9 +4,7 @@ import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
-import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeColumnsDto;
-import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataDeleteDto;
-import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataInsertDto;
+import com.zb.kl.kldtppp.entity.dto.nebula.*;
 import com.zb.kl.model.vo.LLMConfigurationVo;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -87,4 +85,8 @@ public interface TwinEntityService {
     Object getTwinEntityProperty(TwinEntityQuery query);
 
     Object entityPropertyDetails(String entityId, String propertyCode);
+
+    Object getKnowledgeGraphEdgeColumns(KnowledgeGraphEdgeCreateDto request);
+
+    Object getKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataQueryDto request);
 }

@@ -105,3 +105,11 @@ SuperAgent:
 KnowledgeGraph:
   abilityCode: 18786531571872
   OrganizationId: 8372b322-a542-4419-8cdb-1d42e7077d91
+  OrganizationCode: ENTITY_KnowledgeGraph
+  PropertyCode: PROP_generalPropertyCode
+
+#KnowledgeGraph:
+#  abilityCode: 15523003548256
+#  OrganizationId: 3b2bf4a2-ac66-461c-a4a6-19b2a36e510c
+#  OrganizationCode: ENTITY_yuzhou
+#  PropertyCode: PROP_event
