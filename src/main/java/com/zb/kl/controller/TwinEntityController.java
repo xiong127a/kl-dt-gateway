@@ -509,4 +509,17 @@ public class TwinEntityController {
         log.info("Twin entityPropertyDetails result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
+
+    @Operation(summary = "实体名称模糊查询", description = "实体名称模糊查询",
+            parameters = {
+                    @Parameter(name = "entityName", description = "实体名称", required = true),
+                    @Parameter(name = "pageNo", description = "当前页数", required = true),
+                    @Parameter(name = "pageSize", description = "每页显示条数", required = true)
+            })
+    @GetMapping(value = "/dimEntityName")
+    public Object dimEntityName(String entityName, Long pageNo, Long pageSize) throws JsonProcessingException {
+        Object result = entityService.dimEntityName(entityName, pageNo, pageSize);
+        log.info("Twin dimEntityName result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
 }

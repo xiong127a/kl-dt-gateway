@@ -480,6 +480,9 @@ public class TwinServiceImpl implements TwinService {
                 }
             }
         }
+        JSONObject json = new JSONObject();
+        json.put("entityId", entityId);
+        json.put("entityCode", entityVo.getEntityCode());
         return APIResponse.success(entityId);
     }
 

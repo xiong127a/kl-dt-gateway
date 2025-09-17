@@ -89,4 +89,6 @@ public interface TwinEntityService {
     Object getKnowledgeGraphEdgeColumns(KnowledgeGraphEdgeCreateDto request);
 
     Object getKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataQueryDto request);
+
+    Object dimEntityName(String entityName, Long pageNo, Long pageSize);
 }
