@@ -635,7 +635,6 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     public Object dimEntityName(String entityName, Long pageNo, Long pageSize) {
         entityName = URLEncoder.encode(entityName, StandardCharsets.UTF_8);
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        engineIp = "192.168.18.41";
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/dimEntityName?entityName="+entityName+"&pageNo="+pageNo+"&pageSize="+pageSize;
 
         try {
