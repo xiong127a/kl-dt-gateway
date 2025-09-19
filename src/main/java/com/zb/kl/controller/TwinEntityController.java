@@ -453,7 +453,7 @@ public class TwinEntityController {
 
     @ApiOperation(value = "关系和属性管理-编辑回显", notes = "关系和属性管理-编辑回显")
     @PostMapping(value = "/getKnowledgeGraphEdgeColumns")
-    public Object getKnowledgeGraphEdgeColumns(KnowledgeGraphEdgeCreateDto request) throws JsonProcessingException {
+    public Object getKnowledgeGraphEdgeColumns(@RequestBody KnowledgeGraphEdgeCreateDto request) throws JsonProcessingException {
         if(StrUtil.isEmpty(request.getOrganizationEntityCode())){
             return Response.failure("图实体code不能为空");
         }
