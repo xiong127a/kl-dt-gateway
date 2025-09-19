@@ -418,7 +418,7 @@ public class TwinServiceImpl implements TwinService {
             entityVo.setEntityCode("ENTITY_"+ HashUtil.fnvHash(entityVo.getEntityName()));
         }
         if(entityVo.getEntityType() == null || entityVo.getEntityType() == 0){
-            entityVo.setEntityType(2);
+            entityVo.setEntityType(5);
         }
         if(StrUtil.isEmpty(entityVo.getOrganizationId())){
             entityVo.setOrganizationId(KnowledgeGraphOrganizationId);
@@ -451,16 +451,21 @@ public class TwinServiceImpl implements TwinService {
         }
         APIResponse response = null;
         String entityId = null;
-        if(StrUtil.isNotEmpty(entityVo.getId())){
-            params.put("id", entityVo.getId());
+
+        Object result = entityService.entityDetailsByCode(entityVo.getEntityCode());
+        JSONObject entityJSON = new JSONObject(result.toString());
+        if(entityJSON.has("data")){
+            log.info("实体更新 code = {}, name = {}", entityVo.getEntityCode(), entityVo.getEntityName());
+            entityJSON = entityJSON.getJSONObject("data");
+            entityId = entityJSON.getString("id");
             gatewayService.executeResources("DigitalTwinEntityService", "updateOrganizationEntity", params);
-            entityId = entityVo.getId();
         }else{
+            log.info("实体添加 code = {}, name = {}", entityVo.getEntityCode(), entityVo.getEntityName());
             response = gatewayService.executeResources("DigitalTwinEntityService", "addOrganizationEntity", params);
             entityId = UserController.getOrgId(response);
             if(entityId == null){
                 log.error("实体创建失败 message = {}", response);
-                return APIResponse.failure(-1, "用户文档库创建失败");
+                return APIResponse.failure(-1, response.getMsg());
             }
         }
 
