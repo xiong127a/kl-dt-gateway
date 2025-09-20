@@ -622,7 +622,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object getKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataQueryDto request) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/getKnowledgeGraphEdgeColumns";
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/getKnowledgeGraphEdgeData";
 
         try {
             return HttpUtil.post(url, objectMapper.writeValueAsString(request));
