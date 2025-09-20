@@ -191,6 +191,7 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     @Override
     public Object organizationTree(String abilityCode, String queryParam) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        queryParam = URLEncoder.encode(queryParam, StandardCharsets.UTF_8);
         String url = "http://" + engineIp + ":7667/kunlun/instanceTwin/organizationTree?abilityCode=" + abilityCode + "&queryParam=" + queryParam;
         try {
             return HttpUtil.get(url);
