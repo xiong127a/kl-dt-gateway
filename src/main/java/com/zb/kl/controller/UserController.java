@@ -46,7 +46,7 @@ public class UserController {
         }
 
         // 创建组织元素
-        String entityCode = "ENTITY_"+userId+"_"+phoneNum+"_"+IdUtil.getSnowflakeNextId();
+        String entityCode = "ENTITY_org_agent_"+userId+"_"+phoneNum;
         Map<String, Object> params = new HashMap<>();
         params.put("abilityCode", abilityCode);
         params.put("entityName", "超级智能体");
@@ -68,7 +68,7 @@ public class UserController {
         }
 
         // 用户文档库
-        entityCode = "ENTITY_"+userId+"_"+phoneNum+"_"+IdUtil.getSnowflakeNextId();
+        entityCode = "ENTITY_org_document_"+userId+"_"+phoneNum;
         params.put("entityName", "用户文档库");
         params.put("entityCode", entityCode);
         String userOrgId = getEntity(abilityCode, "用户文档库", 1);
@@ -82,7 +82,7 @@ public class UserController {
         }
 
         // 创建文档库
-        entityCode = "ENTITY_"+userId+"_"+phoneNum+"_"+IdUtil.getSnowflakeNextId();
+        entityCode = "ENTITY_document_"+userId+"_"+phoneNum;
         params.put("entityName", "文档库_"+phoneNum);
         params.put("entityCode", entityCode);
         params.put("entityType", 2);
@@ -96,7 +96,7 @@ public class UserController {
         }
 
         // 创建规划智能体
-        entityCode = "ENTITY_"+userId+"_"+phoneNum+"_"+IdUtil.getSnowflakeNextId();
+        entityCode = "ENTITY_agent_"+userId+"_"+phoneNum;
         params.put("entityName", "超级智能体_"+phoneNum);
         params.put("entityCode", entityCode);
         params.put("twinCode", "CollaborativePlanningAgent");
