@@ -352,6 +352,17 @@ public class TwinEntityController {
         return result;
     }
 
+    @ApiOperation(value = "通过sessionid查询大模型会话历史数据", notes = "通过sessionid查询大模型会话历史数据")
+    @ApiImplicitParams({
+            @ApiImplicitParam(paramType = "query", name = "sessionId", value = "sessionId", dataType = "String", required = true)
+    })
+    @GetMapping(value = "/getLlmChatHistory")
+    public Object getLlmChatHistory(String sessionId) throws JsonProcessingException {
+        Object result = entityService.getLlmChatHistory(sessionId);
+        log.info("Twin getLlmChatHistory result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
     @ApiOperation(value = "根据id删除会话", notes = "根据id删除会话")
     @ApiImplicitParams({
             @ApiImplicitParam(paramType = "query", name = "id", value = "会话id", dataType = "String", required = true)
