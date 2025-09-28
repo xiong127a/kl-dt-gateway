@@ -3,6 +3,7 @@ package com.zb.kl.controller;
 import cn.hutool.core.collection.CollUtil;
 
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zb.kl.common.APIResponse;
@@ -460,6 +461,16 @@ public class TwinEntityController {
         Object result = entityService.deleteKnowledgeGraphEdgeData(request);
         log.info("Twin deleteKnowledgeGraphEdgeData result [{}]", objectMapper.writeValueAsString(result));
         return result;
+    }
+
+    @ApiOperation(value = "批量删除关系数据", notes = "批量删除关系数据")
+    @PostMapping(value = "/deleteKnowledgeGraphEdgeDataBatch")
+    public Object deleteKnowledgeGraphEdgeDataBatch(@RequestBody List<KnowledgeGraphEdgeDataDeleteDto> relationList) throws JsonProcessingException {
+        log.info("deleteKnowledgeGraphEdgeDataBatch入参={}", JSON.toJSON(relationList));
+        for (KnowledgeGraphEdgeDataDeleteDto knowledgeGraphEdgeDataDeleteDto : relationList) {
+            this.deleteKnowledgeGraphEdgeData(knowledgeGraphEdgeDataDeleteDto);
+        }
+        return Response.success("批量删除成功");
     }
 
     @ApiOperation(value = "关系和属性管理-编辑回显", notes = "关系和属性管理-编辑回显")
