@@ -485,6 +485,9 @@ public class TwinServiceImpl implements TwinService {
                 }
             }
         }
+
+        entityService.entityPropertyToVectorDB(entityId);
+
         JSONObject json = new JSONObject();
         json.put("entityId", entityId);
         json.put("entityCode", entityVo.getEntityCode());

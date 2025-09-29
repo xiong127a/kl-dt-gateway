@@ -1,6 +1,5 @@
 package com.zb.kl.service;
 
-import com.zb.kl.common.APIResponse;
 import com.zb.kl.kldtcommons.entity.LLMChat;
 import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
@@ -92,4 +91,6 @@ public interface TwinEntityService {
     Object getKnowledgeGraphEdgeData(KnowledgeGraphEdgeDataQueryDto request);
 
     Object dimEntityName(String entityName, Long pageNo, Long pageSize);
+
+    void entityPropertyToVectorDB(String entityId);
 }
