@@ -347,8 +347,8 @@ public class TwinEntityController {
             @ApiImplicitParam(paramType = "query", name = "userId", value = "用户id", dataType = "String", required = true)
     })
     @GetMapping(value = "/getLLMChatList")
-    public Object getLLMChatList(String userId, Long pageNo, Long pageSize) throws JsonProcessingException {
-        Object result = entityService.getLLMChatList(userId, pageNo, pageSize);
+    public Object getLLMChatList(String userId, String entityCode, Long pageNo, Long pageSize) throws JsonProcessingException {
+        Object result = entityService.getLLMChatList(userId, entityCode, pageNo, pageSize);
         log.info("Twin getLLMChatList result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }

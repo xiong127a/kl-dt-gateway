@@ -59,7 +59,7 @@ public interface TwinEntityService {
 
     Object deleteDataTable(String twinCode, String propCodes);
 
-    Object getLLMChatList(String userId, Long pageNo, Long pageSize);
+    Object getLLMChatList(String userId, String entityCode, Long pageNo, Long pageSize);
     Object getLlmChatHistory(String sessionId);
     Object deleteLLMChat(String id);
 

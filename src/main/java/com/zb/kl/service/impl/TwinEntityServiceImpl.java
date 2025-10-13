@@ -364,9 +364,9 @@ public class TwinEntityServiceImpl implements TwinEntityService {
     }
 
     @Override
-    public Object getLLMChatList(String userId, Long pageNo, Long pageSize) {
+    public Object getLLMChatList(String userId, String entityCode, Long pageNo, Long pageSize) {
         String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
-        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/getLLMChatList?userId=" + userId + "&pageNo=" + pageNo + "&pageSize=" + pageSize;
+        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/getLLMChatList?userId=" + userId + "&entityCode="+entityCode+"&pageNo=" + pageNo + "&pageSize=" + pageSize;
 
         try {
             return HttpUtil.get(url);
