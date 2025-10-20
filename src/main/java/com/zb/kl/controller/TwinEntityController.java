@@ -544,4 +544,93 @@ public class TwinEntityController {
         log.info("Twin dimEntityName result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
+
+    @Operation(summary = "溯源列表", description = "通过taskId查询溯源列表",
+            parameters = {
+                    @Parameter(name = "taskId", description = "任务id", required = true, example = "")
+            })
+    @GetMapping(value = "/knowledgeTraceability")
+    public Object knowledgeTraceability(String taskId) throws JsonProcessingException {
+        Object result = entityService.knowledgeTraceability(taskId);
+        log.info("Twin KnowledgeTraceability result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @Operation(summary = "相似度检测分页", description = "相似度检测分页",
+            parameters = {
+                    @Parameter(name = "twinCode", description = "本体code", required = true, example = ""),
+                    @Parameter(name = "entityName ", description = "实体code", required = true, example = ""),
+                    @Parameter(name = "pageNo", description = "当前页数", required = true, example = ""),
+                    @Parameter(name = "pageSize", description = "每页条数", required = true, example = "")
+            })
+    @GetMapping(value = "/similarityPage")
+    public Object similarityPage(String twinCode, String entityName, Long pageNo, Long pageSize) throws JsonProcessingException {
+        log.info("similarityPage twinCode={}, entityName={}, pageNo={}, pageSize={}", twinCode, entityName, pageNo, pageSize);
+        Object result = entityService.similarityPage(twinCode, entityName, pageNo, pageSize);
+        log.info("Twin entity similarityPage result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @Operation(summary = "删除相似度检测结果", description = "删除相似度检测结果",
+            parameters = {
+                    @Parameter(name = "id", description = "数据id", required = true, example = "")
+            })
+    @GetMapping(value = "/similarityDeleteById")
+    public Object similarityDeleteById(String id) throws JsonProcessingException {
+        log.info("similarityDeleteById id={}", id);
+        Object result = entityService.similarityDeleteById(id);
+        log.info("Twin entity similarityDeleteById result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @Operation(summary = "相似度检测详情分页", description = "相似度检测详情分页",
+            parameters = {
+                    @Parameter(name = "id", description = "数据id", required = true, example = ""),
+                    @Parameter(name = "pageNo", description = "当前页数", required = true, example = ""),
+                    @Parameter(name = "pageSize", description = "每页条数", required = true, example = "")
+            })
+    @GetMapping(value = "/similarityDetailsPage")
+    public Object similarityDetailsPage(String id, Long pageNo, Long pageSize) throws JsonProcessingException {
+        log.info("similarityDetailsPage id={}, pageNo={}, pageSize={}", id, pageNo, pageSize);
+        Object result = entityService.similarityDetailsPage(id, pageNo, pageSize);
+        log.info("Twin entity similarityDetailsPage result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @Operation(summary = "相似度检测详情", description = "相似度检测详情",
+            parameters = {
+                    @Parameter(name = "id", description = "数据id", required = true, example = "")
+            })
+    @GetMapping(value = "/similarityDetails")
+    public Object similarityDetails(String id) throws JsonProcessingException {
+        log.info("similarityDetails id={}", id);
+        Object result = entityService.similarityDetails(id);
+        log.info("Twin entity similarityDetails result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @Operation(summary = "获取相似度检测详情下拉框", description = "获取相似度检测详情下拉框",
+            parameters = {
+                    @Parameter(name = "id", description = "数据id", required = true, example = "")
+            })
+    @GetMapping(value = "/similarityComboBox")
+    public Object similarityComboBox(String id) throws JsonProcessingException {
+        log.info("similarityComboBox id={}", id);
+        Object result = entityService.similarityComboBox(id);
+        log.info("Twin entity similarityComboBox result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
+    @Operation(summary = "忽略实体融合", description = "忽略实体融合",
+            parameters = {
+                    @Parameter(name = "id", description = "数据id", required = true, example = ""),
+                    @Parameter(name = "entityId", description = "实体id", required = true, example = "")
+            })
+    @GetMapping(value = "/entityBlendIgnore")
+    public Object entityBlendIgnore(String id, String entityId) throws JsonProcessingException {
+        log.info("entityBlendIgnore id={} entityId={}", id, entityId);
+        Object result = entityService.entityBlendIgnore(id, entityId);
+        log.info("Twin entity entityBlendIgnore result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
 }

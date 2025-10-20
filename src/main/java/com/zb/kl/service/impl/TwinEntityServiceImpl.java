@@ -676,4 +676,95 @@ public class TwinEntityServiceImpl implements TwinEntityService {
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
     }
+
+    @Override
+    public Object knowledgeTraceability(String taskId) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/LLMChat/knowledgeTraceability?taskId="+taskId;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object similarityPage(String twinCode, String entityName, Long pageNo, Long pageSize) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/similarityPage?twinCode="+twinCode+"&entityName="+entityName+"&pageNo="+pageNo+"&pageSize="+pageSize;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object similarityDeleteById(String id) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/similarityDeleteById?id="+id;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object similarityDetailsPage(String id, Long pageNo, Long pageSize) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/similarityDetailsPage?id="+id+"&pageNo="+pageNo+"&pageSize="+pageSize;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object similarityDetails(String id) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/similarityDetails?id="+id;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object similarityComboBox(String id) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/similarityComboBox?id="+id;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
+
+    @Override
+    public Object entityBlendIgnore(String id, String entityId) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/entityBlendIgnore?id="+id+"&entityId="+entityId;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
 }

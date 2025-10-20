@@ -93,4 +93,17 @@ public interface TwinEntityService {
     Object dimEntityName(String entityName, Long pageNo, Long pageSize);
 
     void entityPropertyToVectorDB(String entityId);
+    Object knowledgeTraceability(String taskId);
+
+    Object similarityPage(String twinCode, String entityName, Long pageNo, Long pageSize);
+
+    Object similarityDeleteById(String id);
+
+    Object similarityDetailsPage(String id, Long pageNo, Long pageSize);
+
+    Object similarityDetails(String id);
+
+    Object similarityComboBox(String id);
+
+    Object entityBlendIgnore(String id, String entityId);
 }
