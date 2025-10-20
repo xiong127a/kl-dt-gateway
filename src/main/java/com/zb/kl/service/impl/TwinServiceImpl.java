@@ -458,6 +458,7 @@ public class TwinServiceImpl implements TwinService {
             log.info("实体更新 code = {}, name = {}", entityVo.getEntityCode(), entityVo.getEntityName());
             entityJSON = entityJSON.getJSONObject("data");
             entityId = entityJSON.getString("id");
+            params.put("entityId", entityId);
             gatewayService.executeResources("DigitalTwinEntityService", "updateOrganizationEntity", params);
         }else{
             log.info("实体添加 code = {}, name = {}", entityVo.getEntityCode(), entityVo.getEntityName());
@@ -535,6 +536,38 @@ public class TwinServiceImpl implements TwinService {
         }
         array.put(obj);
         jsonObject.put("datasource", array);
+    }
+
+    @Override
+    public APIResponse<Object> updateEntityNameAndProperty(EntitySetPropertyValuesDto dto) {
+
+        if(StrUtil.isEmpty(dto.getAbilityCode())){
+            dto.setAbilityCode(KnowledgeGraphAbilityCode);
+        }
+
+        if(StrUtil.isNotEmpty(dto.getEntityName())){
+            Object result = entityService.entityDetailsByCode(dto.getEntityCode());
+            JSONObject entityJSON = new JSONObject(result.toString());
+            if(entityJSON.has("data")){
+                entityJSON = entityJSON.getJSONObject("data");
+                String entityId = entityJSON.getString("id");
+                String entityName = entityJSON.getString("entityName");
+                if(!dto.getEntityName().equals(entityName)){
+                    Map<String, Object> params = new HashMap<>();
+                    params.put("abilityCode", dto.getAbilityCode());
+                    params.put("entityName", dto.getEntityName());
+                    params.put("entityId", entityId);
+                    params.put("entityCode", dto.getEntityCode());
+                    params.put("organizationId", KnowledgeGraphOrganizationId);
+                    log.info("实体更新 code = {}, dtoEntityName={} entityName = {}", dto.getEntityCode(), dto.getEntityName(), entityName);
+                    gatewayService.executeResources("DigitalTwinEntityService", "updateOrganizationEntity", params);
+                }
+            }
+        }
+        if(dto.getAspectPropValues() != null && !dto.getAspectPropValues().isEmpty()){
+            return getAspectValues(dto);
+        }
+        return APIResponse.success();
     }
 
 }

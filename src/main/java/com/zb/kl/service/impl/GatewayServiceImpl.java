@@ -266,6 +266,7 @@ public class GatewayServiceImpl implements GatewayService {
             RequestParamDto requestParamDto = new RequestParamDto();
             requestParamDto.setTwinCode(twincode);
             String serverIP = loadService.getServerIP(requestParamDto);
+//            serverIP = "192.168.18.41";
             if (CharSequenceUtil.isEmpty(serverIP)) {
                 //todo 临时方案,配合宗源展示孪生体未上线信息
                 Map<String, Object> map = Maps.newHashMap();

@@ -163,4 +163,13 @@ public class TwinController {
     public APIResponse<Object> addEntityAndProperty(@RequestBody EntityVo entityVo){
         return twinService.addEntityAndProperty(entityVo);
     }
+
+    @ApiOperation(value = "更新实体名称和属性", notes = "更新实体名称和属性")
+    @PostMapping(value = "/updateEntityNameAndProperty")
+    public Object updateEntityNameAndProperty(@RequestBody EntitySetPropertyValuesDto serviceExecuteDto){
+        log.info("Twin execute method updateEntityNameAndProperty [RequestBody={}] start...", serviceExecuteDto);
+        APIResponse<Object> response = twinService.updateEntityNameAndProperty(serviceExecuteDto);
+        log.info("Twin execute method updateEntityNameAndProperty [Response={}] completed.", response);
+        return response;
+    }
 }

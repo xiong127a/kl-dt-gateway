@@ -35,4 +35,6 @@ public interface TwinService {
     APIResponse<Object> getConfigurationData(String abilityCode, String twinCode, String entityCode);
 
     APIResponse<Object> addEntityAndProperty(EntityVo entityVo);
+
+    APIResponse<Object> updateEntityNameAndProperty(EntitySetPropertyValuesDto serviceExecuteDto);
 }
