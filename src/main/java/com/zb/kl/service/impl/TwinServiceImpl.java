@@ -418,7 +418,7 @@ public class TwinServiceImpl implements TwinService {
             entityVo.setEntityCode("ENTITY_"+ HashUtil.fnvHash(entityVo.getEntityName()));
         }
         if(entityVo.getEntityType() == null || entityVo.getEntityType() == 0){
-            entityVo.setEntityType(5);
+            entityVo.setEntityType(2);
         }
         if(StrUtil.isEmpty(entityVo.getOrganizationId())){
             entityVo.setOrganizationId(KnowledgeGraphOrganizationId);
