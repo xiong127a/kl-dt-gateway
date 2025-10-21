@@ -106,4 +106,6 @@ public interface TwinEntityService {
     Object similarityComboBox(String id);
 
     Object entityBlendIgnore(String id, String entityId);
+
+    Object merge(String entityCode);
 }

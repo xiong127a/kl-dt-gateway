@@ -633,4 +633,16 @@ public class TwinEntityController {
         log.info("Twin entity entityBlendIgnore result [{}]", objectMapper.writeValueAsString(result));
         return result;
     }
+
+    @Operation(summary = "合并", description = "合并",
+            parameters = {
+                    @Parameter(name = "entityCode", description = "实体code", required = true, example = "")
+            })
+    @GetMapping(value = "/merge")
+    public Object merge(String entityCode) throws JsonProcessingException {
+        log.info("merge entityCode={}", entityCode);
+        Object result = entityService.merge(entityCode);
+        log.info("Twin entity merge result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
 }

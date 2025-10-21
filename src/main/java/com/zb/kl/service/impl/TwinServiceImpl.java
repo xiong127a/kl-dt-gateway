@@ -565,8 +565,9 @@ public class TwinServiceImpl implements TwinService {
             }
         }
         if(dto.getAspectPropValues() != null && !dto.getAspectPropValues().isEmpty()){
-            return getAspectValues(dto);
+            getAspectValues(dto);
         }
+        entityService.merge(dto.getEntityCode());
         return APIResponse.success();
     }
 

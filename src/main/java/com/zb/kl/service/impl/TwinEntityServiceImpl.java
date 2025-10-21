@@ -767,4 +767,17 @@ public class TwinEntityServiceImpl implements TwinEntityService {
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
     }
+
+    @Override
+    public Object merge(String entityCode) {
+        String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+        String url = "http://" + engineIp + ":7667/kunlun/nebulaGraph/merge?entityCode="+entityCode;
+
+        try {
+            return HttpUtil.get(url);
+        } catch (Exception e) {
+            log.error("Http url [{}] request engine error. Error reason is [{}].", url, e.getMessage(), e);
+            throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
+        }
+    }
 }
