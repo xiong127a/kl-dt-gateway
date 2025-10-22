@@ -108,4 +108,6 @@ public interface TwinEntityService {
     Object entityBlendIgnore(String id, String entityId);
 
     Object merge(String entityCode);
+
+    Object getRelationProperties(KnowledgeGraphEdgeCreateDto request);
 }

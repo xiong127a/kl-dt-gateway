@@ -484,6 +484,17 @@ public class TwinEntityController {
         return result;
     }
 
+    @ApiOperation(value = "查询关系属性定义", notes = "查询关系属性定义")
+    @PostMapping(value = "/getRelationProperties")
+    public Object getRelationProperties(@RequestBody KnowledgeGraphEdgeCreateDto request) throws JsonProcessingException {
+        if(StrUtil.isEmpty(request.getOrganizationEntityCode())){
+            return Response.failure("图实体code不能为空");
+        }
+        Object result = entityService.getRelationProperties(request);
+        log.info("Twin getRelationProperties result [{}]", objectMapper.writeValueAsString(result));
+        return result;
+    }
+
     @ApiOperation(value = "实体关系管理-分页列表", notes = "实体关系管理-分页列表")
     @PostMapping(value = "/getKnowledgeGraphEdgeData")
     public Object getKnowledgeGraphEdgeData(@RequestBody KnowledgeGraphEdgeDataQueryDto request) throws JsonProcessingException {
