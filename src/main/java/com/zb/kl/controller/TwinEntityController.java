@@ -99,6 +99,25 @@ public class TwinEntityController {
         }
     }
 
+    @ApiImplicitParam(name = "entityCode", value = "实体code", example = "ENTITY_test")
+    @ApiOperation(value = "根据实体id删除实体", notes = "根据实体code删除实体")
+    @PostMapping(value = "/deleteEntityByCode")
+    public Object deleteEntityByCode(@RequestBody List<String> entityCodeList) {
+        try {
+            log.info("Twin entity deleteEntityByCode entityCodeList : [{}]", JSON.toJSON(entityCodeList));
+
+            Object result = entityService.deleteEntityByCode(entityCodeList);
+
+            log.info("Twin entity deleteById completed.");
+
+            return result;
+        } catch (Exception e) {
+            log.error("Delete by entity id error.", e);
+
+            return Response.failure(String.format("Delete by entity id error. Error reason is [%s]", e.getMessage()));
+        }
+    }
+
     @ApiImplicitParam(name = "arrangeTwinIdList", value = "孪生体实体id集合", example = "")
     @ApiOperation(value = "根据编排后的孪生体id集合查询实体总数", notes = "根据编排后的孪生体id集合查询实体总数")
     @PostMapping(value = "/countTwinEntity")

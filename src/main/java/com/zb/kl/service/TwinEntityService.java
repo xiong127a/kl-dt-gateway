@@ -21,6 +21,8 @@ public interface TwinEntityService {
 
     Object deleteById(String id);
 
+    Object deleteEntityByCode(List<String> entityCode);
+
     Object countTwinEntity(List<String> arrangeTwinIdList);
 
     Object filesUpload(String id, String fileName, File file);

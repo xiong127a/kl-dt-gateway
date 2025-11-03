@@ -1,9 +1,12 @@
 package com.zb.kl.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HttpRequest;
+import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
+import com.alibaba.fastjson.JSON;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,6 +18,7 @@ import com.zb.kl.kldtcommons.entity.TwinEntityQuery;
 import com.zb.kl.kldtcommons.entity.dto.EntityAlias;
 import com.zb.kl.kldtcommons.entity.dto.RequestParamDto;
 import com.zb.kl.kldtcommons.utils.HttpClient;
+import com.zb.kl.kldtcommons.utils.response.Response;
 import com.zb.kl.kldtppp.entity.dto.nebula.*;
 import com.zb.kl.model.vo.LLMConfigurationVo;
 import com.zb.kl.service.LoadService;
@@ -28,6 +32,7 @@ import javax.annotation.Resource;
 import java.io.File;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -146,6 +151,63 @@ public class TwinEntityServiceImpl implements TwinEntityService {
 
             throw CommonException.error(String.format("Http url [%s] request engine error. Error reason is [%s]", url, e.getMessage()), e);
         }
+    }
+
+    /**
+     * @param entityCodeList
+     * @return
+     */
+    @Override
+public Object deleteEntityByCode(List<String> entityCodeList) {
+        List<String> failedEntities = new ArrayList<>();
+        for (String entityCode : entityCodeList) {
+            String serverIP = null;
+            try {
+                Object obj = entityDetailsByCode(entityCode);
+                Map<String, Object> entityDetails = objectMapper.readValue(obj.toString(), new TypeReference<>() {
+                });
+                String twinCode = (String) ((Map<String, Object>) entityDetails.get("data")).get("twinCode");
+
+
+                //轮询获取服务器IP
+                LoadService loadService = LoadStrategyEnum.getByType(Const.TWIN_SERVICE_BY_TWIN_CODE_ROUND_ROBIN);
+                //通过能力中心id和孪生体名字查询服务IP
+                RequestParamDto requestParamDto = new RequestParamDto();
+                requestParamDto.setTwinCode(twinCode);
+                serverIP = loadService.getServerIP(requestParamDto);
+            } catch (Exception e) {
+                log.error("查询实体详情信息失败，可能会导致数据表数据未删除掉", e);
+                failedEntities.add(entityCode);
+                continue;
+            }
+
+            String engineIp = zkServiceDiscovery.getEngineIpSet().toArray(new String[0])[0];
+            String ip = null != serverIP ? serverIP: engineIp;
+            String url = "http://" + ip + ":7667/kunlun/instanceTwin/deleteEntityByCode";
+
+            List<String> entityCodes = new ArrayList<>();
+            entityCodes.add(entityCode);
+
+            // 发送POST请求删除实体
+            try (HttpResponse response = HttpRequest.post(url)
+                    .body(JSON.toJSONString(entityCodes))
+                    .execute()) {
+                if (response.isOk()) {
+                    log.info("实体删除成功，删除的实体数量: {}", entityCodes.size());
+                } else {
+                    log.error("实体删除失败，响应码: {}", response.getStatus());
+                    failedEntities.add(entityCode);
+                }
+            } catch (Exception e) {
+                log.error("实体删除异常，实体编码: {}", entityCode, e);
+                failedEntities.add(entityCode);
+            }
+        }
+        
+        if (CollUtil.isNotEmpty(failedEntities)) {
+            return Response.failure(-1, "部分实体删除失败: " + String.join(",", failedEntities));
+        }
+        return Response.success("实体删除成功");
     }
 
     @Override
