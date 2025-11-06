@@ -112,4 +112,8 @@ public interface TwinEntityService {
     Object merge(String entityCode);
 
     Object getRelationProperties(KnowledgeGraphEdgeCreateDto request);
+
+    Object addUpdateEntityRela(String abilityCode, String twinCode, KnowledgeGraphEdgeDataInsertDto dto);
+
+    Object similarityDetection(String entityCode);
 }

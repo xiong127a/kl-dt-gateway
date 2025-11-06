@@ -1,6 +1,7 @@
 package com.zb.kl.model.vo;
 
 import com.zb.kl.kldtcommons.entity.dto.EntitySetPropertyValuesDto;
+import com.zb.kl.kldtppp.entity.dto.nebula.KnowledgeGraphEdgeDataInsertDto;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,5 +28,6 @@ public class EntityVo {
     String twinCode;
     String twinName;
     String organizationId;
+    KnowledgeGraphEdgeDataInsertDto edgeRelaData;
     List<EntitySetPropertyValuesDto> propValues;
 }

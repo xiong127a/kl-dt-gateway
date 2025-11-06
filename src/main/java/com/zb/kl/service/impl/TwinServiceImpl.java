@@ -469,7 +469,7 @@ public class TwinServiceImpl implements TwinService {
                 return APIResponse.failure(-1, response.getMsg());
             }
         }
-
+        // 对齐实体 属性 不入图库 （已在 setPropertyValues 中判断）
         if(entityVo.getPropValues() != null && !entityVo.getPropValues().isEmpty()){
             for(EntitySetPropertyValuesDto dto : entityVo.getPropValues()){
                 dto.setEntityCode(entityVo.getEntityCode());
@@ -486,8 +486,16 @@ public class TwinServiceImpl implements TwinService {
                 }
             }
         }
-
-        entityService.entityPropertyToVectorDB(entityId);
+        if(entityVo.getEntityType() == 5){
+            // 添加实体关系（此关系没有入图库）
+            if(entityVo.getEdgeRelaData() != null){
+                result = entityService.addUpdateEntityRela(entityVo.getAbilityCode(), entityVo.getTwinCode(), entityVo.getEdgeRelaData());
+                entityJSON = new JSONObject(result.toString());
+                log.info("实体关系添加结果 result = {}", entityJSON);
+            }
+            // 对齐逻辑
+            entityService.similarityDetection(entityVo.getEntityCode());
+        }
 
         JSONObject json = new JSONObject();
         json.put("entityId", entityId);
